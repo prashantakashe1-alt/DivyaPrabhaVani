@@ -16,6 +16,9 @@ export function SiteFooter() {
             <p className="font-pothi text-lg" style={{ color: "var(--ink-primary)" }}>
               तीर्थ प्रभा वाणी (TirthPrabhaVani)
             </p>
+            <p className="text-xs mt-0.5 font-medium" style={{ color: "var(--accent-kumkum)" }}>
+              (आध्यात्मिक शांति और ज्ञान से भरे पवित्र मंत्र एवं भजन)
+            </p>
             <p className="text-xs mt-1" style={{ color: "var(--ink-muted)" }}>
               श्रद्धा, शुद्ध पाठ और भारतीय आध्यात्मिक विरासत का शांत डिजिटल मंच।
             </p>
