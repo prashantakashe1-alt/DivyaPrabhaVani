@@ -5,16 +5,14 @@ import {
   Landmark,
   Sparkles,
   ArrowRight,
-  BookOpen,
 } from "lucide-react";
 import {
   getPublishedContents,
   getPublishedSaints,
   getPublishedTemples,
-  getTodayDailyFeed,
 } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
-import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { DailyShlokaHero } from "@/components/spiritual/DailyShlokaHero";
 
 const FOUR_PILLARS = [
   {
@@ -48,8 +46,7 @@ const FOUR_PILLARS = [
 ];
 
 export default async function HomePage() {
-  const [daily, contents, temples, saints] = await Promise.all([
-    getTodayDailyFeed(),
+  const [contents, temples, saints] = await Promise.all([
     getPublishedContents(),
     getPublishedTemples(),
     getPublishedSaints(),
@@ -59,57 +56,8 @@ export default async function HomePage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-10">
-      {/* Daily Shloka / Sacred Hero */}
-      <section
-        className="rounded-3xl p-6 sm:p-9 text-center relative overflow-hidden border"
-        style={{
-          background:
-            "linear-gradient(160deg, var(--bg-elevated) 0%, var(--bg-surface) 100%)",
-          borderColor: "var(--border-subtle)",
-        }}
-      >
-        <p
-          className="text-xs tracking-[0.2em] uppercase mb-3"
-          style={{ color: "var(--accent-brass)" }}
-        >
-          आज की प्रभा • तीर्थ प्रभा वाणी
-        </p>
-        <p
-          className="verse-text text-xl sm:text-2xl max-w-2xl mx-auto"
-          style={{ color: "var(--accent-kumkum)" }}
-        >
-          {daily.shloka.original}
-        </p>
-        <OrnamentDivider symbol="❖" />
-        <p
-          className="text-sm sm:text-base max-w-xl mx-auto leading-relaxed"
-          style={{ color: "var(--ink-primary)" }}
-        >
-          {getLocalizedText(daily.shloka.meaning, "hi")}
-        </p>
-        <p
-          className="text-xs sm:text-sm max-w-lg mx-auto mt-3"
-          style={{ color: "var(--ink-secondary)" }}
-        >
-          {getLocalizedText(daily.reflection, "hi")}
-        </p>
-        {daily.featuredContentSlug && daily.featuredModuleId && (
-          <div className="mt-6">
-            <Link
-              href={`/${daily.featuredModuleId}/${daily.featuredContentSlug}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-opacity hover:opacity-90"
-              style={{
-                backgroundColor: "var(--accent-kumkum)",
-                color: "#FAF6EE",
-              }}
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>आज का पाठ आरंभ करें</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        )}
-      </section>
+      {/* Daily Shloka / Sacred Hero — Auto-rotates daily across 31 authentic shlokas (IST) */}
+      <DailyShlokaHero />
 
       {/* Four Sacred Pillars */}
       <section className="space-y-4">

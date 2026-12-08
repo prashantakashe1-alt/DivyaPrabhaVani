@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tirthprabhavani.in";
 
@@ -49,6 +50,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col pb-20 md:pb-0">
+        <GoogleAnalytics />
         <ThemeProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>
