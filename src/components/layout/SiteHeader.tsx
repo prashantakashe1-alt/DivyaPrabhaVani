@@ -1,11 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Moon, Sun, Search, Bookmark, ShieldCheck } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
+const DESKTOP_NAV = [
+  { href: "/", label: "मुख्य" },
+  { href: "/arunodaya", label: "अरुणोदय पाठ" },
+  { href: "/sandhya-deep", label: "संध्या दीप" },
+  { href: "/temples", label: "तीर्थप्रभा" },
+  { href: "/manohar", label: "मनोहर संग्रह" },
+  { href: "/saved", label: "सहेजे गए" },
+];
+
 export function SiteHeader() {
   const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
 
   return (
     <header
@@ -15,7 +26,7 @@ export function SiteHeader() {
         borderColor: "var(--border-subtle)",
       }}
     >
-      <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <span
             className="w-9 h-9 rounded-full flex items-center justify-center text-base font-pothi border"
@@ -44,22 +55,24 @@ export function SiteHeader() {
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-5 text-sm" style={{ color: "var(--ink-secondary)" }}>
-          <Link href="/arunodaya" className="hover:underline underline-offset-4">
-            अरुणोदय पाठ
-          </Link>
-          <Link href="/sandhya-deep" className="hover:underline underline-offset-4">
-            संध्या दीप
-          </Link>
-          <Link href="/temples" className="hover:underline underline-offset-4">
-            तीर्थप्रभा
-          </Link>
-          <Link href="/manohar" className="hover:underline underline-offset-4">
-            मनोहर संग्रह
-          </Link>
-          <Link href="/saved" className="hover:underline underline-offset-4">
-            सहेजे गए
-          </Link>
+        <nav className="hidden md:flex items-center gap-4 text-sm">
+          {DESKTOP_NAV.map((item) => {
+            const active =
+              item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="whitespace-nowrap transition-colors hover:underline underline-offset-4"
+                style={{
+                  color: active ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+                  fontWeight: active ? 600 : 400,
+                }}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-1.5">
