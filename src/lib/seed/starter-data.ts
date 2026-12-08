@@ -6,6 +6,7 @@ import type {
   SpiritualModule,
   Temple,
 } from "@/lib/schemas/spiritual";
+import { EXTRA_MANOHAR_PRASANG } from "@/lib/seed/manohar-prasang-data";
 
 const NOW = "2026-12-08T16:00:00.000Z";
 
@@ -2033,6 +2034,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     updatedAt: NOW,
     publishedAt: NOW,
   },
+  ...EXTRA_MANOHAR_PRASANG,
 ];
 
 export const STARTER_TEMPLES: Temple[] = [
