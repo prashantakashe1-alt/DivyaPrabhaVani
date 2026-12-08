@@ -1,0 +1,36 @@
+name: TirthVani CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck-and-build:
+    name: Typecheck & Production Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Next.js production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://tirthvani.in
+          NEXT_PUBLIC_SITE_NAME: TirthVani
+          NEXT_PUBLIC_SITE_NAME_HI: तीर्थवाणी
+          NEXT_PUBLIC_DEFAULT_LOCALE: hi

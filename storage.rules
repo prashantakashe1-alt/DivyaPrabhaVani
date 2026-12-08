@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// TirthVani (तीर्थवाणी) — Portable Firebase Storage Rules
+// Media files are stored under relative paths: media/{module}/{filename}
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isEditorOrAdmin() {
+      return request.auth != null
+        && (request.auth.token.role == 'admin' || request.auth.token.role == 'editor');
+    }
+
+    // Public media library (devotional illustrations, verified temple photos, future audio)
+    match /media/{allPaths=**} {
+      allow read: if true;
+      allow write: if isEditorOrAdmin()
+        && request.resource.size < 15 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*')
+          || request.resource.contentType.matches('audio/.*')
+        );
+    }
+
+    // Deny everything else by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

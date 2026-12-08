@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  /* Pothi (Day Manuscript) Theme — Warm Ivory, Sandalwood, Kumkum & Antique Brass */
+  --bg-parchment: #faf6ee;
+  --bg-surface: #f2e8d5;
+  --bg-elevated: #fffdf8;
+  --ink-primary: #241b15;
+  --ink-secondary: #5c4b3c;
+  --ink-muted: #7a6856;
+  --accent-kumkum: #8e281b;
+  --accent-kumkum-soft: #f7e6e1;
+  --accent-brass: #b28228;
+  --border-subtle: #e3d5bc;
+}
+
+[data-theme="sandhya"] {
+  /* Sandhya (Night Diya) Theme — Warm Obsidian & Soft Diya Amber */
+  --bg-parchment: #15110e;
+  --bg-surface: #1f1914;
+  --bg-elevated: #261f19;
+  --ink-primary: #efe2cc;
+  --ink-secondary: #c1ad93;
+  --ink-muted: #937f67;
+  --accent-kumkum: #dc6d44;
+  --accent-kumkum-soft: #311f18;
+  --accent-brass: #d5a94e;
+  --border-subtle: #362b22;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-parchment);
+  color: var(--ink-primary);
+  font-family: "Noto Sans Devanagari", "Nirmala UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Authentic Manuscript / Pothi Serif for Verses & Headings */
+.font-pothi {
+  font-family: "Tiro Devanagari Hindi", "Kokila", Georgia, serif;
+}
+
+/* Generous Devanagari verse cadence so matras & anusvaras never clip */
+.verse-text {
+  font-family: "Tiro Devanagari Hindi", "Kokila", Georgia, serif;
+  line-height: 2.05;
+  letter-spacing: 0.01em;
+  white-space: pre-line;
+}
+
+.pothi-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.sandal-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}

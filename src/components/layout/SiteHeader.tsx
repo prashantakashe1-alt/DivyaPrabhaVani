@@ -1,0 +1,104 @@
+"use client";
+
+import Link from "next/link";
+import { Moon, Sun, BookOpen, ShieldCheck } from "lucide-react";
+import { useTheme } from "@/components/providers/ThemeProvider";
+
+export function SiteHeader() {
+  const { theme, toggleTheme } = useTheme();
+
+  return (
+    <header
+      className="sticky top-0 z-40 backdrop-blur-md border-b"
+      style={{
+        backgroundColor: "color-mix(in srgb, var(--bg-parchment) 90%, transparent)",
+        borderColor: "var(--border-subtle)",
+      }}
+    >
+      <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <span
+            className="w-9 h-9 rounded-full flex items-center justify-center text-base font-pothi border"
+            style={{
+              backgroundColor: "var(--accent-kumkum)",
+              color: "#FAF6EE",
+              borderColor: "var(--accent-brass)",
+            }}
+            aria-hidden="true"
+          >
+            ॐ
+          </span>
+          <div className="leading-tight">
+            <span className="block font-pothi text-xl tracking-wide" style={{ color: "var(--ink-primary)" }}>
+              तीर्थवाणी
+            </span>
+            <span className="block text-[11px] tracking-widest uppercase" style={{ color: "var(--ink-muted)" }}>
+              TirthVani
+            </span>
+          </div>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6 text-sm" style={{ color: "var(--ink-secondary)" }}>
+          <Link href="/library" className="hover:underline underline-offset-4">
+            पुस्तकालय
+          </Link>
+          <Link href="/temples" className="hover:underline underline-offset-4">
+            तीर्थ एवं मंदिर
+          </Link>
+          <Link href="/saints" className="hover:underline underline-offset-4">
+            संत परंपरा
+          </Link>
+          <Link href="/saved" className="hover:underline underline-offset-4">
+            सहेजे गए
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/library"
+            className="md:hidden p-2 rounded-full border"
+            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            aria-label="पुस्तकालय खोजें"
+          >
+            <BookOpen className="w-4 h-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border transition-colors cursor-pointer"
+            style={{
+              backgroundColor: "var(--bg-elevated)",
+              borderColor: "var(--border-subtle)",
+              color: "var(--ink-secondary)",
+            }}
+            title={theme === "pothi" ? "संध्या (रात्रि) मोड" : "पोथी (दिन) मोड"}
+          >
+            {theme === "pothi" ? (
+              <>
+                <Moon className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
+                <span className="hidden sm:inline">संध्या</span>
+              </>
+            ) : (
+              <>
+                <Sun className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
+                <span className="hidden sm:inline">पोथी</span>
+              </>
+            )}
+          </button>
+          <Link
+            href="/admin"
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs border"
+            style={{
+              borderColor: "var(--border-subtle)",
+              color: "var(--ink-muted)",
+            }}
+            title="Admin CMS"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>CMS</span>
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,16 @@
+# Firebase App Hosting configuration for Next.js SSR/ISR
+# Docs: https://firebase.google.com/docs/app-hosting/configure
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+
+env:
+  - variable: NEXT_PUBLIC_SITE_NAME
+    value: TirthVani
+  - variable: NEXT_PUBLIC_SITE_NAME_HI
+    value: तीर्थवाणी
+  - variable: NEXT_PUBLIC_DEFAULT_LOCALE
+    value: hi

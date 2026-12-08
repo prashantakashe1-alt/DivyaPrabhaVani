@@ -1,0 +1,35 @@
+{
+  "name": "tirthvani",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TirthVani (तीर्थवाणी) — Mobile-first Spiritual Progressive Web App & Portable Firebase CMS",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:seed": "npx tsx scripts/seed-firestore.ts",
+    "db:export": "npx tsx scripts/export-firestore.ts",
+    "db:import": "npx tsx scripts/import-firestore.ts",
+    "admin:grant": "npx tsx scripts/set-admin.ts"
+  },
+  "dependencies": {
+    "firebase": "^11.4.0",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/node": "^22.13.5",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "firebase-admin": "^13.1.0",
+    "tailwindcss": "^4.0.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,787 @@
+rules_version = '2';
+
+// =============================================================================
+// TirthVani (तीर्थवाणी) — Cloud Firestore Security Rules (Prototype)
+// =============================================================================
+//
+// Assumed Data Model (matches src/lib/schemas/spiritual.ts)
+// =============================================================================
+//
+// Authorization (100% Portable — Zero Hardcoded Emails or UIDs):
+//   - Derived strictly from Firebase Auth Custom Claims: `request.auth.token.role`
+//   - 'admin'  : Full read/write/publish/delete across all CMS collections.
+//                Publishing `contents`, `temples`, or `saints` ALSO requires
+//                `verification.isVerified == true`.
+//   - 'editor' : Read all CMS docs; create/update drafts (`status in ['draft', 'in_review']`,
+//                or `scheduled` for `daily_feed`); CANNOT publish, archive, modify
+//                already-published/archived docs, or delete any CMS doc.
+//   - Public   : Read-only access to active `modules`/`categories` and `published`
+//                CMS documents (no authentication required).
+//   - Owners   : Strictly owner-only read/write on `users/{uid}` and personal
+//                subcollections (`bookmarks`, `jaap_logs`, `meditation_logs`).
+//
+// Collections:
+//
+// 1. modules/{moduleId}
+//    - id: string (required, 1..100, immutable)
+//    - slug: string (required, ^[a-z0-9-]+$, 1..100)
+//    - contentType: enum ['devotional_text','temple','saint','meditation','music','scripture','article']
+//    - order: int (required, 0..10000)
+//    - isActive: bool (required)
+//    - phase: int (required, 1..5)
+//    - icon: string (required, 1..60)
+//    - title: LocalizedString (required, hi 1..200)
+//    - description: LocalizedString (required, hi 1..1000)
+//
+// 2. categories/{categoryId}
+//    - id: string (required, 1..100, immutable)
+//    - moduleId: string (required, 1..100)
+//    - slug: string (required, ^[a-z0-9-]+$, 1..100)
+//    - deityTag: string (optional, <= 100)
+//    - order: int (required, 0..10000)
+//    - isActive: bool (required)
+//    - title: LocalizedString (required, hi 1..200)
+//    - description: OptionalLocalizedString (optional, <= 1000)
+//
+// 3. contents/{contentId}
+//    - id: string (required, 1..120, immutable)
+//    - slug: string (required, ^[a-z0-9-]+$, 1..120)
+//    - moduleId: string (required, 1..100)
+//    - categoryIds: list (required, <= 20)
+//    - deity: string (optional, <= 100)
+//    - order: int (required, 0..100000)
+//    - status: enum ['draft','in_review','published','archived'] (required)
+//    - availableLocales: list (required, 1..4)
+//    - title: LocalizedString (required, hi 1..250)
+//    - subtitle: OptionalLocalizedString (optional, <= 300)
+//    - summary: LocalizedString (required, hi 1..2000)
+//    - heroImage: MediaAsset (optional)
+//    - primaryAudio: map (optional)
+//    - readingTimeMin: int (required, 1..600)
+//    - hasSubsections: bool (required)
+//    - blocks: list (required, <= 200)
+//    - verification: Verification (required; isVerified == true required to publish)
+//    - seo: SeoMetadata (required)
+//    - createdAt: string (required, 1..50, immutable)
+//    - updatedAt: string (required, 1..50)
+//    - publishedAt: string (optional, <= 50)
+//
+// 3a. contents/{contentId}/sections/{sectionId}
+//    - id: string (required, 1..120, immutable)
+//    - slug: string (optional, ^[a-z0-9-]+$, 1..120)
+//    - order: int (required, 0..10000)
+//    - title: LocalizedString (required, hi 1..250)
+//    - subtitle: OptionalLocalizedString (optional, <= 300)
+//    - summary: OptionalLocalizedString (optional, <= 2000)
+//    - blocks: list (required, <= 200)
+//    - status: enum ['draft','in_review','published','archived'] (optional)
+//    - createdAt: string (optional, 1..50, immutable if set)
+//    - updatedAt: string (optional, 1..50)
+//
+// 4. temples/{templeId}
+//    - id, slug, status, availableLocales, order, name, deity, summary,
+//      location, heroImage?, gallery, documentedHistory, legendsAndBeliefs,
+//      architecture?, festivals, visitorInfo?, verification, seo,
+//      createdAt (immutable), updatedAt, publishedAt?
+//
+// 5. saints/{saintId}
+//    - id, slug, status, availableLocales, order, name, era, samadhiLocation?,
+//      summary, biography, keyTeachings, heroImage?, verification, seo,
+//      createdAt (immutable), updatedAt, publishedAt?
+//
+// 6. daily_feed/{dateId} (Document ID: YYYY-MM-DD)
+//    - id: string (required, matches dateId & ^\d{4}-\d{2}-\d{2}$)
+//    - status: enum ['draft','in_review','scheduled','published'] (required)
+//    - shloka: map { original, meaning, source? } (required)
+//    - reflection: LocalizedString (required, hi 1..2000)
+//    - featuredContentSlug: string (optional, <= 120)
+//    - featuredModuleId: string (optional, <= 100)
+//
+// 7. media_tracks/{trackId}
+//    - id, slug, status, kind, order?, title, description, storagePath,
+//      durationSec, isLoopable, aiDisclosure, tags, createdAt (immutable),
+//      updatedAt?, publishedAt?
+//
+// 8. users/{uid} (Strictly Owner-Only — No Role/Permission Fields Allowed)
+//    - uid (immutable), displayName?, preferredLocale?, fontSize?, theme?,
+//      dailyReminderEnabled?, dailyReminderTime?, createdAt (immutable), updatedAt?
+//    - Subcollections (Strictly Owner-Only):
+//      - bookmarks/{docId}
+//      - jaap_logs/{logId}
+//      - meditation_logs/{logId}
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Authentication & Portable Role-Based Access Control (Custom Claims)
+    // =========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.role == 'admin';
+    }
+
+    function isEditor() {
+      return isAuthenticated() && request.auth.token.role == 'editor';
+    }
+
+    function isEditorOrAdmin() {
+      return isAdmin() || isEditor();
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function uidUnchanged(uid) {
+      return !('uid' in request.resource.data) || request.resource.data.uid == uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in resource.data) ||
+        ('uid' in request.resource.data && request.resource.data.uid == resource.data.uid);
+    }
+
+    // =========================================================================
+    // Generic Validation Helpers
+    // =========================================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(mapData, field, maxLen) {
+      return !(field in mapData) ||
+        (mapData[field] is string && mapData[field].size() <= maxLen);
+    }
+
+    function isValidSlug(val) {
+      return val is string && val.size() >= 1 && val.size() <= 120 &&
+        val.matches('^[a-z0-9-]+$');
+    }
+
+    function isValidUrl(val) {
+      return val is string && val.size() <= 2048 &&
+        (val.matches('^https://.*') || val.matches('^http://.*'));
+    }
+
+    function isOptionalUrlOrEmpty(mapData, field) {
+      return !(field in mapData) ||
+        (mapData[field] is string &&
+          (mapData[field] == '' || isValidUrl(mapData[field])));
+    }
+
+    function isValidStoragePath(val) {
+      return val is string && val.size() >= 1 && val.size() <= 500 &&
+        val.matches('^media/[a-zA-Z0-9/_.-]+$') &&
+        !val.matches('.*\\.\\..*');
+    }
+
+    function isValidDateId(val) {
+      return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimestampOrIso(val) {
+      return val is timestamp || (val is string && val.size() >= 1 && val.size() <= 50);
+    }
+
+    function isValidPublishStatus(val) {
+      return val in ['draft', 'in_review', 'published', 'archived'];
+    }
+
+    function isEditorDraftStatus(val) {
+      return val in ['draft', 'in_review'];
+    }
+
+    // =========================================================================
+    // Shared Domain Sub-Schema Validators
+    // =========================================================================
+
+    function isValidLocalizedString(val, maxLen) {
+      return val is map &&
+        val.keys().hasOnly(['hi', 'mr', 'en', 'sa']) &&
+        'hi' in val && isNonEmptyString(val.hi, maxLen) &&
+        isOptionalString(val, 'mr', maxLen) &&
+        isOptionalString(val, 'en', maxLen) &&
+        isOptionalString(val, 'sa', maxLen);
+    }
+
+    function isValidOptionalLocalizedString(val, maxLen) {
+      return val is map &&
+        val.keys().hasOnly(['hi', 'mr', 'en', 'sa']) &&
+        isOptionalString(val, 'hi', maxLen) &&
+        isOptionalString(val, 'mr', maxLen) &&
+        isOptionalString(val, 'en', maxLen) &&
+        isOptionalString(val, 'sa', maxLen);
+    }
+
+    function isValidMediaAsset(asset) {
+      return asset is map &&
+        asset.keys().hasOnly([
+          'storagePath', 'externalUrl', 'alt', 'caption',
+          'isAiGenerated', 'isRealPhoto', 'credit', 'license'
+        ]) &&
+        'alt' in asset && isValidLocalizedString(asset.alt, 300) &&
+        (!('storagePath' in asset) || isValidStoragePath(asset.storagePath)) &&
+        (!('externalUrl' in asset) || isValidUrl(asset.externalUrl)) &&
+        (!('caption' in asset) || isValidOptionalLocalizedString(asset.caption, 500)) &&
+        (!('isAiGenerated' in asset) || asset.isAiGenerated is bool) &&
+        (!('isRealPhoto' in asset) || asset.isRealPhoto is bool) &&
+        isOptionalString(asset, 'credit', 200) &&
+        isOptionalString(asset, 'license', 120);
+    }
+
+    function isValidVerificationChecklist(chk) {
+      return chk is map &&
+        chk.keys().hasOnly([
+          'versesChecked', 'meaningReviewed', 'mediaTagged',
+          'sourcesAdded', 'historySeparated'
+        ]) &&
+        (!('versesChecked' in chk) || chk.versesChecked is bool) &&
+        (!('meaningReviewed' in chk) || chk.meaningReviewed is bool) &&
+        (!('mediaTagged' in chk) || chk.mediaTagged is bool) &&
+        (!('sourcesAdded' in chk) || chk.sourcesAdded is bool) &&
+        (!('historySeparated' in chk) || chk.historySeparated is bool);
+    }
+
+    function isValidVerification(v) {
+      return v is map &&
+        v.keys().hasOnly([
+          'isVerified', 'verifiedBy', 'verifiedAt',
+          'reviewNotes', 'checklist', 'sources'
+        ]) &&
+        'isVerified' in v && v.isVerified is bool &&
+        isOptionalString(v, 'verifiedBy', 150) &&
+        isOptionalString(v, 'verifiedAt', 50) &&
+        isOptionalString(v, 'reviewNotes', 2000) &&
+        (!('checklist' in v) || isValidVerificationChecklist(v.checklist)) &&
+        (!('sources' in v) || (v.sources is list && v.sources.size() <= 50));
+    }
+
+    function isValidSeoMetadata(seo) {
+      return seo is map &&
+        seo.keys().hasOnly(['metaTitle', 'metaDescription', 'keywords']) &&
+        (!('metaTitle' in seo) || isValidLocalizedString(seo.metaTitle, 200)) &&
+        (!('metaDescription' in seo) || isValidLocalizedString(seo.metaDescription, 400)) &&
+        (!('keywords' in seo) || (seo.keywords is list && seo.keywords.size() <= 30));
+    }
+
+    function isValidPrimaryAudio(audio) {
+      return audio is map &&
+        audio.keys().hasOnly(['storagePath', 'durationSec', 'narrator', 'isAiGenerated']) &&
+        'storagePath' in audio && isValidStoragePath(audio.storagePath) &&
+        (!('durationSec' in audio) || (audio.durationSec is number && audio.durationSec > 0 && audio.durationSec <= 86400)) &&
+        isOptionalString(audio, 'narrator', 150) &&
+        (!('isAiGenerated' in audio) || audio.isAiGenerated is bool);
+    }
+
+    // Publishing Guardrail: Only admins can publish, and only verified documents
+    function passesPublishingGuardrail(data) {
+      return data.status != 'published' ||
+        (isAdmin() && data.verification.isVerified == true);
+    }
+
+    // Editor CMS Write Guardrail: Editors can only create/update draft or in_review docs
+    function canEditorCreateCms(data) {
+      return isEditor() && isEditorDraftStatus(data.status);
+    }
+
+    function canEditorUpdateCms(existing, incoming) {
+      return isEditor() &&
+        isEditorDraftStatus(existing.status) &&
+        isEditorDraftStatus(incoming.status);
+    }
+
+    // =========================================================================
+    // Domain Validators (Called in BOTH create AND update rules)
+    // =========================================================================
+
+    function isValidModule(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'contentType', 'order', 'isActive',
+          'phase', 'icon', 'title', 'description'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'contentType', 'order', 'isActive',
+          'phase', 'icon', 'title', 'description'
+        ]) &&
+        isNonEmptyString(data.id, 100) &&
+        isValidSlug(data.slug) &&
+        data.contentType in [
+          'devotional_text', 'temple', 'saint', 'meditation',
+          'music', 'scripture', 'article'
+        ] &&
+        data.order is int && data.order >= 0 && data.order <= 10000 &&
+        data.isActive is bool &&
+        data.phase is int && data.phase >= 1 && data.phase <= 5 &&
+        isNonEmptyString(data.icon, 60) &&
+        isValidLocalizedString(data.title, 200) &&
+        isValidLocalizedString(data.description, 1000);
+    }
+
+    function isValidCategory(data) {
+      return hasOnlyAllowedFields([
+          'id', 'moduleId', 'slug', 'deityTag', 'order',
+          'isActive', 'title', 'description'
+        ]) &&
+        hasRequiredFields([
+          'id', 'moduleId', 'slug', 'order', 'isActive', 'title'
+        ]) &&
+        isNonEmptyString(data.id, 100) &&
+        isNonEmptyString(data.moduleId, 100) &&
+        isValidSlug(data.slug) &&
+        isOptionalString(data, 'deityTag', 100) &&
+        data.order is int && data.order >= 0 && data.order <= 10000 &&
+        data.isActive is bool &&
+        isValidLocalizedString(data.title, 200) &&
+        (!('description' in data) || isValidOptionalLocalizedString(data.description, 1000));
+    }
+
+    function isValidContent(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'moduleId', 'categoryIds', 'deity', 'order',
+          'status', 'availableLocales', 'title', 'subtitle', 'summary',
+          'heroImage', 'primaryAudio', 'readingTimeMin', 'hasSubsections',
+          'blocks', 'verification', 'seo', 'createdAt', 'updatedAt', 'publishedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'moduleId', 'categoryIds', 'order', 'status',
+          'availableLocales', 'title', 'summary', 'readingTimeMin',
+          'hasSubsections', 'blocks', 'verification', 'seo', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.id, 120) &&
+        isValidSlug(data.slug) &&
+        isNonEmptyString(data.moduleId, 100) &&
+        data.categoryIds is list && data.categoryIds.size() <= 20 &&
+        isOptionalString(data, 'deity', 100) &&
+        data.order is int && data.order >= 0 && data.order <= 100000 &&
+        isValidPublishStatus(data.status) &&
+        data.availableLocales is list && data.availableLocales.size() >= 1 && data.availableLocales.size() <= 4 &&
+        isValidLocalizedString(data.title, 250) &&
+        (!('subtitle' in data) || isValidOptionalLocalizedString(data.subtitle, 300)) &&
+        isValidLocalizedString(data.summary, 2000) &&
+        (!('heroImage' in data) || isValidMediaAsset(data.heroImage)) &&
+        (!('primaryAudio' in data) || isValidPrimaryAudio(data.primaryAudio)) &&
+        data.readingTimeMin is int && data.readingTimeMin >= 1 && data.readingTimeMin <= 600 &&
+        data.hasSubsections is bool &&
+        data.blocks is list && data.blocks.size() <= 200 &&
+        isValidVerification(data.verification) &&
+        isValidSeoMetadata(data.seo) &&
+        isNonEmptyString(data.createdAt, 50) &&
+        isNonEmptyString(data.updatedAt, 50) &&
+        isOptionalString(data, 'publishedAt', 50);
+    }
+
+    function isValidContentSection(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'order', 'title', 'subtitle', 'summary',
+          'blocks', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'order', 'title', 'blocks']) &&
+        isNonEmptyString(data.id, 120) &&
+        (!('slug' in data) || isValidSlug(data.slug)) &&
+        data.order is int && data.order >= 0 && data.order <= 10000 &&
+        isValidLocalizedString(data.title, 250) &&
+        (!('subtitle' in data) || isValidOptionalLocalizedString(data.subtitle, 300)) &&
+        (!('summary' in data) || isValidOptionalLocalizedString(data.summary, 2000)) &&
+        data.blocks is list && data.blocks.size() <= 200 &&
+        (!('status' in data) || isValidPublishStatus(data.status)) &&
+        isOptionalString(data, 'createdAt', 50) &&
+        isOptionalString(data, 'updatedAt', 50);
+    }
+
+    function isValidTempleLocation(loc) {
+      return loc is map &&
+        loc.keys().hasOnly(['state', 'district', 'city', 'address', 'googleMapsUrl']) &&
+        loc.keys().hasAll(['state', 'district', 'city']) &&
+        isNonEmptyString(loc.state, 100) &&
+        isNonEmptyString(loc.district, 100) &&
+        isNonEmptyString(loc.city, 100) &&
+        isOptionalString(loc, 'address', 500) &&
+        isOptionalUrlOrEmpty(loc, 'googleMapsUrl');
+    }
+
+    function isValidVisitorInfo(info) {
+      return info is map &&
+        info.keys().hasOnly(['timings', 'howToReach', 'officialWebsite']) &&
+        (!('timings' in info) || isValidOptionalLocalizedString(info.timings, 1000)) &&
+        (!('howToReach' in info) || isValidOptionalLocalizedString(info.howToReach, 2000)) &&
+        isOptionalUrlOrEmpty(info, 'officialWebsite');
+    }
+
+    function isValidTemple(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'status', 'availableLocales', 'order', 'name',
+          'deity', 'summary', 'location', 'heroImage', 'gallery',
+          'documentedHistory', 'legendsAndBeliefs', 'architecture',
+          'festivals', 'visitorInfo', 'verification', 'seo',
+          'createdAt', 'updatedAt', 'publishedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'status', 'availableLocales', 'order', 'name',
+          'deity', 'summary', 'location', 'gallery', 'documentedHistory',
+          'legendsAndBeliefs', 'festivals', 'verification', 'seo',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.id, 120) &&
+        isValidSlug(data.slug) &&
+        isValidPublishStatus(data.status) &&
+        data.availableLocales is list && data.availableLocales.size() >= 1 && data.availableLocales.size() <= 4 &&
+        data.order is int && data.order >= 0 && data.order <= 100000 &&
+        isValidLocalizedString(data.name, 250) &&
+        isValidLocalizedString(data.deity, 200) &&
+        isValidLocalizedString(data.summary, 2000) &&
+        isValidTempleLocation(data.location) &&
+        (!('heroImage' in data) || isValidMediaAsset(data.heroImage)) &&
+        data.gallery is list && data.gallery.size() <= 30 &&
+        isValidLocalizedString(data.documentedHistory, 20000) &&
+        isValidLocalizedString(data.legendsAndBeliefs, 20000) &&
+        (!('architecture' in data) || isValidOptionalLocalizedString(data.architecture, 10000)) &&
+        data.festivals is list && data.festivals.size() <= 30 &&
+        (!('visitorInfo' in data) || isValidVisitorInfo(data.visitorInfo)) &&
+        isValidVerification(data.verification) &&
+        isValidSeoMetadata(data.seo) &&
+        isNonEmptyString(data.createdAt, 50) &&
+        isNonEmptyString(data.updatedAt, 50) &&
+        isOptionalString(data, 'publishedAt', 50);
+    }
+
+    function isValidSaint(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'status', 'availableLocales', 'order', 'name',
+          'era', 'samadhiLocation', 'summary', 'biography', 'keyTeachings',
+          'heroImage', 'verification', 'seo', 'createdAt', 'updatedAt', 'publishedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'status', 'availableLocales', 'order', 'name',
+          'era', 'summary', 'biography', 'keyTeachings', 'verification',
+          'seo', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.id, 120) &&
+        isValidSlug(data.slug) &&
+        isValidPublishStatus(data.status) &&
+        data.availableLocales is list && data.availableLocales.size() >= 1 && data.availableLocales.size() <= 4 &&
+        data.order is int && data.order >= 0 && data.order <= 100000 &&
+        isValidLocalizedString(data.name, 250) &&
+        isValidLocalizedString(data.era, 200) &&
+        (!('samadhiLocation' in data) || isValidOptionalLocalizedString(data.samadhiLocation, 300)) &&
+        isValidLocalizedString(data.summary, 2000) &&
+        isValidLocalizedString(data.biography, 30000) &&
+        data.keyTeachings is list && data.keyTeachings.size() <= 50 &&
+        (!('heroImage' in data) || isValidMediaAsset(data.heroImage)) &&
+        isValidVerification(data.verification) &&
+        isValidSeoMetadata(data.seo) &&
+        isNonEmptyString(data.createdAt, 50) &&
+        isNonEmptyString(data.updatedAt, 50) &&
+        isOptionalString(data, 'publishedAt', 50);
+    }
+
+    function isValidDailyFeed(data, dateId) {
+      return isValidDateId(dateId) &&
+        hasOnlyAllowedFields([
+          'id', 'status', 'shloka', 'reflection',
+          'featuredContentSlug', 'featuredModuleId'
+        ]) &&
+        hasRequiredFields(['id', 'status', 'shloka', 'reflection']) &&
+        data.id == dateId &&
+        data.status in ['draft', 'in_review', 'scheduled', 'published'] &&
+        data.shloka is map &&
+        data.shloka.keys().hasOnly(['original', 'meaning', 'source']) &&
+        data.shloka.keys().hasAll(['original', 'meaning']) &&
+        isNonEmptyString(data.shloka.original, 2000) &&
+        isValidLocalizedString(data.shloka.meaning, 2000) &&
+        isOptionalString(data.shloka, 'source', 200) &&
+        isValidLocalizedString(data.reflection, 2000) &&
+        isOptionalString(data, 'featuredContentSlug', 120) &&
+        isOptionalString(data, 'featuredModuleId', 100);
+    }
+
+    function isValidMediaTrack(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'status', 'kind', 'order', 'title', 'description',
+          'storagePath', 'durationSec', 'isLoopable', 'aiDisclosure',
+          'tags', 'createdAt', 'updatedAt', 'publishedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'status', 'kind', 'title', 'description',
+          'storagePath', 'durationSec', 'isLoopable', 'aiDisclosure',
+          'tags', 'createdAt'
+        ]) &&
+        isNonEmptyString(data.id, 120) &&
+        isValidSlug(data.slug) &&
+        isValidPublishStatus(data.status) &&
+        data.kind in ['guided_meditation', 'instrumental', 'mantra_chant'] &&
+        (!('order' in data) || (data.order is int && data.order >= 0 && data.order <= 100000)) &&
+        isValidLocalizedString(data.title, 250) &&
+        isValidLocalizedString(data.description, 2000) &&
+        isValidStoragePath(data.storagePath) &&
+        data.durationSec is number && data.durationSec > 0 && data.durationSec <= 86400 &&
+        data.isLoopable is bool &&
+        data.aiDisclosure is map &&
+        data.aiDisclosure.keys().hasOnly(['isAiMusic', 'isAiVoice', 'licenseNote']) &&
+        data.aiDisclosure.keys().hasAll(['isAiMusic', 'isAiVoice']) &&
+        data.aiDisclosure.isAiMusic is bool &&
+        data.aiDisclosure.isAiVoice is bool &&
+        isOptionalString(data.aiDisclosure, 'licenseNote', 500) &&
+        data.tags is list && data.tags.size() <= 30 &&
+        isNonEmptyString(data.createdAt, 50) &&
+        isOptionalString(data, 'updatedAt', 50) &&
+        isOptionalString(data, 'publishedAt', 50);
+    }
+
+    // User Personal Data Validators (Zero Privilege Escalation Surface)
+
+    function isValidUserProfile(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid', 'displayName', 'preferredLocale', 'fontSize', 'theme',
+          'dailyReminderEnabled', 'dailyReminderTime', 'createdAt', 'updatedAt'
+        ]) &&
+        uidUnchanged(uid) &&
+        isOptionalString(data, 'displayName', 100) &&
+        (!('preferredLocale' in data) || data.preferredLocale in ['hi', 'mr', 'en', 'sa']) &&
+        (!('fontSize' in data) || data.fontSize in ['sm', 'md', 'lg', 'xl']) &&
+        (!('theme' in data) || data.theme in ['light', 'dark', 'sepia', 'system']) &&
+        (!('dailyReminderEnabled' in data) || data.dailyReminderEnabled is bool) &&
+        (!('dailyReminderTime' in data) || (data.dailyReminderTime is string && data.dailyReminderTime.matches('^\\d{2}:\\d{2}$'))) &&
+        (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
+        (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt));
+    }
+
+    function isValidBookmark(data, uid) {
+      return hasOnlyAllowedFields([
+          'id', 'uid', 'targetType', 'targetId', 'targetSlug',
+          'moduleId', 'title', 'createdAt'
+        ]) &&
+        hasRequiredFields(['targetType', 'targetId', 'createdAt']) &&
+        uidUnchanged(uid) &&
+        isOptionalString(data, 'id', 120) &&
+        data.targetType in ['content', 'temple', 'saint', 'media_track'] &&
+        isNonEmptyString(data.targetId, 120) &&
+        isOptionalString(data, 'targetSlug', 120) &&
+        isOptionalString(data, 'moduleId', 100) &&
+        (!('title' in data) || isNonEmptyString(data.title, 250) || isValidOptionalLocalizedString(data.title, 250)) &&
+        isValidTimestampOrIso(data.createdAt);
+    }
+
+    function isValidJaapLog(data, uid) {
+      return hasOnlyAllowedFields([
+          'id', 'uid', 'mantraName', 'mantraId', 'count', 'targetCount',
+          'malasCompleted', 'durationSec', 'date', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['mantraName', 'count', 'createdAt']) &&
+        uidUnchanged(uid) &&
+        isOptionalString(data, 'id', 120) &&
+        isNonEmptyString(data.mantraName, 200) &&
+        isOptionalString(data, 'mantraId', 120) &&
+        data.count is int && data.count >= 0 && data.count <= 1000000 &&
+        (!('targetCount' in data) || (data.targetCount is int && data.targetCount >= 1 && data.targetCount <= 1000000)) &&
+        (!('malasCompleted' in data) || (data.malasCompleted is int && data.malasCompleted >= 0 && data.malasCompleted <= 10000)) &&
+        (!('durationSec' in data) || (data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 86400)) &&
+        (!('date' in data) || isValidDateId(data.date)) &&
+        isOptionalString(data, 'notes', 1000) &&
+        isValidTimestampOrIso(data.createdAt) &&
+        (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt));
+    }
+
+    function isValidMeditationLog(data, uid) {
+      return hasOnlyAllowedFields([
+          'id', 'uid', 'sessionType', 'trackId', 'durationSec',
+          'completed', 'date', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['durationSec', 'createdAt']) &&
+        uidUnchanged(uid) &&
+        isOptionalString(data, 'id', 120) &&
+        isOptionalString(data, 'sessionType', 100) &&
+        isOptionalString(data, 'trackId', 120) &&
+        data.durationSec is number && data.durationSec >= 1 && data.durationSec <= 86400 &&
+        (!('completed' in data) || data.completed is bool) &&
+        (!('date' in data) || isValidDateId(data.date)) &&
+        isOptionalString(data, 'notes', 1000) &&
+        isValidTimestampOrIso(data.createdAt) &&
+        (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt));
+    }
+
+    // =========================================================================
+    // CMS Collection Rules
+    // =========================================================================
+
+    // 1. Modules: Publicly readable if active; Admin-only writes
+    match /modules/{moduleId} {
+      allow read: if resource.data.isActive == true || isEditorOrAdmin();
+      allow create: if isAdmin() && isValidModule(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidModule(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 2. Categories: Publicly readable if active; Admin-only writes
+    match /categories/{categoryId} {
+      allow read: if resource.data.isActive == true || isEditorOrAdmin();
+      allow create: if isAdmin() && isValidCategory(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidCategory(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 3. Contents: Publicly readable if published; Verified publishing guardrail
+    match /contents/{contentId} {
+      allow read: if resource.data.status == 'published' || isEditorOrAdmin();
+      allow create: if isValidContent(request.resource.data) &&
+        passesPublishingGuardrail(request.resource.data) &&
+        (isAdmin() || canEditorCreateCms(request.resource.data));
+      allow update: if isValidContent(request.resource.data) &&
+        passesPublishingGuardrail(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+        (isAdmin() || canEditorUpdateCms(resource.data, request.resource.data));
+      allow delete: if isAdmin();
+
+      // 3a. Content Subsections: Publicly readable ONLY if parent content is published
+      match /sections/{sectionId} {
+        allow read: if isEditorOrAdmin() ||
+          (exists(/databases/$(database)/documents/contents/$(contentId)) &&
+            get(/databases/$(database)/documents/contents/$(contentId)).data.status == 'published');
+        allow create: if exists(/databases/$(database)/documents/contents/$(contentId)) &&
+          isValidContentSection(request.resource.data) &&
+          (isAdmin() || (
+            isEditor() &&
+            isEditorDraftStatus(get(/databases/$(database)/documents/contents/$(contentId)).data.status) &&
+            (!('status' in request.resource.data) || isEditorDraftStatus(request.resource.data.status))
+          ));
+        allow update: if exists(/databases/$(database)/documents/contents/$(contentId)) &&
+          isValidContentSection(request.resource.data) &&
+          areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+          (isAdmin() || (
+            isEditor() &&
+            isEditorDraftStatus(get(/databases/$(database)/documents/contents/$(contentId)).data.status) &&
+            (!('status' in resource.data) || isEditorDraftStatus(resource.data.status)) &&
+            (!('status' in request.resource.data) || isEditorDraftStatus(request.resource.data.status))
+          ));
+        allow delete: if isAdmin();
+      }
+    }
+
+    // 4. Temples: Publicly readable if published; Verified publishing guardrail
+    match /temples/{templeId} {
+      allow read: if resource.data.status == 'published' || isEditorOrAdmin();
+      allow create: if isValidTemple(request.resource.data) &&
+        passesPublishingGuardrail(request.resource.data) &&
+        (isAdmin() || canEditorCreateCms(request.resource.data));
+      allow update: if isValidTemple(request.resource.data) &&
+        passesPublishingGuardrail(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+        (isAdmin() || canEditorUpdateCms(resource.data, request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // 5. Saints: Publicly readable if published; Verified publishing guardrail
+    match /saints/{saintId} {
+      allow read: if resource.data.status == 'published' || isEditorOrAdmin();
+      allow create: if isValidSaint(request.resource.data) &&
+        passesPublishingGuardrail(request.resource.data) &&
+        (isAdmin() || canEditorCreateCms(request.resource.data));
+      allow update: if isValidSaint(request.resource.data) &&
+        passesPublishingGuardrail(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+        (isAdmin() || canEditorUpdateCms(resource.data, request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // 6. Daily Feed: Publicly readable if published; Admin publishes, Editor drafts/schedules
+    match /daily_feed/{dateId} {
+      allow read: if resource.data.status == 'published' || isEditorOrAdmin();
+      allow create: if isValidDailyFeed(request.resource.data, dateId) &&
+        (isAdmin() || (isEditor() && request.resource.data.status in ['draft', 'in_review', 'scheduled']));
+      allow update: if isValidDailyFeed(request.resource.data, dateId) &&
+        areImmutableFieldsUnchanged(['id']) &&
+        (isAdmin() || (
+          isEditor() &&
+          resource.data.status in ['draft', 'in_review', 'scheduled'] &&
+          request.resource.data.status in ['draft', 'in_review', 'scheduled']
+        ));
+      allow delete: if isAdmin();
+    }
+
+    // 7. Media Tracks (Phase 2+): Publicly readable if published
+    match /media_tracks/{trackId} {
+      allow read: if resource.data.status == 'published' || isEditorOrAdmin();
+      allow create: if isValidMediaTrack(request.resource.data) &&
+        (isAdmin() || canEditorCreateCms(request.resource.data));
+      allow update: if isValidMediaTrack(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+        (isAdmin() || canEditorUpdateCms(resource.data, request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // User Personal Data (Strictly Owner-Only, Zero PII Leaks)
+    // =========================================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+        isValidUserProfile(request.resource.data, uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if isOwner(uid);
+
+      match /bookmarks/{docId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidBookmark(request.resource.data, uid);
+        allow update: if isOwner(uid) &&
+          isValidBookmark(request.resource.data, uid) &&
+          uidNotModified() &&
+          areImmutableFieldsUnchanged(['id', 'uid', 'createdAt']);
+        allow delete: if isOwner(uid);
+      }
+
+      match /jaap_logs/{logId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidJaapLog(request.resource.data, uid);
+        allow update: if isOwner(uid) &&
+          isValidJaapLog(request.resource.data, uid) &&
+          uidNotModified() &&
+          areImmutableFieldsUnchanged(['id', 'uid', 'createdAt']);
+        allow delete: if isOwner(uid);
+      }
+
+      match /meditation_logs/{logId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidMeditationLog(request.resource.data, uid);
+        allow update: if isOwner(uid) &&
+          isValidMeditationLog(request.resource.data, uid) &&
+          uidNotModified() &&
+          areImmutableFieldsUnchanged(['id', 'uid', 'createdAt']);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // =========================================================================
+    // Default Deny Catch-All
+    // =========================================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

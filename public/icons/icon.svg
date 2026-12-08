@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#8E281B"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" stroke="#E5C17B" stroke-width="6" stroke-opacity="0.7"/>
+  <!-- Sacred lotus & diya emblem -->
+  <path d="M256 116C274 164 298 196 298 232C298 256 279 274 256 274C233 274 214 256 214 232C214 196 238 164 256 116Z" fill="#F8E3B4"/>
+  <path d="M256 156C266 184 278 204 278 224C278 237 268 248 256 248C244 248 234 237 234 224C234 204 246 184 256 156Z" fill="#D9822B"/>
+  <path d="M138 292C168 342 210 364 256 364C302 364 344 342 374 292C336 306 298 312 256 312C214 312 176 306 138 292Z" fill="#E5C17B"/>
+  <path d="M196 382H316" stroke="#F8E3B4" stroke-width="10" stroke-linecap="round"/>
+</svg>

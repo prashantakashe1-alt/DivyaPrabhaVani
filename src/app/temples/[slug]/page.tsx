@@ -1,0 +1,214 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { MapPin, ExternalLink, Calendar, Landmark, BookOpen, Sparkles } from "lucide-react";
+import { getTempleBySlug } from "@/lib/data/repository";
+import { getLocalizedText } from "@/lib/schemas/spiritual";
+import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+
+export const revalidate = 300;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const temple = await getTempleBySlug(slug);
+  if (!temple) return {};
+  const title =
+    getLocalizedText(temple.seo?.metaTitle, "hi") || getLocalizedText(temple.name, "hi");
+  const description =
+    getLocalizedText(temple.seo?.metaDescription, "hi") ||
+    getLocalizedText(temple.summary, "hi");
+  return { title, description, openGraph: { title, description, locale: "hi_IN" } };
+}
+
+export default async function TempleDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const temple = await getTempleBySlug(slug);
+  if (!temple) notFound();
+
+  const name = getLocalizedText(temple.name, "hi");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Place",
+    name,
+    description: getLocalizedText(temple.summary, "hi"),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: temple.location.city,
+      addressRegion: temple.location.state,
+      addressCountry: "IN",
+    },
+  };
+
+  return (
+    <article className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <Link href="/temples" className="text-xs hover:underline" style={{ color: "var(--accent-kumkum)" }}>
+        ← सभी तीर्थ एवं मंदिर
+      </Link>
+
+      <header className="space-y-2 text-center">
+        <p className="text-xs flex items-center justify-center gap-1" style={{ color: "var(--accent-brass)" }}>
+          <MapPin className="w-3.5 h-3.5" />
+          <span>
+            {temple.location.city}, {temple.location.district}, {temple.location.state}
+          </span>
+        </p>
+        <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>
+          {name}
+        </h1>
+        <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
+          प्रमुख आराध्य: {getLocalizedText(temple.deity, "hi")}
+        </p>
+      </header>
+
+      <OrnamentDivider symbol="❖" />
+
+      {/* Documented History — Clearly Separated */}
+      <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-2">
+        <h2 className="font-pothi text-xl flex items-center gap-2" style={{ color: "var(--accent-kumkum)" }}>
+          <BookOpen className="w-4 h-4" />
+          प्रमाणित इतिहास (Documented History)
+        </h2>
+        <p className="text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+          {getLocalizedText(temple.documentedHistory, "hi")}
+        </p>
+      </section>
+
+      {/* Legends & Beliefs — Explicitly Distinguished */}
+      <section className="rounded-2xl p-5 sm:p-6 sandal-surface space-y-2">
+        <h2 className="font-pothi text-xl flex items-center gap-2" style={{ color: "var(--ink-primary)" }}>
+          <Sparkles className="w-4 h-4" style={{ color: "var(--accent-brass)" }} />
+          पौराणिक एवं धार्मिक मान्यताएँ (Traditional Legends & Beliefs)
+        </h2>
+        <p className="text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+          {getLocalizedText(temple.legendsAndBeliefs, "hi")}
+        </p>
+      </section>
+
+      {/* Architecture */}
+      {temple.architecture?.hi && (
+        <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-2">
+          <h2 className="font-pothi text-xl flex items-center gap-2" style={{ color: "var(--ink-primary)" }}>
+            <Landmark className="w-4 h-4" style={{ color: "var(--accent-brass)" }} />
+            स्थापत्य एवं परिसर
+          </h2>
+          <p className="text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            {getLocalizedText(temple.architecture, "hi")}
+          </p>
+        </section>
+      )}
+
+      {/* Festivals */}
+      {temple.festivals.length > 0 && (
+        <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-3">
+          <h2 className="font-pothi text-xl flex items-center gap-2" style={{ color: "var(--ink-primary)" }}>
+            <Calendar className="w-4 h-4" style={{ color: "var(--accent-brass)" }} />
+            प्रमुख पर्व एवं उत्सव
+          </h2>
+          <div className="space-y-2.5">
+            {temple.festivals.map((fest, i) => (
+              <div key={i} className="text-sm">
+                <span className="font-semibold" style={{ color: "var(--ink-primary)" }}>
+                  {getLocalizedText(fest.name, "hi")}
+                </span>
+                {fest.timing?.hi && (
+                  <span style={{ color: "var(--accent-brass)" }}> — {fest.timing.hi}</span>
+                )}
+                {fest.significance?.hi && (
+                  <p className="text-xs mt-0.5" style={{ color: "var(--ink-secondary)" }}>
+                    {fest.significance.hi}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Visitor Information */}
+      {temple.visitorInfo && (
+        <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-3 text-sm">
+          <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+            दर्शन एवं यात्रा जानकारी
+          </h2>
+          {temple.visitorInfo.timings?.hi && (
+            <p style={{ color: "var(--ink-secondary)" }}>
+              <strong>दर्शन समय:</strong> {temple.visitorInfo.timings.hi}
+            </p>
+          )}
+          {temple.visitorInfo.howToReach?.hi && (
+            <p style={{ color: "var(--ink-secondary)" }}>
+              <strong>कैसे पहुँचें:</strong> {temple.visitorInfo.howToReach.hi}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-3 pt-2">
+            {temple.visitorInfo.officialWebsite && (
+              <a
+                href={temple.visitorInfo.officialWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium"
+                style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+              >
+                <span>आधिकारिक ट्रस्ट वेबसाइट</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+            {temple.location.googleMapsUrl && (
+              <a
+                href={temple.location.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs border"
+                style={{ borderColor: "var(--border-subtle)", color: "var(--ink-primary)" }}
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Google Maps पर देखें</span>
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Sources */}
+      {temple.verification.sources.length > 0 && (
+        <section className="rounded-2xl p-5 pothi-card space-y-2 text-xs">
+          <h3 className="font-pothi text-base" style={{ color: "var(--ink-primary)" }}>
+            संदर्भ स्रोत (References)
+          </h3>
+          <ul className="list-disc pl-5 space-y-1" style={{ color: "var(--ink-secondary)" }}>
+            {temple.verification.sources.map((src, i) => (
+              <li key={i}>
+                {src.url ? (
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                    style={{ color: "var(--accent-kumkum)" }}
+                  >
+                    {src.title}
+                  </a>
+                ) : (
+                  src.title
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+}

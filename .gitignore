@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit credentials!)
+.env
+.env.local
+.env.*.local
+service-account*.json
+firebase-adminsdk*.json
+
+# Firebase local cache & exports
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+backups/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Local planning notes folder
+data for website_8.12.26/

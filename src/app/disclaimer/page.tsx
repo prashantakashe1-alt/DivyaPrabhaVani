@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+
+export const metadata: Metadata = {
+  title: "अस्वीकरण, कॉपीराइट एवं गोपनीयता नीति",
+  description:
+    "तीर्थवाणी (TirthVani) का आध्यात्मिक अस्वीकरण, AI चित्रण प्रकटीकरण, कॉपीराइट एवं त्रुटि सुधार नीति।",
+};
+
+export default function DisclaimerPage() {
+  return (
+    <article className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <header className="space-y-2">
+        <h1 className="font-pothi text-3xl" style={{ color: "var(--ink-primary)" }}>
+          अस्वीकरण, कॉपीराइट एवं गोपनीयता नीति
+        </h1>
+        <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+          Spiritual Disclaimer, AI Disclosure, Copyright & Privacy Policy — TirthVani (तीर्थवाणी)
+        </p>
+      </header>
+
+      <OrnamentDivider symbol="❖" />
+
+      <section className="rounded-2xl p-6 pothi-card space-y-3 text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+        <h2 className="font-pothi text-xl" style={{ color: "var(--accent-kumkum)" }}>
+          १. आध्यात्मिक एवं ऐतिहासिक सामग्री अस्वीकरण (Disclaimer)
+        </h2>
+        <p>
+          तीर्थवाणी पर प्रकाशित समस्त भक्ति पाठ, स्तोत्र, आरती, संत-परिचय एवं मंदिर विवरण केवल आध्यात्मिक अध्ययन, भक्ति और भारतीय सांस्कृतिक विरासत के प्रसार के उद्देश्य से प्रस्तुत किए गए हैं।
+        </p>
+        <p>
+          प्रत्येक मंदिर पृष्ठ पर <strong>प्रमाणित ऐतिहासिक तथ्य (Documented History)</strong> तथा <strong>पौराणिक व लोक मान्यताएँ (Traditional Legends & Beliefs)</strong> स्पष्ट रूप से अलग दर्शाई गई हैं। दर्शन समय एवं नियम समय-समय पर बदल सकते हैं — यात्रा से पूर्व कृपया संबंधित आधिकारिक मंदिर ट्रस्ट की वेबसाइट अवश्य जाँचें।
+        </p>
+        <p>
+          इस मंच पर दी गई कोई भी आध्यात्मिक या ध्यान संबंधी जानकारी चिकित्सीय या मनोवैज्ञानिक परामर्श का विकल्प नहीं है।
+        </p>
+      </section>
+
+      <section className="rounded-2xl p-6 pothi-card space-y-3 text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+        <h2 className="font-pothi text-xl" style={{ color: "var(--accent-kumkum)" }}>
+          २. कलात्मक चित्रण एवं वास्तविक चित्र प्रकटीकरण (AI & Media Disclosure)
+        </h2>
+        <p>
+          तीर्थवाणी पर भक्ति भाव व्यक्त करने हेतु उपयोग किए गए मूल AI-निर्मित चित्रों को स्पष्ट रूप से <strong>&quot;कलात्मक चित्रण (AI Illustration)&quot;</strong> के रूप में चिह्नित किया जाता है। मंदिरों के वास्तविक छायाचित्र (Real Photographs) केवल प्रमाणित या क्रिएटिव कॉमन्स स्रोतों से उचित श्रेय (Credit) के साथ प्रकाशित किए जाते हैं।
+        </p>
+      </section>
+
+      <section className="rounded-2xl p-6 pothi-card space-y-3 text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+        <h2 className="font-pothi text-xl" style={{ color: "var(--accent-kumkum)" }}>
+          ३. कॉपीराइट एवं त्रुटि सुधार नीति (Copyright & Correction Policy)
+        </h2>
+        <p>
+          शास्त्रीय चालीसा, स्तोत्र एवं प्राचीन श्लोक लोक-सुलभ (Public Domain) हैं। उनके हिंदी भावार्थ, संकलन एवं विवरण तीर्थवाणी संपादकीय टीम द्वारा मौलिक रूप से तैयार और मानव-सत्यापित किए जाते हैं।
+        </p>
+        <p>
+          यदि आपको किसी संस्कृत/हिंदी मात्रा में त्रुटि दिखे अथवा किसी चित्र/संदर्भ के कॉपीराइट के संबंध में कोई आपत्ति हो, तो कृपया हमें सूचित करें — हम तत्काल समीक्षा कर सुधार अथवा निवारण करेंगे।
+        </p>
+      </section>
+
+      <section className="rounded-2xl p-6 pothi-card space-y-3 text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+        <h2 className="font-pothi text-xl" style={{ color: "var(--accent-kumkum)" }}>
+          ४. गोपनीयता नीति (Privacy Policy)
+        </h2>
+        <p>
+          तीर्थवाणी पर पाठ पढ़ने के लिए किसी प्रकार का लॉगिन या व्यक्तिगत जानकारी अनिवार्य नहीं है। आपके द्वारा सहेजे गए पाठ (Bookmarks) और थीम प्राथमिकता (पोथी/संध्या मोड) केवल आपके अपने डिवाइस (ब्राउज़र) में सुरक्षित रहती है।
+        </p>
+      </section>
+    </article>
+  );
+}

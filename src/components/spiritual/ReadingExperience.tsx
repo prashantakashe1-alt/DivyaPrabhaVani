@@ -1,0 +1,487 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  Share2,
+  Type,
+  Play,
+  Pause,
+  CheckCircle2,
+  BookOpen,
+  Sparkles,
+} from "lucide-react";
+import {
+  getLocalizedText,
+  type ContentBlock,
+  type ContentItem,
+} from "@/lib/schemas/spiritual";
+import { resolveMediaUrl } from "@/lib/firebase/media";
+import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+
+export interface SavedBookmark {
+  slug: string;
+  moduleId: string;
+  title: string;
+  summary: string;
+  savedAt: string;
+}
+
+const BOOKMARKS_KEY = "tirthvani-bookmarks";
+
+export function ReadingExperience({
+  item,
+  isPreview = false,
+}: {
+  item: ContentItem;
+  isPreview?: boolean;
+}) {
+  const [fontSize, setFontSize] = useState<number>(21);
+  const [showMeaning, setShowMeaning] = useState<boolean>(true);
+  const [autoScroll, setAutoScroll] = useState<boolean>(false);
+  const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [copiedNotice, setCopiedNotice] = useState<boolean>(false);
+
+  const title = getLocalizedText(item.title, "hi");
+  const subtitle = getLocalizedText(item.subtitle, "hi");
+  const heroUrl = resolveMediaUrl(item.heroImage);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(BOOKMARKS_KEY);
+      if (raw) {
+        const list = JSON.parse(raw) as SavedBookmark[];
+        setIsSaved(list.some((b) => b.slug === item.slug && b.moduleId === item.moduleId));
+      }
+    } catch {
+      // ignore
+    }
+  }, [item.slug, item.moduleId]);
+
+  useEffect(() => {
+    if (!autoScroll) return;
+    const timer = window.setInterval(() => {
+      window.scrollBy({ top: 1, behavior: "auto" });
+    }, 45);
+    return () => window.clearInterval(timer);
+  }, [autoScroll]);
+
+  const toggleSave = () => {
+    try {
+      const raw = window.localStorage.getItem(BOOKMARKS_KEY);
+      const list: SavedBookmark[] = raw ? JSON.parse(raw) : [];
+      const exists = list.some((b) => b.slug === item.slug && b.moduleId === item.moduleId);
+      const next = exists
+        ? list.filter((b) => !(b.slug === item.slug && b.moduleId === item.moduleId))
+        : [
+            {
+              slug: item.slug,
+              moduleId: item.moduleId,
+              title,
+              summary: getLocalizedText(item.summary, "hi"),
+              savedAt: new Date().toISOString(),
+            },
+            ...list,
+          ];
+      window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+      setIsSaved(!exists);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleShare = async () => {
+    const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+    const text = `${title} — तीर्थवाणी (TirthVani) पर पढ़ें`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url: shareUrl });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+      setCopiedNotice(true);
+      window.setTimeout(() => setCopiedNotice(false), 2200);
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <article className="max-w-3xl mx-auto px-4 py-6">
+      {isPreview && (
+        <div
+          className="mb-5 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between border"
+          style={{
+            backgroundColor: "var(--accent-kumkum-soft)",
+            borderColor: "var(--accent-kumkum)",
+            color: "var(--accent-kumkum)",
+          }}
+        >
+          <span className="font-semibold">
+            प्रीव्यू मोड (Draft Preview) — यह पृष्ठ अभी लाइव प्रकाशित नहीं है।
+          </span>
+          <span className="uppercase tracking-wider">{item.status}</span>
+        </div>
+      )}
+
+      {/* Title Header */}
+      <header className="text-center space-y-2.5">
+        {item.deity && (
+          <p
+            className="text-xs tracking-widest uppercase"
+            style={{ color: "var(--accent-brass)" }}
+          >
+            {item.deity}
+          </p>
+        )}
+        <h1
+          className="font-pothi text-3xl sm:text-4xl leading-snug"
+          style={{ color: "var(--ink-primary)" }}
+        >
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="text-sm sm:text-base" style={{ color: "var(--ink-secondary)" }}>
+            {subtitle}
+          </p>
+        )}
+      </header>
+
+      <OrnamentDivider symbol="ॐ" />
+
+      {/* Optional Hero Devotional Artwork */}
+      {heroUrl && item.heroImage && (
+        <figure className="mb-6 rounded-2xl overflow-hidden pothi-card">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroUrl}
+            alt={getLocalizedText(item.heroImage.alt, "hi")}
+            className="w-full max-h-80 object-cover"
+          />
+          <figcaption
+            className="px-4 py-2 text-xs flex items-center justify-between gap-2"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            <span>{getLocalizedText(item.heroImage.caption, "hi") || title}</span>
+            {item.heroImage.isAiGenerated && (
+              <span className="px-2 py-0.5 rounded-full border text-[10px]">
+                कलात्मक चित्रण (AI Illustration)
+              </span>
+            )}
+          </figcaption>
+        </figure>
+      )}
+
+      {/* Reading Controls Bar */}
+      <div
+        className="sticky top-16 z-30 mb-6 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 pothi-card shadow-xs"
+      >
+        {/* View toggle: With Meaning vs Pure Path */}
+        <div
+          className="inline-flex rounded-full p-0.5 border text-xs"
+          style={{
+            backgroundColor: "var(--bg-surface)",
+            borderColor: "var(--border-subtle)",
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setShowMeaning(true)}
+            className="px-3 py-1 rounded-full transition-colors cursor-pointer"
+            style={{
+              backgroundColor: showMeaning ? "var(--accent-kumkum)" : "transparent",
+              color: showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
+            }}
+          >
+            पाठ + भावार्थ
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowMeaning(false)}
+            className="px-3 py-1 rounded-full transition-colors cursor-pointer"
+            style={{
+              backgroundColor: !showMeaning ? "var(--accent-kumkum)" : "transparent",
+              color: !showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
+            }}
+          >
+            केवल पाठ
+          </button>
+        </div>
+
+        {/* Font size + Auto-scroll + Bookmark + Share */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFontSize((s) => Math.max(17, s - 2))}
+            className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            aria-label="अक्षर छोटे करें"
+          >
+            A-
+          </button>
+          <span className="text-[11px] px-1 flex items-center gap-0.5" style={{ color: "var(--ink-muted)" }}>
+            <Type className="w-3 h-3" />
+            {fontSize}
+          </span>
+          <button
+            type="button"
+            onClick={() => setFontSize((s) => Math.min(30, s + 2))}
+            className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            aria-label="अक्षर बड़े करें"
+          >
+            A+
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAutoScroll((v) => !v)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+            style={{
+              borderColor: autoScroll ? "var(--accent-kumkum)" : "var(--border-subtle)",
+              backgroundColor: autoScroll ? "var(--accent-kumkum-soft)" : "transparent",
+              color: autoScroll ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+            }}
+            title="स्वतः स्क्रॉल (Auto Scroll)"
+          >
+            {autoScroll ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{autoScroll ? "रोकें" : "स्क्रॉल"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSave}
+            className="p-1.5 rounded-full border cursor-pointer"
+            style={{
+              borderColor: isSaved ? "var(--accent-brass)" : "var(--border-subtle)",
+              color: isSaved ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+            }}
+            title={isSaved ? "सहेजे गए से हटाएँ" : "सहेजें (Save)"}
+            aria-label="बुकमार्क करें"
+          >
+            {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="p-1.5 rounded-full border cursor-pointer"
+            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            title="शेयर करें (WhatsApp / Link)"
+            aria-label="शेयर करें"
+          >
+            <Share2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {copiedNotice && (
+        <p className="text-center text-xs mb-4" style={{ color: "var(--accent-kumkum)" }}>
+          लिंक कॉपी हो गया — अब आप इसे WhatsApp पर साझा कर सकते हैं।
+        </p>
+      )}
+
+      {/* Dynamic Content Blocks */}
+      <div className="space-y-6">
+        {item.blocks.map((block) => (
+          <BlockRenderer
+            key={block.id}
+            block={block}
+            fontSize={fontSize}
+            showMeaning={showMeaning}
+          />
+        ))}
+      </div>
+
+      {/* Editorial Verification Footer */}
+      <footer
+        className="mt-10 rounded-2xl p-4 sandal-surface text-xs space-y-2"
+        style={{ color: "var(--ink-secondary)" }}
+      >
+        <div className="flex items-center gap-2 font-medium" style={{ color: "var(--ink-primary)" }}>
+          <CheckCircle2 className="w-4 h-4" style={{ color: "var(--accent-brass)" }} />
+          <span>
+            {item.verification.isVerified
+              ? "सत्यापित पाठ (Human Verified Content)"
+              : "समीक्षाधीन पाठ (Under Review)"}
+          </span>
+        </div>
+        <p style={{ color: "var(--ink-muted)" }}>
+          यह मूल पाठ पारंपरिक शास्त्रीय परंपरा से लिया गया है और हिंदी भावार्थ तीर्थवाणी संपादकीय टीम द्वारा सत्यापित है। यदि किसी मात्रा या अर्थ में सुधार का सुझाव हो, तो कृपया हमें सूचित करें।
+        </p>
+      </footer>
+    </article>
+  );
+}
+
+function BlockRenderer({
+  block,
+  fontSize,
+  showMeaning,
+}: {
+  block: ContentBlock;
+  fontSize: number;
+  showMeaning: boolean;
+}) {
+  switch (block.type) {
+    case "verse_block": {
+      const meaning = getLocalizedText(block.meaning, "hi");
+      return (
+        <section className="rounded-2xl p-5 sm:p-7 pothi-card space-y-4">
+          {block.label && (
+            <div className="flex items-center justify-center">
+              <span
+                className="text-xs px-3 py-0.5 rounded-full border tracking-wide"
+                style={{
+                  borderColor: "var(--border-subtle)",
+                  backgroundColor: "var(--bg-surface)",
+                  color: "var(--accent-kumkum)",
+                }}
+              >
+                ॥ {block.label} ॥
+              </span>
+            </div>
+          )}
+
+          <p
+            className="verse-text text-center"
+            style={{
+              fontSize: `${fontSize}px`,
+              color: "var(--ink-primary)",
+            }}
+          >
+            {block.originalText}
+          </p>
+
+          {showMeaning && meaning && (
+            <div
+              className="pt-4 border-t text-sm sm:text-base leading-relaxed"
+              style={{
+                borderColor: "var(--border-subtle)",
+                color: "var(--ink-secondary)",
+              }}
+            >
+              <span
+                className="font-semibold text-xs uppercase tracking-wider mr-2"
+                style={{ color: "var(--accent-brass)" }}
+              >
+                भावार्थ:
+              </span>
+              {meaning}
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    case "rich_text": {
+      const heading = getLocalizedText(block.heading, "hi");
+      const body = getLocalizedText(block.body, "hi");
+      return (
+        <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-2">
+          {heading && (
+            <h2
+              className="font-pothi text-xl flex items-center gap-2"
+              style={{ color: "var(--accent-kumkum)" }}
+            >
+              <BookOpen className="w-4 h-4" />
+              {heading}
+            </h2>
+          )}
+          <p className="text-base leading-relaxed whitespace-pre-line" style={{ color: "var(--ink-secondary)" }}>
+            {body}
+          </p>
+        </section>
+      );
+    }
+
+    case "illustration": {
+      const url = resolveMediaUrl(block.media);
+      if (!url) return null;
+      return (
+        <figure className="rounded-2xl overflow-hidden pothi-card">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={url}
+            alt={getLocalizedText(block.media.alt, "hi")}
+            className="w-full max-h-96 object-cover"
+          />
+          <figcaption
+            className="px-4 py-2.5 text-xs flex items-center justify-between gap-2"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            <span>{getLocalizedText(block.media.caption, "hi")}</span>
+            {block.media.isAiGenerated && (
+              <span className="px-2 py-0.5 rounded-full border text-[10px]">
+                कलात्मक चित्रण (AI)
+              </span>
+            )}
+          </figcaption>
+        </figure>
+      );
+    }
+
+    case "callout": {
+      return (
+        <aside
+          className="rounded-2xl p-5 border-l-4 space-y-1.5"
+          style={{
+            backgroundColor: "var(--bg-surface)",
+            borderColor: "var(--accent-brass)",
+          }}
+        >
+          <h3
+            className="font-pothi text-lg flex items-center gap-2"
+            style={{ color: "var(--ink-primary)" }}
+          >
+            <Sparkles className="w-4 h-4" style={{ color: "var(--accent-brass)" }} />
+            {getLocalizedText(block.title, "hi")}
+          </h3>
+          <p className="text-sm sm:text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            {getLocalizedText(block.body, "hi")}
+          </p>
+        </aside>
+      );
+    }
+
+    case "references": {
+      return (
+        <section className="rounded-2xl p-5 pothi-card space-y-2">
+          <h3 className="font-pothi text-base" style={{ color: "var(--ink-primary)" }}>
+            प्रमाणित संदर्भ (Authentic References)
+          </h3>
+          <ul className="list-disc pl-5 text-xs sm:text-sm space-y-1" style={{ color: "var(--ink-secondary)" }}>
+            {block.items.map((ref, idx) => (
+              <li key={idx}>
+                {ref.url ? (
+                  <a
+                    href={ref.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2"
+                    style={{ color: "var(--accent-kumkum)" }}
+                  >
+                    {ref.title}
+                  </a>
+                ) : (
+                  ref.title
+                )}
+                {ref.author ? ` — ${ref.author}` : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+
+    case "audio_block":
+    case "video_block":
+      // Phase 2+ media blocks — gracefully dormant in Phase 1
+      return null;
+  }
+}

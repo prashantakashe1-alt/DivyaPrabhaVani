@@ -1,0 +1,19 @@
+{
+  "name": "तीर्थवाणी — TirthVani",
+  "short_name": "तीर्थवाणी",
+  "description": "शुद्ध हिंदी भक्ति पाठ, चालीसा, स्तोत्र, आरती, पावन तीर्थ इतिहास एवं संत परंपरा।",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6EE",
+  "theme_color": "#8E281B",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
