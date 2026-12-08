@@ -9,6 +9,7 @@ import type {
 import { EXTRA_MANOHAR_PRASANG } from "@/lib/seed/manohar-prasang-data";
 import { EXTRA_DEVOTIONAL_CONTENTS } from "@/lib/seed/extra-devotional-data";
 import { EXTRA_PAN_INDIA_TEMPLES } from "@/lib/seed/extra-temples-data";
+import { MORE_PAN_INDIA_TEMPLES } from "@/lib/seed/more-temples-data";
 
 const NOW = "2026-12-08T16:00:00.000Z";
 
@@ -2508,6 +2509,7 @@ export const STARTER_TEMPLES: Temple[] = [
     publishedAt: NOW,
   },
   ...EXTRA_PAN_INDIA_TEMPLES,
+  ...MORE_PAN_INDIA_TEMPLES,
 ];
 
 export const STARTER_SAINTS: Saint[] = [

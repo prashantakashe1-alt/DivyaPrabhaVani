@@ -972,6 +972,96 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     publishedAt: NOW,
   },
   {
+    id: "ramayan-aarti",
+    slug: "ramayan-aarti",
+    moduleId: "aarti",
+    categoryIds: ["vishnu-aarti"],
+    deity: "श्री रामचरितमानस / प्रभु श्री राम",
+    ritualSlot: ["sandhya"],
+    order: 9,
+    status: "published",
+    availableLocales: ["hi"],
+    title: { hi: "आरती श्री रामायण जी की", en: "Aarti Shri Ramayan Ji Ki" },
+    subtitle: { hi: "श्री रामचरितमानस पाठ समापन की पावन पारंपरिक आरती एवं सरल हिंदी भावार्थ" },
+    summary: {
+      hi: "श्री रामचरितमानस एवं सुंदरकांड पाठ के उपरांत गाई जाने वाली पावन आरती — 'आरती श्री रामायण जी की' शुद्ध हिंदी पाठ व सरल भावार्थ सहित।",
+    },
+    readingTimeMin: 4,
+    hasSubsections: false,
+    blocks: [
+      {
+        id: "rma-ref",
+        type: "verse_block",
+        label: "स्थायी",
+        originalText:
+          "आरती श्री रामायण जी की।\nकीरति कलित ललित सिय पी की॥",
+        meaning: {
+          hi: "माता सीता के प्रियतम प्रभु श्री राम के सुंदर यश का वर्णन करने वाले पावन ग्रंथ श्री रामायण जी की हम श्रद्धापूर्वक आरती करते हैं।",
+        },
+      },
+      {
+        id: "rma-1",
+        type: "verse_block",
+        label: "पद १",
+        originalText:
+          "गावत ब्रह्मादिक मुनि नारद।\nबालमीक बिग्यान बिसारद।\nसुक सनकादि सेष अरु सारद।\nबरनि पवनसुत कीरति नीकी॥\nआरती श्री रामायण जी की।",
+        meaning: {
+          hi: "ब्रह्मा आदि देव, देवर्षि नारद, ज्ञाननिधि महर्षि वाल्मीकि, शुकदेव जी, सनकादि मुनि, शेषनाग, माँ सरस्वती और पवनपुत्र श्री हनुमान जी इस पावन राम-यश का गान करते हैं।",
+        },
+      },
+      {
+        id: "rma-2",
+        type: "verse_block",
+        label: "पद २",
+        originalText:
+          "गावत बेद पुरान अष्टदस।\nछओं सास्त्र सब ग्रंथन को रस।\nमुनि जन धन संतन को सरबस।\nसार अंस संमत सब ही की॥\nआरती श्री रामायण जी की।",
+        meaning: {
+          hi: "चारों वेद, अठारह पुराण और छहों शास्त्रों का सार-रस इसमें समाहित है। यह मुनियों का धन, संतों का सर्वस्व और सभी शास्त्रों का सर्वसम्मत सार है।",
+        },
+      },
+      {
+        id: "rma-3",
+        type: "verse_block",
+        label: "पद ३",
+        originalText:
+          "गावत संतत संभु भवानी।\nअरु घटसंभव मुनि बिग्यानी।\nब्यास आदि कबिबर्ज बखानी।\nकागभुसुंडि गरुड के ही की॥\nआरती श्री रामायण जी की।",
+        meaning: {
+          hi: "भगवान शिव और माता पार्वती, ज्ञानी अगस्त्य मुनि, महर्षि व्यास आदि श्रेष्ठ कवि तथा कागभुशुंडि जी व गरुड़ जी निरंतर इस पावन कथा का गान करते हैं।",
+        },
+      },
+      {
+        id: "rma-4",
+        type: "verse_block",
+        label: "पद ४ (समापन)",
+        originalText:
+          "कलिमल हरनि बिषय रस फीकी।\nसुभग सिंगार मुक्ति जुबती की।\nदलन रोग भव मूरि अमी की।\nतात मात सब बिधि तुलसी की॥\nआरती श्री रामायण जी की।\nकीरति कलित ललित सिय पी की॥",
+        meaning: {
+          hi: "यह पावन रामकथा मन के मल को दूर करने वाली, व्यर्थ की विषय-आसक्ति को शांत करने वाली और सांसारिक दुःखों के लिए अमृत-समान औषधि है — गोस्वामी तुलसीदास के लिए यह माता-पिता के समान सर्वस्व आश्रय है।",
+        },
+      },
+      {
+        id: "rma-refs",
+        type: "references",
+        items: [{ title: "पारंपरिक श्री रामायण जी की आरती — श्रीरामचरितमानस परंपरा (Public Domain)" }],
+      },
+    ],
+    verification: {
+      isVerified: true,
+      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedAt: NOW,
+      checklist: { versesChecked: true, meaningReviewed: true, mediaTagged: true, sourcesAdded: true, historySeparated: true },
+      sources: [{ title: "पारंपरिक श्री रामायण जी की आरती (Public Domain)" }],
+    },
+    seo: {
+      metaTitle: { hi: "आरती श्री रामायण जी की — संपूर्ण हिंदी पाठ एवं भावार्थ | तीर्थ प्रभा वाणी" },
+      metaDescription: { hi: "श्री रामचरितमानस व सुंदरकांड समापन की पावन 'आरती श्री रामायण जी की' शुद्ध हिंदी पाठ व भावार्थ सहित।" },
+      keywords: ["रामायण जी की आरती", "आरती श्री रामायण जी की", "Ramayan Aarti Hindi"],
+    },
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: NOW,
+  },
+  {
     id: "sandhya-kshama-prarthana",
     slug: "sandhya-kshama-prarthana",
     moduleId: "mantra",
