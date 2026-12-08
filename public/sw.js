@@ -1,6 +1,6 @@
-// TirthPrabhaVani (तीर्थ प्रभा वाणी) — Fresh-Content Offline Service Worker (v15)
-const STATIC_CACHE = "tirthprabhavani-static-v15";
-const PAGE_CACHE = "tirthprabhavani-pages-v15";
+// TirthPrabhaVani (तीर्थ प्रभा वाणी) — Fresh-Content Offline Service Worker (v16)
+const STATIC_CACHE = "tirthprabhavani-static-v16";
+const PAGE_CACHE = "tirthprabhavani-pages-v16";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

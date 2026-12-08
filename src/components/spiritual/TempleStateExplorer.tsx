@@ -41,22 +41,46 @@ const STATE_ID_TO_HI: Record<string, string> = {
   wb: "पश्चिम बंगाल",
 };
 
-type CircuitKey = "all" | "jyotirlinga" | "chardham" | "shaktipeeth" | "sant_bhakti";
+type CircuitKey =
+  | "all"
+  | "jyotirlinga"
+  | "ashtavinayak"
+  | "chardham"
+  | "shaktipeeth"
+  | "sant_bhakti";
 
 const CIRCUITS: { id: CircuitKey; label: string; slugs?: Set<string> }[] = [
   { id: "all", label: "संपूर्ण भारत" },
   {
     id: "jyotirlinga",
-    label: "ज्योतिर्लिंग",
+    label: "द्वादश ज्योतिर्लिंग",
     slugs: new Set([
-      "trimbakeshwar",
-      "kedarnath",
-      "kashi-vishwanath",
       "somnath",
-      "rameshwaram",
+      "srisailam-mallikarjuna",
       "mahakaleshwar-ujjain",
       "omkareshwar-mp",
-      "srisailam-mallikarjuna",
+      "kedarnath",
+      "bhimashankar",
+      "kashi-vishwanath",
+      "trimbakeshwar",
+      "baidyanath-deoghar",
+      "nageshwar-dwarka",
+      "rameshwaram",
+      "grishneshwar-ellora",
+    ]),
+  },
+  {
+    id: "ashtavinayak",
+    label: "अष्टविनायक (महाराष्ट्र)",
+    slugs: new Set([
+      "ashtavinayak-morgaon",
+      "ashtavinayak-siddhatek",
+      "ashtavinayak-pali",
+      "ashtavinayak-mahad",
+      "ashtavinayak-theur",
+      "ashtavinayak-lenyadri",
+      "ashtavinayak-ozar",
+      "ashtavinayak-ranjangaon",
     ]),
   },
   {
@@ -67,7 +91,7 @@ const CIRCUITS: { id: CircuitKey; label: string; slugs?: Set<string> }[] = [
   {
     id: "shaktipeeth",
     label: "शक्तिपीठ",
-    slugs: new Set(["kamakhya-guwahati", "ambaji-gujarat", "srisailam-mallikarjuna"]),
+    slugs: new Set(["kamakhya-guwahati", "ambaji-gujarat", "srisailam-mallikarjuna", "baidyanath-deoghar"]),
   },
   {
     id: "sant_bhakti",
