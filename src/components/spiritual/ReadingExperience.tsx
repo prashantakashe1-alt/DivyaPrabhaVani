@@ -39,7 +39,7 @@ export function ReadingExperience({
   isPreview?: boolean;
 }) {
   const [fontSize, setFontSize] = useState<number>(21);
-  const [showMeaning, setShowMeaning] = useState<boolean>(true);
+  const [showMeaning, setShowMeaning] = useState<boolean>(false);
   const [autoScroll, setAutoScroll] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [copiedNotice, setCopiedNotice] = useState<boolean>(false);
@@ -182,7 +182,7 @@ export function ReadingExperience({
       <div
         className="sticky top-16 z-30 mb-6 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 pothi-card shadow-xs"
       >
-        {/* View toggle: With Meaning vs Pure Path */}
+        {/* View toggle: Pure Path (Default) vs With Meaning */}
         <div
           className="inline-flex rounded-full p-0.5 border text-xs"
           style={{
@@ -190,17 +190,6 @@ export function ReadingExperience({
             borderColor: "var(--border-subtle)",
           }}
         >
-          <button
-            type="button"
-            onClick={() => setShowMeaning(true)}
-            className="px-3 py-1 rounded-full transition-colors cursor-pointer"
-            style={{
-              backgroundColor: showMeaning ? "var(--accent-kumkum)" : "transparent",
-              color: showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
-            }}
-          >
-            पाठ + भावार्थ
-          </button>
           <button
             type="button"
             onClick={() => setShowMeaning(false)}
@@ -211,6 +200,17 @@ export function ReadingExperience({
             }}
           >
             केवल पाठ
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowMeaning(true)}
+            className="px-3 py-1 rounded-full transition-colors cursor-pointer"
+            style={{
+              backgroundColor: showMeaning ? "var(--accent-kumkum)" : "transparent",
+              color: showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
+            }}
+          >
+            पाठ + भावार्थ
           </button>
         </div>
 
