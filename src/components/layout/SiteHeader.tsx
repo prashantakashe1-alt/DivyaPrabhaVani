@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Search, Bookmark, ShieldCheck } from "lucide-react";
-import { useTheme } from "@/components/providers/ThemeProvider";
+import { Search, Bookmark, ShieldCheck } from "lucide-react";
 
 const DESKTOP_NAV = [
   { href: "/", label: "मुख्य" },
@@ -15,7 +14,6 @@ const DESKTOP_NAV = [
 ];
 
 export function SiteHeader() {
-  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
 
   return (
@@ -94,29 +92,6 @@ export function SiteHeader() {
           >
             <Bookmark className="w-4 h-4" />
           </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs border transition-colors cursor-pointer"
-            style={{
-              backgroundColor: "var(--bg-elevated)",
-              borderColor: "var(--border-subtle)",
-              color: "var(--ink-secondary)",
-            }}
-            title={theme === "pothi" ? "संध्या (रात्रि) मोड" : "प्रभा (दिन) मोड"}
-          >
-            {theme === "pothi" ? (
-              <>
-                <Moon className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
-                <span className="hidden sm:inline">संध्या</span>
-              </>
-            ) : (
-              <>
-                <Sun className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
-                <span className="hidden sm:inline">प्रभा</span>
-              </>
-            )}
-          </button>
           <Link
             href="/admin"
             className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs border"

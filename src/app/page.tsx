@@ -131,17 +131,17 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-2 gap-3.5">
           {FOUR_PILLARS.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <Link
                 key={pillar.href}
                 href={pillar.href}
-                className="rounded-2xl p-5 pothi-card hover:shadow-sm transition-shadow flex items-start gap-4"
+                className="rounded-2xl p-4 sm:p-5 pothi-card hover:shadow-sm transition-shadow flex flex-col gap-2"
               >
                 <span
-                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center"
                   style={{
                     backgroundColor: "var(--bg-surface)",
                     color: "var(--accent-kumkum)",
@@ -149,17 +149,15 @@ export default async function HomePage() {
                 >
                   <Icon className="w-5 h-5" />
                 </span>
-                <div className="space-y-1">
-                  <p className="text-[11px]" style={{ color: "var(--accent-brass)" }}>
-                    {pillar.subtitle}
-                  </p>
-                  <h3 className="font-pothi text-xl leading-snug" style={{ color: "var(--ink-primary)" }}>
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                    {pillar.desc}
-                  </p>
-                </div>
+                <p className="text-[11px]" style={{ color: "var(--accent-brass)" }}>
+                  {pillar.subtitle}
+                </p>
+                <h3 className="font-pothi text-lg sm:text-xl leading-snug" style={{ color: "var(--ink-primary)" }}>
+                  {pillar.title}
+                </h3>
+                <p className="text-xs line-clamp-2" style={{ color: "var(--ink-muted)" }}>
+                  {pillar.desc}
+                </p>
               </Link>
             );
           })}

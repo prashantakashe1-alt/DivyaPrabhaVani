@@ -4,7 +4,6 @@ import { Flame, ArrowRight } from "lucide-react";
 import { getPublishedContents } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
-import { SandhyaModeBanner } from "@/components/spiritual/SandhyaModeBanner";
 
 export const metadata: Metadata = {
   title: "संध्या दीप · साँझ की आरती और प्रार्थना",
@@ -35,8 +34,6 @@ export default async function SandhyaDeepPage() {
       </header>
 
       <OrnamentDivider symbol="❖" />
-
-      <SandhyaModeBanner />
 
       <div className="grid gap-4 sm:grid-cols-2">
         {eveningTexts.map((item) => (

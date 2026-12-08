@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 
 type ThemeMode = "pothi" | "sandhya";
 
@@ -15,13 +15,13 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>("pothi");
-
   useEffect(() => {
-    const saved = window.localStorage.getItem("tirthvani-theme") as ThemeMode | null;
-    if (saved === "sandhya" || saved === "pothi") {
-      setTheme(saved);
-      document.documentElement.setAttribute("data-theme", saved);
+    // Phase 1: keep only warm Day (Pothi) view; Night mode reserved for future release
+    document.documentElement.setAttribute("data-theme", "pothi");
+    try {
+      window.localStorage.removeItem("tirthvani-theme");
+    } catch {
+      // ignore
     }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -37,15 +37,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const toggleTheme = () => {
-    const next: ThemeMode = theme === "pothi" ? "sandhya" : "pothi";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    window.localStorage.setItem("tirthvani-theme", next);
-  };
-
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: "pothi", toggleTheme: () => {} }}>
       {children}
     </ThemeContext.Provider>
   );
