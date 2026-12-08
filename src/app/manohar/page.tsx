@@ -123,6 +123,25 @@ export default async function ManoharPage() {
         </div>
       </section>
 
+      {/* Live Meditation & Breathing Tool Link */}
+      <Link
+        href="/dhyan"
+        className="rounded-2xl p-6 pothi-card hover:shadow-sm transition-shadow flex items-center justify-between gap-4"
+      >
+        <div className="space-y-1">
+          <p className="text-xs uppercase tracking-widest" style={{ color: "var(--accent-kumkum)" }}>
+            ध्यान एवं श्वास साधना • लाइव
+          </p>
+          <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
+            प्रातः श्वास साधना, मौन ध्यान टाइमर एवं १०८ जप माला
+          </h2>
+          <p className="text-xs sm:text-sm" style={{ color: "var(--ink-secondary)" }}>
+            ४-४-६ श्वास अभ्यास, ५–२० मिनट का शांत टाइमर और डिजिटल जप काउंटर।
+          </p>
+        </div>
+        <ArrowRight className="w-5 h-5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+      </Link>
+
       {/* Phase 2 Calm Preview Card: Manohar Sangeet */}
       <section className="rounded-2xl p-6 sandal-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">

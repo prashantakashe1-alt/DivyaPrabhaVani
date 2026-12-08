@@ -19,6 +19,7 @@ const RESERVED_TOP_ROUTES = new Set([
   "admin",
   "api",
   "arunodaya",
+  "dhyan",
   "disclaimer",
   "library",
   "manohar",

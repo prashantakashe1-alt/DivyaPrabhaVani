@@ -123,6 +123,21 @@ export default async function SandhyaDeepPage() {
           ))}
         </div>
       </section>
+
+      <Link
+        href="/dhyan"
+        className="rounded-2xl p-5 sandal-surface hover:shadow-sm transition-shadow flex items-center justify-between gap-4"
+      >
+        <div className="space-y-0.5">
+          <p className="text-xs font-medium" style={{ color: "var(--accent-brass)" }}>
+            मौन ध्यान एवं १०८ जप
+          </p>
+          <p className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+            साँझ की आरती के बाद १० मिनट शांत मौन ध्यान करें
+          </p>
+        </div>
+        <ArrowRight className="w-5 h-5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+      </Link>
     </div>
   );
 }

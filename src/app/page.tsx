@@ -162,6 +162,25 @@ export default async function HomePage() {
             );
           })}
         </div>
+
+        {/* Calm Featured Meditation Strip */}
+        <Link
+          href="/dhyan"
+          className="rounded-2xl p-5 sandal-surface hover:shadow-sm transition-shadow flex items-center justify-between gap-4"
+        >
+          <div className="space-y-1">
+            <p className="text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-brass)" }}>
+              प्रातः श्वास • मौन टाइमर • १०८ जप माला
+            </p>
+            <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+              ध्यान एवं श्वास साधना — आज ५ मिनट शांत ध्यान करें
+            </h3>
+            <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+              बिना किसी लॉगिन के ऑफ़लाइन श्वास अभ्यास, ध्यान टाइमर और डिजिटल जप माला।
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+        </Link>
       </section>
 
       {/* Featured Devotional Texts */}
