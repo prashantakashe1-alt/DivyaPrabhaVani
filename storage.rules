@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// TirthVani (तीर्थवाणी) — Portable Firebase Storage Rules
+// TirthPrabhaVani (तीर्थ प्रभा वाणी) — Portable Firebase Storage Rules
 // Media files are stored under relative paths: media/{module}/{filename}
 service firebase.storage {
   match /b/{bucket}/o {

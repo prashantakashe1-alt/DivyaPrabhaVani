@@ -5,7 +5,7 @@ import { LibraryBrowser } from "@/components/spiritual/LibraryBrowser";
 
 export const metadata: Metadata = {
   title: "आध्यात्मिक पुस्तकालय — चालीसा, स्तोत्र, आरती",
-  description: "तीर्थवाणी पर सभी प्रकाशित हिंदी चालीसा, स्तोत्र, आरती और मंत्र खोजें एवं पढ़ें।",
+  description: "तीर्थ प्रभा वाणी पर सभी प्रकाशित हिंदी चालीसा, स्तोत्र, आरती और मंत्र खोजें एवं पढ़ें।",
 };
 
 export default async function LibraryPage() {

@@ -29,11 +29,11 @@ export function SiteHeader() {
             ॐ
           </span>
           <div className="leading-tight">
-            <span className="block font-pothi text-xl tracking-wide" style={{ color: "var(--ink-primary)" }}>
-              तीर्थवाणी
+            <span className="block font-pothi text-lg sm:text-xl tracking-wide whitespace-nowrap" style={{ color: "var(--ink-primary)" }}>
+              तीर्थ प्रभा वाणी
             </span>
-            <span className="block text-[11px] tracking-widest uppercase" style={{ color: "var(--ink-muted)" }}>
-              TirthVani
+            <span className="block text-[10px] sm:text-[11px] tracking-widest uppercase" style={{ color: "var(--ink-muted)" }}>
+              TirthPrabhaVani
             </span>
           </div>
         </Link>

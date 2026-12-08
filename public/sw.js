@@ -1,6 +1,6 @@
-// TirthVani (तीर्थवाणी) — High-Speed Offline Service Worker (v2)
-const STATIC_CACHE = "tirthvani-static-v2";
-const PAGE_CACHE = "tirthvani-pages-v2";
+// TirthPrabhaVani (तीर्थ प्रभा वाणी) — High-Speed Offline Service Worker (v3)
+const STATIC_CACHE = "tirthprabhavani-static-v3";
+const PAGE_CACHE = "tirthprabhavani-pages-v3";
 
 self.addEventListener("install", () => {
   // Do not precache heavy page lists on install — keep first visit instant!

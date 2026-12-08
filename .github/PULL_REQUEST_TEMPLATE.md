@@ -1,5 +1,5 @@
 ## Summary
-<!-- Describe what this PR adds or changes in TirthVani (तीर्थवाणी). -->
+<!-- Describe what this PR adds or changes in TirthPrabhaVani (तीर्थ प्रभा वाणी). -->
 
 ## Type of Change
 - [ ] Public PWA / UI improvement

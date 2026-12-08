@@ -449,7 +449,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthVani Editorial",
+      verifiedBy: "TirthPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -461,11 +461,11 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पारंपरिक अवधी पाठ — गोस्वामी तुलसीदास (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संपूर्ण श्री हनुमान चालीसा हिंदी में — ४० चौपाइयाँ एवं भावार्थ | तीर्थवाणी" },
+      metaTitle: { hi: "संपूर्ण श्री हनुमान चालीसा हिंदी में — ४० चौपाइयाँ एवं भावार्थ | तीर्थ प्रभा वाणी" },
       metaDescription: {
         hi: "संपूर्ण श्री हनुमान चालीसा (दोनों दोहे, सभी ४० चौपाइयाँ और समापन दोहा) शुद्ध हिंदी पाठ, सरल भावार्थ और रात्रि पठन मोड के साथ।",
       },
-      keywords: ["हनुमान चालीसा", "संपूर्ण हनुमान चालीसा", "Hanuman Chalisa Hindi", "तीर्थवाणी"],
+      keywords: ["हनुमान चालीसा", "संपूर्ण हनुमान चालीसा", "Hanuman Chalisa Hindi", "तीर्थ प्रभा वाणी"],
     },
     createdAt: NOW,
     updatedAt: NOW,
@@ -655,7 +655,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthVani Editorial",
+      verifiedBy: "TirthPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -667,7 +667,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "अथर्ववेदीय श्रीगणपत्यथर्वशीर्षोपनिषत् (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संपूर्ण श्री गणपति अथर्वशीर्ष — संस्कृत पाठ, फलश्रुति एवं हिंदी अर्थ | तीर्थवाणी" },
+      metaTitle: { hi: "संपूर्ण श्री गणपति अथर्वशीर्ष — संस्कृत पाठ, फलश्रुति एवं हिंदी अर्थ | तीर्थ प्रभा वाणी" },
       metaDescription: {
         hi: "संपूर्ण श्री गणपति अथर्वशीर्ष का शुद्ध संस्कृत पाठ (शांति पाठ, १० मुख्य मंत्र एवं फलश्रुति) और सरल हिंदी भावार्थ पढ़ें।",
       },
@@ -760,7 +760,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthVani Editorial",
+      verifiedBy: "TirthPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -772,7 +772,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पारंपरिक हिंदी आरती संग्रह (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संपूर्ण श्री गणेश आरती (जय गणेश देवा) — हिंदी पाठ | तीर्थवाणी" },
+      metaTitle: { hi: "संपूर्ण श्री गणेश आरती (जय गणेश देवा) — हिंदी पाठ | तीर्थ प्रभा वाणी" },
       metaDescription: { hi: "जय गणेश देवा आरती का संपूर्ण शुद्ध हिंदी पाठ एवं सरल भावार्थ।" },
       keywords: ["गणेश आरती", "जय गणेश देवा", "Aarti Hindi"],
     },
@@ -851,7 +851,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthVani Editorial",
+      verifiedBy: "TirthPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -863,7 +863,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "वैदिक संहिता एवं उपनिषद (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "प्रमुख वैदिक मंत्र — गायत्री, महामृत्युंजय एवं शांति मंत्र | तीर्थवाणी" },
+      metaTitle: { hi: "प्रमुख वैदिक मंत्र — गायत्री, महामृत्युंजय एवं शांति मंत्र | तीर्थ प्रभा वाणी" },
       metaDescription: {
         hi: "गायत्री मंत्र, महामृत्युंजय मंत्र, असतो मा सद्गमय और सर्वे भवन्तु सुखिनः का शुद्ध पाठ व हिंदी भावार्थ।",
       },
@@ -927,7 +927,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthVani Editorial",
+      verifiedBy: "TirthPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -947,7 +947,7 @@ export const STARTER_TEMPLES: Temple[] = [
       ],
     },
     seo: {
-      metaTitle: { hi: "श्री त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर, नाशिक — इतिहास एवं दर्शन | तीर्थवाणी" },
+      metaTitle: { hi: "श्री त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर, नाशिक — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी" },
       metaDescription: {
         hi: "त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर का प्रमाणित इतिहास, पौराणिक मान्यता, स्थापत्य और दर्शन जानकारी हिंदी में।",
       },
@@ -1006,7 +1006,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthVani Editorial",
+      verifiedBy: "TirthPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1023,7 +1023,7 @@ export const STARTER_TEMPLES: Temple[] = [
       ],
     },
     seo: {
-      metaTitle: { hi: "श्री संत गजानन महाराज मंदिर, शेगांव — इतिहास एवं दर्शन | तीर्थवाणी" },
+      metaTitle: { hi: "श्री संत गजानन महाराज मंदिर, शेगांव — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी" },
       metaDescription: {
         hi: "शेगांव स्थित श्री गजानन महाराज समाधि मंदिर का इतिहास, मान्यताएँ और दर्शन जानकारी हिंदी में।",
       },
@@ -1058,7 +1058,7 @@ export const STARTER_SAINTS: Saint[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthVani Editorial",
+      verifiedBy: "TirthPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1070,7 +1070,7 @@ export const STARTER_SAINTS: Saint[] = [
       sources: [{ title: "श्री तुकाराम महाराज गाथा (पारंपरिक संस्करण)" }],
     },
     seo: {
-      metaTitle: { hi: "संत तुकाराम महाराज — जीवन परिचय एवं उपदेश | तीर्थवाणी" },
+      metaTitle: { hi: "संत तुकाराम महाराज — जीवन परिचय एवं उपदेश | तीर्थ प्रभा वाणी" },
       metaDescription: { hi: "जगद्गुरु संत तुकाराम महाराज का संक्षिप्त जीवन परिचय और प्रमुख शिक्षाएँ हिंदी में।" },
       keywords: ["संत तुकाराम महाराज", "वारकरी संत", "अभंग"],
     },

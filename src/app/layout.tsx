@@ -5,13 +5,13 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tirthvani.in";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tirthprabhavani.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "तीर्थवाणी (TirthVani) — शुद्ध हिंदी भक्ति पाठ, स्तोत्र एवं पावन तीर्थ",
-    template: "%s | तीर्थवाणी (TirthVani)",
+    default: "तीर्थ प्रभा वाणी (TirthPrabhaVani) — शुद्ध हिंदी भक्ति पाठ, स्तोत्र एवं पावन तीर्थ",
+    template: "%s | तीर्थ प्रभा वाणी (TirthPrabhaVani)",
   },
   description:
     "श्री हनुमान चालीसा, गणपति अथर्वशीर्ष, आरती संग्रह, भारत के पावन मंदिरों का प्रमाणित इतिहास एवं संत परंपरा — शांत, विज्ञापन-मुक्त मोबाइल पठन अनुभव।",
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "hi_IN",
-    siteName: "तीर्थवाणी (TirthVani)",
-    title: "तीर्थवाणी — शुद्ध भक्ति पाठ एवं भारतीय आध्यात्मिक विरासत",
+    siteName: "तीर्थ प्रभा वाणी (TirthPrabhaVani)",
+    title: "तीर्थ प्रभा वाणी — शुद्ध भक्ति पाठ एवं भारतीय आध्यात्मिक विरासत",
     description:
       "चालीसा, स्तोत्र, आरती, मंदिर इतिहास और संत वाणी का शांत और प्रमाणित डिजिटल मंच।",
   },

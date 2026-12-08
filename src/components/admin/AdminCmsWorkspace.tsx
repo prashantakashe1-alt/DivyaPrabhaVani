@@ -280,7 +280,7 @@ export function AdminCmsWorkspace({
       <header className="rounded-2xl p-4 pothi-card flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-            तीर्थवाणी — Admin CMS (हिंदी संपादकीय)
+            तीर्थ प्रभा वाणी — Admin CMS (हिंदी संपादकीय)
           </h1>
           <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
             Draft → Mobile/Desktop Preview → Verification Checklist → Publish
@@ -366,7 +366,7 @@ export function AdminCmsWorkspace({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@tirthvani.in"
+              placeholder="admin@tirthprabhavani.in"
               className="w-full px-3 py-2 rounded-xl pothi-card"
             />
           </div>

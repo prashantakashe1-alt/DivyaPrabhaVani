@@ -3,7 +3,7 @@ import { getAllContentsForAdmin, getAllModules } from "@/lib/data/repository";
 import { AdminCmsWorkspace } from "@/components/admin/AdminCmsWorkspace";
 
 export const metadata: Metadata = {
-  title: "TirthVani Admin CMS",
+  title: "TirthPrabhaVani Admin CMS",
   robots: { index: false, follow: false },
 };
 

@@ -27,7 +27,7 @@ import {
 } from "@/lib/seed/starter-data";
 
 /**
- * TirthVani Data Repository
+ * TirthPrabhaVani Data Repository
  *
  * Reads live published documents from Firestore when available, and gracefully
  * falls back to verified starter data during initial local setup / before the

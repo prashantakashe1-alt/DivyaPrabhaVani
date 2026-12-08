@@ -58,7 +58,7 @@ export default async function HomePage() {
           className="text-xs tracking-[0.2em] uppercase mb-3"
           style={{ color: "var(--accent-brass)" }}
         >
-          आज का पावन श्लोक • तीर्थवाणी
+          आज का पावन श्लोक • तीर्थ प्रभा वाणी
         </p>
         <p
           className="verse-text text-xl sm:text-2xl max-w-2xl mx-auto"

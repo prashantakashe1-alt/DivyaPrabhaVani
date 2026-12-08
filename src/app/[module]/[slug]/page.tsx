@@ -79,7 +79,7 @@ export default async function SpiritualContentPage({
     dateModified: item.updatedAt,
     publisher: {
       "@type": "Organization",
-      name: "TirthVani (तीर्थवाणी)",
+      name: "TirthPrabhaVani (तीर्थ प्रभा वाणी)",
     },
   };
 
