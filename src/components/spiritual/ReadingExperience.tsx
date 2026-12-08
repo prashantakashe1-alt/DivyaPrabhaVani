@@ -38,7 +38,7 @@ export function ReadingExperience({
   item: ContentItem;
   isPreview?: boolean;
 }) {
-  const [fontSize, setFontSize] = useState<number>(26);
+  const [fontSize, setFontSize] = useState<number>(30);
   const [showMeaning, setShowMeaning] = useState<boolean>(false);
   const [autoScroll, setAutoScroll] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
@@ -218,7 +218,7 @@ export function ReadingExperience({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setFontSize((s) => Math.max(20, s - 2))}
+            onClick={() => setFontSize((s) => Math.max(22, s - 2))}
             className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
             aria-label="अक्षर छोटे करें"
@@ -231,7 +231,7 @@ export function ReadingExperience({
           </span>
           <button
             type="button"
-            onClick={() => setFontSize((s) => Math.min(36, s + 2))}
+            onClick={() => setFontSize((s) => Math.min(42, s + 2))}
             className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
             aria-label="अक्षर बड़े करें"
@@ -361,7 +361,7 @@ function BlockRenderer({
 
           {showMeaning && meaning && (
             <div
-              className="pt-4 border-t text-base sm:text-lg leading-relaxed"
+              className="pt-4 border-t text-lg sm:text-xl leading-relaxed"
               style={{
                 borderColor: "var(--border-subtle)",
                 color: "var(--ink-secondary)",
