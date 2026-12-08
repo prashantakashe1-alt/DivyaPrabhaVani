@@ -123,10 +123,6 @@ export default async function ArunodayaPage() {
           ))}
         </div>
       </section>
-
-      <aside className="rounded-2xl p-5 sandal-surface text-xs sm:text-sm" style={{ color: "var(--ink-secondary)" }}>
-        <strong>शीघ्र जुड़ने वाले प्रातः पाठ:</strong> श्री आदित्यहृदयम् एवं श्री राम रक्षा स्तोत्र।
-      </aside>
     </div>
   );
 }
