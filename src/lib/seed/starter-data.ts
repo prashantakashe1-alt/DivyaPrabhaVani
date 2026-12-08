@@ -1083,71 +1083,51 @@ export const STARTER_CONTENTS: ContentItem[] = [
   },
 
   // ===========================================================================
-  // 4. प्रमुख वैदिक शांति एवं कल्याण मंत्र (गायत्री, महामृत्युंजय, पवमान एवं शांति मंत्र)
+  // 4. प्रातः एवं संध्या मंत्र संग्रह (प्रत्येक मंत्र का अलग SEO पेज)
   // ===========================================================================
   {
-    id: "vaidik-shanti-mantra",
-    slug: "vaidik-shanti-mantra",
+    id: "gayatri-mantra",
+    slug: "gayatri-mantra",
     moduleId: "mantra",
     categoryIds: ["vaidik-mantra"],
-    deity: "वैदिक मंत्र",
+    deity: "माँ गायत्री / सविता देव",
     ritualSlot: ["arunodaya"],
     order: 1,
     status: "published",
     availableLocales: ["hi"],
-    title: { hi: "प्रमुख वैदिक शांति एवं कल्याण मंत्र", en: "Sacred Vedic Peace & Welfare Mantras" },
-    subtitle: { hi: "गायत्री मंत्र, महामृत्युंजय मंत्र, पवमान मंत्र एवं विश्व कल्याण मंत्र" },
+    title: { hi: "श्री गायत्री मंत्र", en: "Shri Gayatri Mantra" },
+    subtitle: { hi: "ऋग्वेद (३.६२.१०) — सद्बुद्धि एवं आत्मिक प्रकाश का वैदिक महामंत्र" },
     summary: {
-      hi: "दैनिक प्रातः एवं संध्या जप के लिए चार प्रमुख वैदिक मंत्र — शुद्ध संस्कृत पाठ एवं सरल हिंदी अर्थ सहित।",
+      hi: "महर्षि विश्वामित्र द्वारा दृष्ट ऋग्वेद का पावन गायत्री मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ, जप विधि एवं स्रोत संदर्भ सहित।",
     },
-    readingTimeMin: 5,
+    readingTimeMin: 3,
     hasSubsections: false,
     blocks: [
       {
-        id: "vm-gayatri",
+        id: "gm-main",
         type: "verse_block",
-        label: "१. गायत्री मंत्र (ऋग्वेद ३.६२.१०)",
+        label: "गायत्री महामंत्र (ऋग्वेद ३.६२.१०)",
         originalText:
           "ॐ भूर्भुवः स्वः।\nतत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि।\nधियो यो नः प्रचोदयात्॥",
         meaning: {
-          hi: "हम उस प्राणस्वरूप, दुःखनाशक, सुखस्वरूप, श्रेष्ठ, तेजस्वी सविता देव का ध्यान करते हैं। वे परमात्मा हमारी बुद्धि को सन्मार्ग की ओर प्रेरित करें।",
+          hi: "हम उस प्राणस्वरूप, दुःखनाशक, सुखस्वरूप, श्रेष्ठ और तेजस्वी सविता देव (परमात्मा) का ध्यान करते हैं। वे परमात्मा हमारी बुद्धि को सन्मार्ग की ओर प्रेरित करें।",
         },
       },
       {
-        id: "vm-mahamrityunjaya",
-        type: "verse_block",
-        label: "२. महामृत्युंजय मंत्र (ऋग्वेद ७.५९.१२)",
-        originalText:
-          "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्॥",
-        meaning: {
-          hi: "हम त्रिनेत्रधारी भगवान शिव का पूजन करते हैं, जो सुगंधित (सद्गुणों से युक्त) और समस्त जीवन का पोषण करने वाले हैं। जैसे पका हुआ फल सहज ही लता के बंधन से मुक्त हो जाता है, वैसे ही वे हमें मृत्यु के भय और बंधनों से मुक्त कर अमरत्व प्रदान करें।",
+        id: "gm-method",
+        type: "callout",
+        variant: "timing",
+        title: { hi: "जप की सरल विधि" },
+        body: {
+          hi: "प्रातःकाल सूर्योदय के समय स्नान कर शांत मन से पूर्व दिशा की ओर मुख करके ११, २१ या १०८ बार स्पष्ट उच्चारण के साथ इसका जप करें।",
         },
       },
       {
-        id: "vm-pavamana",
-        type: "verse_block",
-        label: "३. पवमान मंत्र (बृहदारण्यक उपनिषद १.३.२८)",
-        originalText:
-          "ॐ असतो मा सद्गमय।\nतमसो मा ज्योतिर्गमय।\nमृत्योर्मा अमृतं गमय।\nॐ शान्तिः शान्तिः शान्तिः॥",
-        meaning: {
-          hi: "हे प्रभु, मुझे असत्य से सत्य की ओर ले चलें; अंधकार से प्रकाश की ओर ले चलें; मृत्यु से अमरत्व की ओर ले चलें। सर्वत्र त्रिविध शांति हो।",
-        },
-      },
-      {
-        id: "vm-sarve",
-        type: "verse_block",
-        label: "४. विश्व कल्याण मंत्र",
-        originalText:
-          "ॐ सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः।\nसर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत्॥\nॐ शान्तिः शान्तिः शान्तिः॥",
-        meaning: {
-          hi: "सभी सुखी हों, सभी निरोगी हों, सभी मंगलमय के साक्षी बनें और किसी को भी दुःख का भागी न होना पड़े। सर्वत्र शांति हो।",
-        },
-      },
-      {
-        id: "vm-refs",
+        id: "gm-refs",
         type: "references",
         items: [
-          { title: "ऋग्वेद संहिता एवं बृहदारण्यक उपनिषद (Public Domain)" },
+          { title: "ऋग्वेद संहिता, मंडल ३, सूक्त ६२, मंत्र १० (Public Domain)" },
+          { title: "यजुर्वेद ३६.३ एवं सामवेद संहिता" },
         ],
       },
     ],
@@ -1162,14 +1142,474 @@ export const STARTER_CONTENTS: ContentItem[] = [
         sourcesAdded: true,
         historySeparated: true,
       },
-      sources: [{ title: "वैदिक संहिता एवं उपनिषद (Public Domain)" }],
+      sources: [{ title: "ऋग्वेद ३.६२.१० (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "प्रमुख वैदिक मंत्र — गायत्री, महामृत्युंजय एवं शांति मंत्र | तीर्थ प्रभा वाणी" },
-      metaDescription: {
-        hi: "गायत्री मंत्र, महामृत्युंजय मंत्र, असतो मा सद्गमय और सर्वे भवन्तु सुखिनः का शुद्ध पाठ व हिंदी भावार्थ।",
+      metaTitle: { hi: "श्री गायत्री मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ एवं जप विधि | तीर्थ प्रभा वाणी" },
+      metaDescription: { hi: "ऋग्वेद ३.६२.१० का पावन गायत्री मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ और प्रातः जप विधि।" },
+      keywords: ["गायत्री मंत्र", "Gayatri Mantra Hindi", "वैदिक मंत्र"],
+    },
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: NOW,
+  },
+  {
+    id: "mahamrityunjaya-mantra",
+    slug: "mahamrityunjaya-mantra",
+    moduleId: "mantra",
+    categoryIds: ["vaidik-mantra"],
+    deity: "भगवान श्री शिव",
+    ritualSlot: ["arunodaya"],
+    order: 2,
+    status: "published",
+    availableLocales: ["hi"],
+    title: { hi: "श्री महामृत्युंजय मंत्र", en: "Shri Mahamrityunjaya Mantra" },
+    subtitle: { hi: "ऋग्वेद (७.५९.१२) — भगवान शिव का वैदिक त्र्यम्बक मंत्र" },
+    summary: {
+      hi: "महर्षि वशिष्ठ द्वारा दृष्ट ऋग्वेद का पावन महामृत्युंजय मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ, जप विधि एवं स्रोत संदर्भ सहित।",
+    },
+    readingTimeMin: 4,
+    hasSubsections: false,
+    blocks: [
+      {
+        id: "mm-main",
+        type: "verse_block",
+        label: "संपूर्ण महामृत्युंजय मंत्र (ऋग्वेद ७.५९.१२)",
+        originalText:
+          "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्॥",
+        meaning: {
+          hi: "हम त्रिनेत्रधारी भगवान शिव का पूजन करते हैं, जो सद्गुणों से सुगंधित और समस्त जीवन का पोषण करने वाले हैं। जैसे पका हुआ फल सहज ही लता के बंधन से मुक्त हो जाता है, वैसे ही वे हमें भय व बंधनों से मुक्त कर अमरत्व (मोक्ष-भाव) की ओर ले चलें।",
+        },
       },
-      keywords: ["गायत्री मंत्र", "महामृत्युंजय मंत्र", "शांति मंत्र", "Vedic Mantras Hindi"],
+      {
+        id: "mm-laghu",
+        type: "verse_block",
+        label: "संक्षिप्त शिव पंचाक्षर स्मरण",
+        originalText: "ॐ नमः शिवाय॥",
+        meaning: {
+          hi: "मंगलकारी भगवान शिव को विनम्र नमस्कार है।",
+        },
+      },
+      {
+        id: "mm-method",
+        type: "callout",
+        variant: "timing",
+        title: { hi: "जप की सरल विधि" },
+        body: {
+          hi: "प्रातः स्नान के पश्चात शांत स्थान पर बैठकर रुद्राक्ष माला अथवा मानसिक स्मरण से ११, २१ या १०८ बार धीमी, स्पष्ट गति में जप करें। यह मंत्र आध्यात्मिक शांति और मानसिक संबल प्रदान करता है।",
+        },
+      },
+      {
+        id: "mm-refs",
+        type: "references",
+        items: [
+          { title: "ऋग्वेद संहिता, मंडल ७, सूक्त ५९, मंत्र १२ (Public Domain)" },
+          { title: "शुक्ल यजुर्वेद ३.६०" },
+        ],
+      },
+    ],
+    verification: {
+      isVerified: true,
+      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedAt: NOW,
+      checklist: {
+        versesChecked: true,
+        meaningReviewed: true,
+        mediaTagged: true,
+        sourcesAdded: true,
+        historySeparated: true,
+      },
+      sources: [{ title: "ऋग्वेद ७.५९.१२ (Public Domain)" }],
+    },
+    seo: {
+      metaTitle: { hi: "श्री महामृत्युंजय मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ व विधि | तीर्थ प्रभा वाणी" },
+      metaDescription: { hi: "ऋग्वेद ७.५९.१२ का पावन महामृत्युंजय मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ और जप विधि।" },
+      keywords: ["महामृत्युंजय मंत्र", "Mahamrityunjaya Mantra Hindi", "शिव मंत्र"],
+    },
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: NOW,
+  },
+  {
+    id: "ganesh-mantra",
+    slug: "ganesh-mantra",
+    moduleId: "mantra",
+    categoryIds: ["vaidik-mantra"],
+    deity: "भगवान श्री गणेश",
+    ritualSlot: ["arunodaya"],
+    order: 3,
+    status: "published",
+    availableLocales: ["hi"],
+    title: { hi: "श्री गणेश मंत्र", en: "Shri Ganesh Mantras" },
+    subtitle: { hi: "मंगल आरंभ एवं निर्विघ्न कार्य हेतु पारंपरिक श्री गणेश वंदना व बीज मंत्र" },
+    summary: {
+      hi: "प्रत्येक शुभ कार्य और प्रातःकाल की शुरुआत में जपे जाने वाले पावन श्री गणेश मंत्र — शुद्ध संस्कृत पाठ, हिंदी भावार्थ और संदर्भ सहित।",
+    },
+    readingTimeMin: 3,
+    hasSubsections: false,
+    blocks: [
+      {
+        id: "gnm-1",
+        type: "verse_block",
+        label: "१. श्री गणेश वंदना",
+        originalText:
+          "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥",
+        meaning: {
+          hi: "घुमावदार सूँड़, विशाल काया और करोड़ों सूर्यों के समान तेज वाले हे श्री गणेश देव, मेरे सभी शुभ कार्यों को सदैव निर्विघ्न पूर्ण करें।",
+        },
+      },
+      {
+        id: "gnm-2",
+        type: "verse_block",
+        label: "२. श्री गणेश एकाक्षर बीज मंत्र",
+        originalText: "ॐ गं गणपतये नमः॥",
+        meaning: {
+          hi: "गणों के स्वामी भगवान श्री गणपति को मेरा विनम्र नमस्कार है।",
+        },
+      },
+      {
+        id: "gnm-method",
+        type: "callout",
+        variant: "timing",
+        title: { hi: "जप की सरल विधि" },
+        body: {
+          hi: "प्रातः पूजा के आरंभ में या किसी भी नए कार्य की शुरुआत से पहले शांत मन से ११ या २१ बार 'ॐ गं गणपतये नमः' का स्मरण करें।",
+        },
+      },
+      {
+        id: "gnm-refs",
+        type: "references",
+        items: [
+          { title: "श्री गणपति अथर्वशीर्षोपनिषत् एवं मुद्गल पुराण परंपरा (Public Domain)" },
+        ],
+      },
+    ],
+    verification: {
+      isVerified: true,
+      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedAt: NOW,
+      checklist: {
+        versesChecked: true,
+        meaningReviewed: true,
+        mediaTagged: true,
+        sourcesAdded: true,
+        historySeparated: true,
+      },
+      sources: [{ title: "गणपति अथर्वशीर्ष एवं पारंपरिक गणेश वंदना (Public Domain)" }],
+    },
+    seo: {
+      metaTitle: { hi: "श्री गणेश मंत्र — वक्रतुण्ड महाकाय एवं ॐ गं गणपतये नमः | तीर्थ प्रभा वाणी" },
+      metaDescription: { hi: "श्री गणेश वंदना एवं बीज मंत्र का शुद्ध संस्कृत पाठ, हिंदी भावार्थ और प्रातः जप विधि।" },
+      keywords: ["गणेश मंत्र", "वक्रतुण्ड महाकाय", "Ganesh Mantra Hindi"],
+    },
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: NOW,
+  },
+  {
+    id: "surya-mantra",
+    slug: "surya-mantra",
+    moduleId: "mantra",
+    categoryIds: ["vaidik-mantra"],
+    deity: "भगवान श्री सूर्यदेव",
+    ritualSlot: ["arunodaya"],
+    order: 4,
+    status: "published",
+    availableLocales: ["hi"],
+    title: { hi: "श्री सूर्य मंत्र", en: "Shri Surya Mantras" },
+    subtitle: { hi: "अरुणोदय के समय अर्घ्य एवं सूर्य वंदना हेतु पारंपरिक मंत्र" },
+    summary: {
+      hi: "प्रातः सूर्योदय के समय जल अर्घ्य और सूर्य वंदना के लिए शुद्ध संस्कृत मंत्र, सरल हिंदी भावार्थ और स्रोत संदर्भ सहित।",
+    },
+    readingTimeMin: 3,
+    hasSubsections: false,
+    blocks: [
+      {
+        id: "sm-1",
+        type: "verse_block",
+        label: "१. सूर्य अर्घ्य मंत्र",
+        originalText: "ॐ घृणिः सूर्याय नमः॥",
+        meaning: {
+          hi: "तेज और प्रकाश के आधार भगवान श्री सूर्यदेव को मेरा नमस्कार है।",
+        },
+      },
+      {
+        id: "sm-2",
+        type: "verse_block",
+        label: "२. सूर्य स्तुति (नवग्रह स्तोत्र)",
+        originalText:
+          "जपाकुसुमसंकाशं काश्यपेयं महाद्युतिम्।\nतमोऽरिं सर्वपापघ्नं प्रणतोऽस्मि दिवाकरम्॥",
+        meaning: {
+          hi: "गुड़हल के पुष्प के समान अरुण कांति वाले, कश्यप ऋषि के पुत्र, महातेजस्वी, अंधकार के नाशक और दोषों को हरने वाले भगवान दिवाकर (सूर्यदेव) को मैं प्रणाम करता हूँ।",
+        },
+      },
+      {
+        id: "sm-method",
+        type: "callout",
+        variant: "timing",
+        title: { hi: "जप की सरल विधि" },
+        body: {
+          hi: "प्रातः सूर्योदय के समय ताँबे के पात्र से सूर्यदेव को स्वच्छ जल अर्पित करते हुए शांत मन से ३, ११ या २१ बार इस मंत्र का उच्चारण करें।",
+        },
+      },
+      {
+        id: "sm-refs",
+        type: "references",
+        items: [
+          { title: "महर्षि व्यास विरचित नवग्रह स्तोत्र एवं पारंपरिक सूर्य उपासना (Public Domain)" },
+        ],
+      },
+    ],
+    verification: {
+      isVerified: true,
+      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedAt: NOW,
+      checklist: {
+        versesChecked: true,
+        meaningReviewed: true,
+        mediaTagged: true,
+        sourcesAdded: true,
+        historySeparated: true,
+      },
+      sources: [{ title: "नवग्रह स्तोत्र — सूर्य स्तुति (Public Domain)" }],
+    },
+    seo: {
+      metaTitle: { hi: "श्री सूर्य मंत्र — ॐ घृणिः सूर्याय नमः एवं सूर्य स्तुति | तीर्थ प्रभा वाणी" },
+      metaDescription: { hi: "प्रातः सूर्य अर्घ्य और सूर्य वंदना मंत्र का शुद्ध संस्कृत पाठ व सरल हिंदी भावार्थ।" },
+      keywords: ["सूर्य मंत्र", "Surya Mantra Hindi", "अरुणोदय पाठ"],
+    },
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: NOW,
+  },
+  {
+    id: "kuber-mantra",
+    slug: "kuber-mantra",
+    moduleId: "mantra",
+    categoryIds: ["vaidik-mantra"],
+    deity: "भगवान श्री कुबेर",
+    ritualSlot: ["sandhya"],
+    order: 5,
+    status: "published",
+    availableLocales: ["hi"],
+    title: { hi: "श्री कुबेर मंत्र", en: "Shri Kuber Mantra" },
+    subtitle: { hi: "सद्-समृद्धि, धान्य एवं संतुलित ऐश्वर्य की प्रार्थना हेतु पारंपरिक कुबेर मंत्र" },
+    summary: {
+      hi: "संध्या पूजन के समय सन्मार्ग से समृद्धि और धन-धान्य के संरक्षण की प्रार्थना हेतु पारंपरिक श्री कुबेर मंत्र — शुद्ध संस्कृत पाठ, हिंदी भावार्थ व संदर्भ सहित।",
+    },
+    readingTimeMin: 3,
+    hasSubsections: false,
+    blocks: [
+      {
+        id: "km-main",
+        type: "verse_block",
+        label: "श्री कुबेर मंत्र",
+        originalText:
+          "ॐ यक्षाय कुबेराय वैश्रवणाय धनधान्याधिपतये\nधनधान्यसमृद्धिं मे देहि दापय स्वाहा॥",
+        meaning: {
+          hi: "यक्षराज, विश्रवा मुनि के पुत्र तथा धन-धान्य के अधिपति भगवान श्री कुबेर को नमस्कार है। आप मुझे धर्मसम्मत धन, धान्य और सद्-समृद्धि प्रदान करें तथा उसका सदुपयोग करने की सद्बुद्धि दें।",
+        },
+      },
+      {
+        id: "km-method",
+        type: "callout",
+        variant: "timing",
+        title: { hi: "जप की सरल विधि" },
+        body: {
+          hi: "संध्या के समय दीपक प्रज्वलित कर उत्तर दिशा की ओर मुख करके शांत मन से ११ या २१ बार स्पष्ट उच्चारण के साथ इसका जप करें। परिश्रम और ईमानदारी के साथ की गई प्रार्थना ही सच्ची समृद्धि का आधार है।",
+        },
+      },
+      {
+        id: "km-refs",
+        type: "references",
+        items: [
+          { title: "पारंपरिक श्री कुबेर उपासना एवं पुराण परंपरा (Public Domain)" },
+        ],
+      },
+    ],
+    verification: {
+      isVerified: true,
+      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedAt: NOW,
+      checklist: {
+        versesChecked: true,
+        meaningReviewed: true,
+        mediaTagged: true,
+        sourcesAdded: true,
+        historySeparated: true,
+      },
+      sources: [{ title: "पारंपरिक कुबेर उपासना मंत्र (Public Domain)" }],
+    },
+    seo: {
+      metaTitle: { hi: "श्री कुबेर मंत्र — शुद्ध संस्कृत पाठ, हिंदी भावार्थ व जप विधि | तीर्थ प्रभा वाणी" },
+      metaDescription: { hi: "पारंपरिक श्री कुबेर मंत्र का शुद्ध संस्कृत पाठ, सरल हिंदी अर्थ और संध्या जप विधि।" },
+      keywords: ["कुबेर मंत्र", "Kuber Mantra Hindi", "संध्या मंत्र"],
+    },
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: NOW,
+  },
+  {
+    id: "mahalakshmi-mantra",
+    slug: "mahalakshmi-mantra",
+    moduleId: "mantra",
+    categoryIds: ["vaidik-mantra"],
+    deity: "माँ महालक्ष्मी",
+    ritualSlot: ["sandhya"],
+    order: 6,
+    status: "published",
+    availableLocales: ["hi"],
+    title: { hi: "श्री महालक्ष्मी मंत्र", en: "Shri Mahalakshmi Mantras" },
+    subtitle: { hi: "मंगल, स्वच्छता, करुणा एवं सद्-समृद्धि हेतु माँ महालक्ष्मी स्तुति" },
+    summary: {
+      hi: "संध्या दीप के समय माँ महालक्ष्मी की वंदना हेतु पारंपरिक मंत्र एवं महालक्ष्म्यष्टकम् श्लोक — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ और विधि सहित।",
+    },
+    readingTimeMin: 3,
+    hasSubsections: false,
+    blocks: [
+      {
+        id: "mlm-1",
+        type: "verse_block",
+        label: "१. श्री महालक्ष्मी स्तुति (महालक्ष्म्यष्टकम्)",
+        originalText:
+          "नमस्तेऽस्तु महामाये श्रीपीठे सुरपूजिते।\nशङ्खचक्रगदाहस्ते महालक्ष्मि नमोऽस्तु ते॥",
+        meaning: {
+          hi: "श्रीपीठ पर विराजमान, देवताओं द्वारा पूजित, अपने कर-कमलों में शंख, चक्र और गदा धारण करने वाली हे महामाया माँ महालक्ष्मी, आपको मेरा बारंबार प्रणाम है।",
+        },
+      },
+      {
+        id: "mlm-2",
+        type: "verse_block",
+        label: "२. श्री महालक्ष्मी मंत्र",
+        originalText:
+          "ॐ श्रीं ह्रीं श्रीं कमले कमलालये प्रसीद प्रसीद\nश्रीं ह्रीं श्रीं ॐ महालक्ष्म्यै नमः॥",
+        meaning: {
+          hi: "कमल पर विराजमान, कमल-स्वरूपिणी हे माँ महालक्ष्मी, हम पर प्रसन्न हों और घर-परिवार में शांति, सद्भाव व शुभ समृद्धि का वास करें। आपको मेरा विनम्र नमस्कार है।",
+        },
+      },
+      {
+        id: "mlm-method",
+        type: "callout",
+        variant: "timing",
+        title: { hi: "जप की सरल विधि" },
+        body: {
+          hi: "संध्या के समय घर में स्वच्छता रखकर दीपक जलाएँ और शांत भाव से ११ या २१ बार माँ महालक्ष्मी का स्मरण करें।",
+        },
+      },
+      {
+        id: "mlm-refs",
+        type: "references",
+        items: [
+          { title: "पद्म पुराण परंपरा — श्री महालक्ष्म्यष्टकम् (Public Domain)" },
+        ],
+      },
+    ],
+    verification: {
+      isVerified: true,
+      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedAt: NOW,
+      checklist: {
+        versesChecked: true,
+        meaningReviewed: true,
+        mediaTagged: true,
+        sourcesAdded: true,
+        historySeparated: true,
+      },
+      sources: [{ title: "श्री महालक्ष्म्यष्टकम् एवं पारंपरिक लक्ष्मी मंत्र (Public Domain)" }],
+    },
+    seo: {
+      metaTitle: { hi: "श्री महालक्ष्मी मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ व विधि | तीर्थ प्रभा वाणी" },
+      metaDescription: { hi: "माँ महालक्ष्मी की पावन स्तुति एवं मंत्र का शुद्ध संस्कृत पाठ और सरल हिंदी भावार्थ।" },
+      keywords: ["महालक्ष्मी मंत्र", "लक्ष्मी मंत्र हिंदी", "Mahalakshmi Mantra Hindi"],
+    },
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: NOW,
+  },
+  {
+    id: "vaidik-shanti-mantra",
+    slug: "vaidik-shanti-mantra",
+    moduleId: "mantra",
+    categoryIds: ["vaidik-mantra"],
+    deity: "वैदिक शांति मंत्र",
+    ritualSlot: ["sandhya"],
+    order: 7,
+    status: "published",
+    availableLocales: ["hi"],
+    title: { hi: "वैदिक शांति एवं विश्व कल्याण मंत्र", en: "Vedic Peace & Welfare Mantras" },
+    subtitle: { hi: "पवमान मंत्र (असतो मा सद्गमय), सर्वे भवन्तु सुखिनः एवं द्यौः शान्तिः" },
+    summary: {
+      hi: "संध्या के समय मन की शांति और समस्त जगत के कल्याण हेतु तीन प्रमुख वैदिक शांति मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी अर्थ व संदर्भ सहित।",
+    },
+    readingTimeMin: 4,
+    hasSubsections: false,
+    blocks: [
+      {
+        id: "vm-pavamana",
+        type: "verse_block",
+        label: "१. पवमान मंत्र (बृहदारण्यक उपनिषद १.३.२८)",
+        originalText:
+          "ॐ असतो मा सद्गमय।\nतमसो मा ज्योतिर्गमय।\nमृत्योर्मा अमृतं गमय।\nॐ शान्तिः शान्तिः शान्तिः॥",
+        meaning: {
+          hi: "हे प्रभु, मुझे असत्य से सत्य की ओर ले चलें; अंधकार से प्रकाश की ओर ले चलें; मृत्यु से अमरत्व की ओर ले चलें। सर्वत्र त्रिविध शांति हो।",
+        },
+      },
+      {
+        id: "vm-sarve",
+        type: "verse_block",
+        label: "२. विश्व कल्याण मंत्र",
+        originalText:
+          "ॐ सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः।\nसर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत्॥\nॐ शान्तिः शान्तिः शान्तिः॥",
+        meaning: {
+          hi: "सभी सुखी हों, सभी निरोगी हों, सभी मंगलमय के साक्षी बनें और किसी को भी दुःख का भागी न होना पड़े। सर्वत्र शांति हो।",
+        },
+      },
+      {
+        id: "vm-dyauh",
+        type: "verse_block",
+        label: "३. शांति पाठ (शुक्ल यजुर्वेद ३६.१७)",
+        originalText:
+          "ॐ द्यौः शान्तिरन्तरिक्षं शान्तिः पृथिवी शान्तिरापः शान्तिरोषधयः शान्तिः।\nवनस्पतयः शान्तिर्विश्वेदेवाः शान्तिर्ब्रह्म शान्तिः सर्वं शान्तिः शान्तिरेव शान्तिः सा मा शान्तिरेधि॥\nॐ शान्तिः शान्तिः शान्तिः॥",
+        meaning: {
+          hi: "द्युलोक में शांति हो, अंतरिक्ष में शांति हो, पृथ्वी, जल, औषधियों और वनस्पतियों में शांति हो। समस्त देवगण, ब्रह्म और संपूर्ण चराचर जगत में शांति हो — वही पावन शांति मुझे प्राप्त हो।",
+        },
+      },
+      {
+        id: "vm-method",
+        type: "callout",
+        variant: "timing",
+        title: { hi: "जप की सरल विधि" },
+        body: {
+          hi: "संध्या की आरती या रात्रि विश्राम से पूर्व २ मिनट आँखें बंद कर शांत स्वर में इन शांति मंत्रों का पाठ करें।",
+        },
+      },
+      {
+        id: "vm-refs",
+        type: "references",
+        items: [
+          { title: "बृहदारण्यक उपनिषद १.३.२८ एवं शुक्ल यजुर्वेद ३६.१७ (Public Domain)" },
+        ],
+      },
+    ],
+    verification: {
+      isVerified: true,
+      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedAt: NOW,
+      checklist: {
+        versesChecked: true,
+        meaningReviewed: true,
+        mediaTagged: true,
+        sourcesAdded: true,
+        historySeparated: true,
+      },
+      sources: [{ title: "बृहदारण्यक उपनिषद एवं शुक्ल यजुर्वेद (Public Domain)" }],
+    },
+    seo: {
+      metaTitle: { hi: "वैदिक शांति मंत्र — असतो मा सद्गमय, सर्वे भवन्तु सुखिनः व द्यौः शान्तिः | तीर्थ प्रभा वाणी" },
+      metaDescription: {
+        hi: "संध्या के समय जपे जाने वाले तीन पावन वैदिक शांति मंत्रों का शुद्ध संस्कृत पाठ व सरल हिंदी भावार्थ।",
+      },
+      keywords: ["शांति मंत्र", "असतो मा सद्गमय", "सर्वे भवन्तु सुखिनः", "Shanti Mantra Hindi"],
     },
     createdAt: NOW,
     updatedAt: NOW,

@@ -6,17 +6,19 @@ import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
 export const metadata: Metadata = {
-  title: "संध्या दीप · साँझ की आरती और प्रार्थना",
+  title: "संध्या दीप · साँझ की आरती एवं मंत्र",
   description:
-    "साँझ की पावन आरती और प्रार्थना संग्रह — श्री गणेश आरती, आरती कीजै हनुमान लला की एवं ॐ जय जगदीश हरे।",
+    "साँझ की पावन आरती और शांत-समृद्धि मंत्र संग्रह — श्री गणेश आरती, आरती कीजै हनुमान लला की, ॐ जय जगदीश हरे, कुबेर मंत्र, महालक्ष्मी मंत्र और वैदिक शांति मंत्र।",
 };
 
 export default async function SandhyaDeepPage() {
   const all = await getPublishedContents();
-  const eveningTexts = all.filter((c) => c.ritualSlot?.includes("sandhya"));
+  const eveningAll = all.filter((c) => c.ritualSlot?.includes("sandhya"));
+  const eveningAartis = eveningAll.filter((c) => c.moduleId === "aarti");
+  const eveningMantras = eveningAll.filter((c) => c.moduleId === "mantra");
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
       <header className="text-center space-y-2">
         <p
           className="text-xs tracking-[0.18em] uppercase inline-flex items-center gap-1.5"
@@ -29,41 +31,98 @@ export default async function SandhyaDeepPage() {
           संध्या दीप
         </h1>
         <p className="text-sm max-w-xl mx-auto" style={{ color: "var(--ink-secondary)" }}>
-          संध्या बेला के शांत मनन और दैनिक आरती हेतु — पारंपरिक आरतियाँ एवं स्तुतियाँ।
+          संध्या बेला के शांत मनन हेतु दैनिक आरतियाँ तथा शांति एवं सद्-समृद्धि के पावन मंत्र।
         </p>
       </header>
 
       <OrnamentDivider symbol="❖" />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {eveningTexts.map((item) => (
-          <Link
-            key={item.id}
-            href={`/${item.moduleId}/${item.slug}`}
-            className="rounded-2xl p-5 pothi-card hover:shadow-sm transition-shadow flex flex-col justify-between gap-3"
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span style={{ color: "var(--accent-brass)" }}>{item.deity || "आरती"}</span>
-                <span style={{ color: "var(--ink-muted)" }}>{item.readingTimeMin} मिनट</span>
-              </div>
-              <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-                {getLocalizedText(item.title, "hi")}
-              </h2>
-              <p className="text-xs sm:text-sm line-clamp-2" style={{ color: "var(--ink-secondary)" }}>
-                {getLocalizedText(item.summary, "hi")}
-              </p>
-            </div>
-            <span
-              className="text-xs font-medium inline-flex items-center gap-1"
-              style={{ color: "var(--accent-kumkum)" }}
+      {/* Evening Aartis */}
+      <section className="space-y-4">
+        <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
+          साँझ की आरती संग्रह
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {eveningAartis.map((item) => (
+            <Link
+              key={item.id}
+              href={`/${item.moduleId}/${item.slug}`}
+              className="rounded-2xl p-5 pothi-card hover:shadow-sm transition-shadow flex flex-col justify-between gap-3"
             >
-              <span>आरती पढ़ें</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span style={{ color: "var(--accent-brass)" }}>{item.deity || "आरती"}</span>
+                  <span style={{ color: "var(--ink-muted)" }}>{item.readingTimeMin} मिनट</span>
+                </div>
+                <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+                  {getLocalizedText(item.title, "hi")}
+                </h3>
+                <p className="text-xs sm:text-sm line-clamp-2" style={{ color: "var(--ink-secondary)" }}>
+                  {getLocalizedText(item.summary, "hi")}
+                </p>
+              </div>
+              <span
+                className="text-xs font-medium inline-flex items-center gap-1"
+                style={{ color: "var(--accent-kumkum)" }}
+              >
+                <span>आरती पढ़ें</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Evening Peace & Prosperity Mantras */}
+      <section className="space-y-4">
+        <div className="flex items-end justify-between">
+          <div>
+            <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
+              साँझ के शांत एवं समृद्धि मंत्र
+            </h2>
+            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+              शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ, जप विधि एवं स्रोत संदर्भ सहित
+            </p>
+          </div>
+          <Link
+            href="/library?module=mantra"
+            className="text-xs font-medium hover:underline"
+            style={{ color: "var(--accent-kumkum)" }}
+          >
+            संपूर्ण मंत्र संग्रह →
           </Link>
-        ))}
-      </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {eveningMantras.map((item) => (
+            <Link
+              key={item.id}
+              href={`/${item.moduleId}/${item.slug}`}
+              className="rounded-2xl p-5 pothi-card hover:shadow-sm transition-shadow flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span style={{ color: "var(--accent-brass)" }}>{item.deity || "संध्या मंत्र"}</span>
+                  <span style={{ color: "var(--ink-muted)" }}>{item.readingTimeMin} मिनट</span>
+                </div>
+                <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+                  {getLocalizedText(item.title, "hi")}
+                </h3>
+                <p className="text-xs sm:text-sm line-clamp-2" style={{ color: "var(--ink-secondary)" }}>
+                  {getLocalizedText(item.summary, "hi")}
+                </p>
+              </div>
+              <span
+                className="text-xs font-medium inline-flex items-center gap-1"
+                style={{ color: "var(--accent-kumkum)" }}
+              >
+                <span>मंत्र पढ़ें</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
