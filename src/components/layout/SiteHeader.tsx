@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Bookmark, ShieldCheck } from "lucide-react";
+import { Search, Bookmark } from "lucide-react";
 
 const DESKTOP_NAV = [
   { href: "/", label: "मुख्य" },
@@ -91,18 +91,6 @@ export function SiteHeader() {
             aria-label="सहेजे गए पाठ"
           >
             <Bookmark className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/admin"
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs border"
-            style={{
-              borderColor: "var(--border-subtle)",
-              color: "var(--ink-muted)",
-            }}
-            title="Admin CMS"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>CMS</span>
           </Link>
         </div>
       </div>

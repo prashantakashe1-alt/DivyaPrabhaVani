@@ -7,9 +7,11 @@ import {
   onAuthStateChanged,
   type User,
 } from "firebase/auth";
+import Link from "next/link";
 import {
   CheckCircle2,
   Eye,
+  EyeOff,
   Monitor,
   Smartphone,
   Plus,
@@ -20,6 +22,7 @@ import {
   ArrowDown,
   LogOut,
   Lock,
+  ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { getFirebaseAuth } from "@/lib/firebase/client";
@@ -74,22 +77,21 @@ function createBlankContent(): ContentItem {
 }
 
 export function AdminCmsWorkspace({
-  initialContents,
   modules,
 }: {
-  initialContents: ContentItem[];
   modules: SpiritualModule[];
 }) {
+  const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [userRole, setUserRole] = useState<"admin" | "editor" | "none">("none");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [items, setItems] = useState<ContentItem[]>(initialContents);
-  const [active, setActive] = useState<ContentItem>(
-    initialContents[0] ?? createBlankContent()
-  );
+  const [items, setItems] = useState<ContentItem[]>([]);
+  const [active, setActive] = useState<ContentItem>(createBlankContent());
   const [viewMode, setViewMode] = useState<"edit" | "mobile_preview" | "desktop_preview">("edit");
   const [bulkPasteText, setBulkPasteText] = useState("");
   const [showBulkPaste, setShowBulkPaste] = useState(false);
@@ -98,11 +100,16 @@ export function AdminCmsWorkspace({
 
   useEffect(() => {
     const auth = getFirebaseAuth();
-    if (!auth) return;
+    if (!auth) {
+      setAuthLoading(false);
+      return;
+    }
     return onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (!u) {
         setUserRole("none");
+        setItems([]);
+        setAuthLoading(false);
         return;
       }
       try {
@@ -111,14 +118,19 @@ export function AdminCmsWorkspace({
         if (role === "admin" || role === "editor") {
           setUserRole(role);
           const liveDocs = await getAllContentsForAdmin();
+          setItems(liveDocs);
           if (liveDocs.length > 0) {
-            setItems(liveDocs);
+            setActive(liveDocs[0]);
           }
         } else {
           setUserRole("none");
+          setItems([]);
         }
       } catch {
         setUserRole("none");
+        setItems([]);
+      } finally {
+        setAuthLoading(false);
       }
     });
   }, []);
@@ -128,13 +140,17 @@ export function AdminCmsWorkspace({
     setAuthError(null);
     const auth = getFirebaseAuth();
     if (!auth) {
-      setAuthError("Firebase Auth कॉन्फ़िगर नहीं है (.env.local जाँचें)।");
+      setAuthError("Firebase Auth कॉन्फ़िगर नहीं है।");
       return;
     }
+    setSigningIn(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "लॉगिन विफल रहा।");
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      setPassword("");
+    } catch {
+      setAuthError("ईमेल या पासवर्ड गलत है, अथवा यह खाता सक्रिय नहीं है।");
+    } finally {
+      setSigningIn(false);
     }
   };
 
@@ -272,8 +288,152 @@ export function AdminCmsWorkspace({
   };
 
   const textModules = modules.filter(
-    (m) => m.contentType === "devotional_text" || m.contentType === "scripture"
+    (m) =>
+      m.contentType === "devotional_text" ||
+      m.contentType === "scripture" ||
+      m.contentType === "article"
   );
+
+  // 1. Checking authentication session
+  if (authLoading) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-20 text-center text-sm" style={{ color: "var(--ink-muted)" }}>
+        सत्यापन जाँच चल रही है…
+      </div>
+    );
+  }
+
+  // 2. Strict Separate Login Gate (Zero CMS UI shown to unauthenticated visitors)
+  if (!user) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-14">
+        <div className="rounded-3xl p-7 pothi-card space-y-6">
+          <div className="text-center space-y-2">
+            <span
+              className="w-12 h-12 mx-auto rounded-full flex items-center justify-center border"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--accent-brass)",
+                color: "var(--accent-kumkum)",
+              }}
+            >
+              <Lock className="w-5 h-5" />
+            </span>
+            <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
+              तीर्थ प्रभा वाणी — संपादकीय लॉगिन
+            </h1>
+            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+              Authorized Admin / Editor Sign-In Only
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4 text-sm">
+            <div className="space-y-1">
+              <label htmlFor="admin-email" className="block text-xs font-medium">
+                एडमिन ईमेल (Email)
+              </label>
+              <input
+                id="admin-email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@tirthprabhavani.in"
+                className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+                style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="admin-password" className="block text-xs font-medium">
+                पासवर्ड (Password)
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-sm"
+                  style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                  style={{ color: "var(--ink-muted)" }}
+                  aria-label="पासवर्ड दिखाएँ/छिपाएँ"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {authError && (
+              <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="w-full py-2.5 rounded-xl text-sm font-medium cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+            >
+              {signingIn ? "लॉगिन हो रहा है…" : "सुरक्षित लॉगिन करें (Sign In)"}
+            </button>
+          </form>
+
+          <div className="text-center pt-2 border-t text-xs" style={{ borderColor: "var(--border-subtle)" }}>
+            <Link href="/" className="hover:underline" style={{ color: "var(--ink-muted)" }}>
+              ← मुख्य वेबसाइट पर वापस जाएँ
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. Authenticated user WITHOUT Admin/Editor custom claim — Access Denied
+  if (userRole === "none") {
+    return (
+      <div className="max-w-md mx-auto px-4 py-14">
+        <div className="rounded-3xl p-7 pothi-card text-center space-y-4">
+          <ShieldAlert className="w-10 h-10 mx-auto" style={{ color: "var(--accent-kumkum)" }} />
+          <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
+            प्रवेश अनुमति नहीं है (Access Denied)
+          </h1>
+          <p className="text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            खाता <strong>{user.email}</strong> के पास संपादकीय (Admin / Editor) भूमिका नहीं है। कृपया प्रोजेक्ट एडमिन से भूमिका असाइन करवाएँ।
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-4 py-2 rounded-full text-xs font-medium cursor-pointer"
+              style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+            >
+              लॉगआउट करें
+            </button>
+            <Link
+              href="/"
+              className="px-4 py-2 rounded-full text-xs border"
+              style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            >
+              मुख्य पृष्ठ
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
@@ -281,7 +441,7 @@ export function AdminCmsWorkspace({
       <header className="rounded-2xl p-4 pothi-card flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-            तीर्थ प्रभा वाणी — Admin CMS (हिंदी संपादकीय)
+            तीर्थ प्रभा वाणी — Admin CMS ({userRole.toUpperCase()})
           </h1>
           <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
             Draft → Mobile/Desktop Preview → Verification Checklist → Publish
@@ -332,66 +492,17 @@ export function AdminCmsWorkspace({
             </button>
           </div>
 
-          {user ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border cursor-pointer"
-              style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>{user.email}</span>
-            </button>
-          ) : (
-            <span
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border"
-              style={{ borderColor: "var(--accent-brass)", color: "var(--accent-kumkum)" }}
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Firestore में सेव करने हेतु एडमिन लॉगिन करें</span>
-            </span>
-          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border cursor-pointer"
+            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>{user.email}</span>
+          </button>
         </div>
       </header>
-
-      {/* Admin Login Panel (shown when not signed in) */}
-      {!user && (
-        <form
-          onSubmit={handleLogin}
-          className="rounded-2xl p-4 sandal-surface flex flex-wrap items-end gap-3 text-xs"
-        >
-          <div className="flex-1 min-w-44 space-y-1">
-            <label className="block font-medium">एडमिन ईमेल (Firebase Auth)</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@tirthprabhavani.in"
-              className="w-full px-3 py-2 rounded-xl pothi-card"
-            />
-          </div>
-          <div className="flex-1 min-w-44 space-y-1">
-            <label className="block font-medium">पासवर्ड</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3 py-2 rounded-xl pothi-card"
-            />
-          </div>
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-xl font-medium cursor-pointer"
-            style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
-          >
-            एडमिन लॉगिन
-          </button>
-          {authError && <p className="w-full text-red-700">{authError}</p>}
-        </form>
-      )}
 
       {statusMessage && (
         <div

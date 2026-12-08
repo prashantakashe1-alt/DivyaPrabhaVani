@@ -42,9 +42,6 @@ export function SiteFooter() {
             <Link href="/disclaimer" className="hover:underline">
               अस्वीकरण एवं कॉपीराइट
             </Link>
-            <Link href="/admin" className="hover:underline">
-              एडमिन CMS
-            </Link>
           </div>
         </div>
         <div
