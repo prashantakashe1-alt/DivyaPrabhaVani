@@ -18,9 +18,9 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t backdrop-blur-md"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t"
       style={{
-        backgroundColor: "color-mix(in srgb, var(--bg-elevated) 94%, transparent)",
+        backgroundColor: "var(--bg-elevated)",
         borderColor: "var(--border-subtle)",
       }}
       aria-label="मोबाइल नेविगेशन"

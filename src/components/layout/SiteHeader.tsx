@@ -9,9 +9,9 @@ export function SiteHeader() {
 
   return (
     <header
-      className="sticky top-0 z-40 backdrop-blur-md border-b"
+      className="sticky top-0 z-40 border-b"
       style={{
-        backgroundColor: "color-mix(in srgb, var(--bg-parchment) 90%, transparent)",
+        backgroundColor: "var(--bg-parchment)",
         borderColor: "var(--border-subtle)",
       }}
     >

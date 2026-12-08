@@ -5,6 +5,7 @@ import { MapPin, ExternalLink, Calendar, Landmark, BookOpen, Sparkles } from "lu
 import { getTempleBySlug } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { isSafeHttpUrl, safeJsonLd } from "@/lib/security/sanitize";
 
 import { STARTER_TEMPLES } from "@/lib/seed/starter-data";
 
@@ -57,7 +58,7 @@ export default async function TempleDetailPage({
     <article className="max-w-3xl mx-auto px-4 py-8 space-y-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <Link href="/temples" className="text-xs hover:underline" style={{ color: "var(--accent-kumkum)" }}>
@@ -160,7 +161,7 @@ export default async function TempleDetailPage({
             </p>
           )}
           <div className="flex flex-wrap gap-3 pt-2">
-            {temple.visitorInfo.officialWebsite && (
+            {isSafeHttpUrl(temple.visitorInfo.officialWebsite) && (
               <a
                 href={temple.visitorInfo.officialWebsite}
                 target="_blank"
@@ -172,7 +173,7 @@ export default async function TempleDetailPage({
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
-            {temple.location.googleMapsUrl && (
+            {isSafeHttpUrl(temple.location.googleMapsUrl) && (
               <a
                 href={temple.location.googleMapsUrl}
                 target="_blank"
@@ -197,7 +198,7 @@ export default async function TempleDetailPage({
           <ul className="list-disc pl-5 space-y-1" style={{ color: "var(--ink-secondary)" }}>
             {temple.verification.sources.map((src, i) => (
               <li key={i}>
-                {src.url ? (
+                {isSafeHttpUrl(src.url) ? (
                   <a
                     href={src.url}
                     target="_blank"

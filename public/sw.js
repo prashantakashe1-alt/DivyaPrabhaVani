@@ -1,18 +1,20 @@
-// TirthVani (तीर्थवाणी) — Offline-Ready Service Worker
-const CACHE_NAME = "tirthvani-v1";
-const CORE_ASSETS = ["/", "/library", "/temples", "/saints", "/saved", "/manifest.webmanifest"];
+// TirthVani (तीर्थवाणी) — High-Speed Offline Service Worker (v2)
+const STATIC_CACHE = "tirthvani-static-v2";
+const PAGE_CACHE = "tirthvani-pages-v2";
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
-  );
+self.addEventListener("install", () => {
+  // Do not precache heavy page lists on install — keep first visit instant!
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== STATIC_CACHE && k !== PAGE_CACHE)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
@@ -21,18 +23,49 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  // Never cache Admin CMS or API mutations
-  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api")) return;
 
+  // Never intercept Admin CMS, API, or Firebase Auth/Firestore requests
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith("/admin") ||
+    url.pathname.startsWith("/api")
+  ) {
+    return;
+  }
+
+  // Cache-First for immutable Next.js static bundles and icons (0ms repeat load)
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname === "/icon.svg"
+  ) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res.ok) cache.put(event.request, res.clone());
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for HTML reading pages (instant load + background refresh)
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok && url.origin === self.location.origin) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
+    caches.open(PAGE_CACHE).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((res) => {
+            if (res.ok) cache.put(event.request, res.clone());
+            return res;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
       })
-      .catch(() => caches.match(event.request))
+    )
   );
 });

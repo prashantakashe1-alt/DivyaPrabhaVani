@@ -23,7 +23,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getFirebaseAuth } from "@/lib/firebase/client";
-import { saveContentItem } from "@/lib/data/repository";
+import { getAllContentsForAdmin, saveContentItem } from "@/lib/data/repository";
 import type {
   ContentBlock,
   ContentItem,
@@ -80,6 +80,7 @@ export function AdminCmsWorkspace({
   modules: SpiritualModule[];
 }) {
   const [user, setUser] = useState<User | null>(null);
+  const [userRole, setUserRole] = useState<"admin" | "editor" | "none">("none");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
@@ -97,7 +98,28 @@ export function AdminCmsWorkspace({
   useEffect(() => {
     const auth = getFirebaseAuth();
     if (!auth) return;
-    return onAuthStateChanged(auth, (u) => setUser(u));
+    return onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (!u) {
+        setUserRole("none");
+        return;
+      }
+      try {
+        const token = await u.getIdTokenResult();
+        const role = token.claims.role;
+        if (role === "admin" || role === "editor") {
+          setUserRole(role);
+          const liveDocs = await getAllContentsForAdmin();
+          if (liveDocs.length > 0) {
+            setItems(liveDocs);
+          }
+        } else {
+          setUserRole("none");
+        }
+      } catch {
+        setUserRole("none");
+      }
+    });
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -830,10 +852,15 @@ export function AdminCmsWorkspace({
 
                 <button
                   type="button"
-                  disabled={saving || !allChecksPassed}
+                  disabled={saving || !allChecksPassed || userRole !== "admin"}
                   onClick={() => handlePersist("published")}
                   className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-medium cursor-pointer disabled:opacity-45"
                   style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+                  title={
+                    userRole !== "admin"
+                      ? "केवल Admin भूमिका वाले उपयोगकर्ता ही लाइव प्रकाशित कर सकते हैं"
+                      : "लाइव प्रकाशित करें"
+                  }
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>लाइव प्रकाशित करें (Publish)</span>

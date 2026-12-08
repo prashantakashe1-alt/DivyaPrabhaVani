@@ -18,6 +18,7 @@ import {
   type ContentItem,
 } from "@/lib/schemas/spiritual";
 import { resolveMediaUrl } from "@/lib/firebase/media";
+import { isSafeHttpUrl } from "@/lib/security/sanitize";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
 export interface SavedBookmark {
@@ -458,7 +459,7 @@ function BlockRenderer({
           <ul className="list-disc pl-5 text-xs sm:text-sm space-y-1" style={{ color: "var(--ink-secondary)" }}>
             {block.items.map((ref, idx) => (
               <li key={idx}>
-                {ref.url ? (
+                {isSafeHttpUrl(ref.url) ? (
                   <a
                     href={ref.url}
                     target="_blank"

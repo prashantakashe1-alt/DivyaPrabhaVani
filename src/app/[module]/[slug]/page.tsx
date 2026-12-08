@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getContentBySlug, getPublishedContents } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { ReadingExperience } from "@/components/spiritual/ReadingExperience";
+import { safeJsonLd } from "@/lib/security/sanitize";
 
 import { STARTER_CONTENTS } from "@/lib/seed/starter-data";
 
@@ -86,7 +87,7 @@ export default async function SpiritualContentPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <ReadingExperience item={item} />

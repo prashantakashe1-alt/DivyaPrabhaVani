@@ -26,6 +26,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+    // Load Devanagari web fonts non-blocking after first paint for instant mobile FCP
+    const fontHref =
+      "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap";
+    if (!document.querySelector(`link[href="${fontHref}"][rel="stylesheet"]`)) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = fontHref;
+      document.head.appendChild(link);
+    }
   }, []);
 
   const toggleTheme = () => {
