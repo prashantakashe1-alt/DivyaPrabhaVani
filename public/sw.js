@@ -1,9 +1,8 @@
-// TirthPrabhaVani (तीर्थ प्रभा वाणी) — High-Speed Offline Service Worker (v13)
-const STATIC_CACHE = "tirthprabhavani-static-v13";
-const PAGE_CACHE = "tirthprabhavani-pages-v13";
+// TirthPrabhaVani (तीर्थ प्रभा वाणी) — Fresh-Content Offline Service Worker (v14)
+const STATIC_CACHE = "tirthprabhavani-static-v14";
+const PAGE_CACHE = "tirthprabhavani-pages-v14";
 
 self.addEventListener("install", () => {
-  // Do not precache heavy page lists on install — keep first visit instant!
   self.skipWaiting();
 });
 
@@ -24,7 +23,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // Never intercept Admin CMS, API, or Firebase Auth/Firestore requests
+  // Never intercept Admin CMS, API, or external Firebase calls
   if (
     url.origin !== self.location.origin ||
     url.pathname.startsWith("/admin") ||
@@ -53,19 +52,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-While-Revalidate for HTML reading pages (instant load + background refresh)
+  // Network-First for HTML pages: users always see newly added Aartis/Temples immediately,
+  // with automatic offline cache fallback when there is no internet.
   event.respondWith(
-    caches.open(PAGE_CACHE).then((cache) =>
-      cache.match(event.request).then((cached) => {
-        const networkFetch = fetch(event.request)
-          .then((res) => {
-            if (res.ok) cache.put(event.request, res.clone());
-            return res;
-          })
-          .catch(() => cached);
-
-        return cached || networkFetch;
+    fetch(event.request)
+      .then((res) => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(PAGE_CACHE).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
       })
-    )
+      .catch(() => caches.match(event.request))
   );
 });
