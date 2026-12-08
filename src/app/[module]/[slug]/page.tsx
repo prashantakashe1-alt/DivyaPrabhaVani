@@ -18,9 +18,12 @@ export function generateStaticParams() {
 const RESERVED_TOP_ROUTES = new Set([
   "admin",
   "api",
+  "arunodaya",
   "disclaimer",
   "library",
+  "manohar",
   "saints",
+  "sandhya-deep",
   "saved",
   "temples",
 ]);

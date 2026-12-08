@@ -62,7 +62,7 @@ export default async function TempleDetailPage({
       />
 
       <Link href="/temples" className="text-xs hover:underline" style={{ color: "var(--accent-kumkum)" }}>
-        ← सभी तीर्थ एवं मंदिर
+        ← तीर्थप्रभा (सभी तीर्थ और मंदिर)
       </Link>
 
       <header className="space-y-2 text-center">

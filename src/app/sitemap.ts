@@ -17,8 +17,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, changeFrequency: "daily", priority: 1.0 },
-    { url: `${baseUrl}/library`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/arunodaya`, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${baseUrl}/sandhya-deep`, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/temples`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/manohar`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/library`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/saints`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/disclaimer`, changeFrequency: "monthly", priority: 0.3 },
   ];

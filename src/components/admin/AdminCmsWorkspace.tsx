@@ -39,6 +39,7 @@ function createBlankContent(): ContentItem {
     moduleId: "chalisa",
     categoryIds: [],
     deity: "",
+    ritualSlot: [],
     order: 10,
     status: "draft",
     availableLocales: ["hi"],

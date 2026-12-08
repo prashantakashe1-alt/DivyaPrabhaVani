@@ -1,16 +1,13 @@
 import Link from "next/link";
 import {
+  Sunrise,
   Flame,
-  ScrollText,
-  Sun,
   Landmark,
   Sparkles,
-  Compass,
   ArrowRight,
   BookOpen,
 } from "lucide-react";
 import {
-  getActiveModules,
   getPublishedContents,
   getPublishedSaints,
   getPublishedTemples,
@@ -19,29 +16,46 @@ import {
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  flame: Flame,
-  scroll: ScrollText,
-  sun: Sun,
-  landmark: Landmark,
-  sparkles: Sparkles,
-  compass: Compass,
-};
-
-function getModuleHref(slug: string): string {
-  if (slug === "temples") return "/temples";
-  if (slug === "saints") return "/saints";
-  return `/library?module=${slug}`;
-}
+const FOUR_PILLARS = [
+  {
+    href: "/arunodaya",
+    title: "अरुणोदय पाठ",
+    subtitle: "प्रातः पाठ",
+    desc: "गायत्री व शांति मंत्र, श्री गणपति अथर्वशीर्ष और श्री हनुमान चालीसा।",
+    icon: Sunrise,
+  },
+  {
+    href: "/sandhya-deep",
+    title: "संध्या दीप",
+    subtitle: "साँझ की आरती और प्रार्थना",
+    desc: "श्री गणेश आरती, आरती कीजै हनुमान लला की एवं ॐ जय जगदीश हरे।",
+    icon: Flame,
+  },
+  {
+    href: "/temples",
+    title: "तीर्थप्रभा",
+    subtitle: "तीर्थ और मंदिर",
+    desc: "पावन मंदिरों का प्रमाणित इतिहास, लोककथाएँ, स्थापत्य और दर्शन जानकारी।",
+    icon: Landmark,
+  },
+  {
+    href: "/manohar",
+    title: "मनोहर संग्रह एवं संगीत",
+    subtitle: "संतों के प्रसंग, वाणी एवं ध्यान",
+    desc: "संतों और भक्तों के प्रेरणादायक प्रसंग, संत परंपरा एवं आगामी शांत संगीत।",
+    icon: Sparkles,
+  },
+];
 
 export default async function HomePage() {
-  const [daily, modules, contents, temples, saints] = await Promise.all([
+  const [daily, contents, temples, saints] = await Promise.all([
     getTodayDailyFeed(),
-    getActiveModules(),
     getPublishedContents(),
     getPublishedTemples(),
     getPublishedSaints(),
   ]);
+
+  const devotionalTexts = contents.filter((c) => c.moduleId !== "manohar-prasang");
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-10">
@@ -58,7 +72,7 @@ export default async function HomePage() {
           className="text-xs tracking-[0.2em] uppercase mb-3"
           style={{ color: "var(--accent-brass)" }}
         >
-          आज का पावन श्लोक • तीर्थ प्रभा वाणी
+          आज की प्रभा • तीर्थ प्रभा वाणी
         </p>
         <p
           className="verse-text text-xl sm:text-2xl max-w-2xl mx-auto"
@@ -97,15 +111,15 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* Active Modules Grid (CMS Driven) */}
+      {/* Four Sacred Pillars */}
       <section className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
             <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-              आध्यात्मिक विषय
+              दैनिक आध्यात्मिक क्रम
             </h2>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              बिना लॉगिन के शुद्ध हिंदी में पढ़ें
+              प्रातः पाठ, साँझ की आरती, पावन तीर्थ और संत प्रसंग
             </p>
           </div>
           <Link
@@ -113,21 +127,21 @@ export default async function HomePage() {
             className="text-xs font-medium hover:underline"
             style={{ color: "var(--accent-kumkum)" }}
           >
-            सभी देखें →
+            सभी खोजें →
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-          {modules.map((mod) => {
-            const Icon = ICON_MAP[mod.icon] || BookOpen;
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {FOUR_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
             return (
               <Link
-                key={mod.id}
-                href={getModuleHref(mod.slug)}
-                className="rounded-2xl p-4 pothi-card hover:shadow-sm transition-shadow flex flex-col gap-2"
+                key={pillar.href}
+                href={pillar.href}
+                className="rounded-2xl p-5 pothi-card hover:shadow-sm transition-shadow flex items-start gap-4"
               >
                 <span
-                  className="w-10 h-10 rounded-xl flex items-center justify-center"
+                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
                   style={{
                     backgroundColor: "var(--bg-surface)",
                     color: "var(--accent-kumkum)",
@@ -135,12 +149,17 @@ export default async function HomePage() {
                 >
                   <Icon className="w-5 h-5" />
                 </span>
-                <h3 className="font-pothi text-lg leading-snug" style={{ color: "var(--ink-primary)" }}>
-                  {getLocalizedText(mod.title, "hi")}
-                </h3>
-                <p className="text-xs line-clamp-2" style={{ color: "var(--ink-muted)" }}>
-                  {getLocalizedText(mod.description, "hi")}
-                </p>
+                <div className="space-y-1">
+                  <p className="text-[11px]" style={{ color: "var(--accent-brass)" }}>
+                    {pillar.subtitle}
+                  </p>
+                  <h3 className="font-pothi text-xl leading-snug" style={{ color: "var(--ink-primary)" }}>
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                    {pillar.desc}
+                  </p>
+                </div>
               </Link>
             );
           })}
@@ -150,10 +169,10 @@ export default async function HomePage() {
       {/* Featured Devotional Texts */}
       <section className="space-y-4">
         <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-          प्रमुख दैनिक पाठ
+          प्रमुख दैनिक पाठ एवं आरतियाँ
         </h2>
         <div className="grid gap-3.5 sm:grid-cols-2">
-          {contents.map((item) => (
+          {devotionalTexts.map((item) => (
             <Link
               key={item.id}
               href={`/${item.moduleId}/${item.slug}`}
@@ -174,12 +193,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Temples & Saints Heritage */}
+      {/* TirthPrabha & Saints Highlights */}
       <section className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
             <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-              पावन तीर्थ एवं संत परंपरा
+              तीर्थप्रभा एवं संत परंपरा
             </h2>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
               प्रमाणित इतिहास और लोक मान्यताओं का स्पष्ट विवरण
@@ -190,7 +209,7 @@ export default async function HomePage() {
             className="text-xs font-medium hover:underline"
             style={{ color: "var(--accent-kumkum)" }}
           >
-            सभी तीर्थ →
+            सभी तीर्थप्रभा →
           </Link>
         </div>
 
@@ -219,7 +238,7 @@ export default async function HomePage() {
               className="rounded-2xl p-5 sandal-surface hover:shadow-sm transition-shadow space-y-1.5 sm:col-span-2"
             >
               <p className="text-xs" style={{ color: "var(--accent-kumkum)" }}>
-                संत परंपरा • {getLocalizedText(saint.era, "hi")}
+                मनोहर संग्रह • {getLocalizedText(saint.era, "hi")}
               </p>
               <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
                 {getLocalizedText(saint.name, "hi")}

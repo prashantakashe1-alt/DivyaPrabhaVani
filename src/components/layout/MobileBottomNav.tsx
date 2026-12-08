@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, Landmark, Bookmark, Info } from "lucide-react";
+import { Home, Sunrise, Flame, Landmark, Sparkles } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "मुख्य", icon: Home },
-  { href: "/library", label: "पुस्तकालय", icon: BookOpen },
-  { href: "/temples", label: "तीर्थ", icon: Landmark },
-  { href: "/saved", label: "सहेजे गए", icon: Bookmark },
-  { href: "/disclaimer", label: "जानकारी", icon: Info },
+  { href: "/arunodaya", label: "अरुणोदय", icon: Sunrise },
+  { href: "/sandhya-deep", label: "संध्या दीप", icon: Flame },
+  { href: "/temples", label: "तीर्थप्रभा", icon: Landmark },
+  { href: "/manohar", label: "मनोहर", icon: Sparkles },
 ];
 
 export function MobileBottomNav() {
@@ -34,7 +34,7 @@ export function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex flex-col items-center justify-center gap-1 text-[11px]"
+              className="flex flex-col items-center justify-center gap-1 text-[10px]"
               style={{
                 color: active ? "var(--accent-kumkum)" : "var(--ink-muted)",
                 fontWeight: active ? 600 : 400,

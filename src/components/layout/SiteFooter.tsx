@@ -24,14 +24,20 @@ export function SiteFooter() {
             </p>
           </div>
           <div className="flex flex-wrap gap-4 text-xs">
-            <Link href="/library" className="hover:underline">
-              पुस्तकालय
+            <Link href="/arunodaya" className="hover:underline">
+              अरुणोदय पाठ
+            </Link>
+            <Link href="/sandhya-deep" className="hover:underline">
+              संध्या दीप
             </Link>
             <Link href="/temples" className="hover:underline">
-              तीर्थ एवं मंदिर
+              तीर्थप्रभा
             </Link>
-            <Link href="/saints" className="hover:underline">
-              संत परंपरा
+            <Link href="/manohar" className="hover:underline">
+              मनोहर संग्रह
+            </Link>
+            <Link href="/library" className="hover:underline">
+              सभी खोजें
             </Link>
             <Link href="/disclaimer" className="hover:underline">
               अस्वीकरण एवं कॉपीराइट

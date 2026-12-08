@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Moon, Sun, BookOpen, ShieldCheck } from "lucide-react";
+import { Moon, Sun, Search, Bookmark, ShieldCheck } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
 export function SiteHeader() {
@@ -15,8 +15,8 @@ export function SiteHeader() {
         borderColor: "var(--border-subtle)",
       }}
     >
-      <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2.5 group">
+      <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <span
             className="w-9 h-9 rounded-full flex items-center justify-center text-base font-pothi border"
             style={{
@@ -29,49 +29,68 @@ export function SiteHeader() {
             ॐ
           </span>
           <div className="leading-tight">
-            <span className="block font-pothi text-lg sm:text-xl tracking-wide whitespace-nowrap" style={{ color: "var(--ink-primary)" }}>
+            <span
+              className="block font-pothi text-lg sm:text-xl tracking-wide whitespace-nowrap"
+              style={{ color: "var(--ink-primary)" }}
+            >
               तीर्थ प्रभा वाणी
             </span>
-            <span className="block text-[10px] sm:text-[11px] tracking-widest uppercase" style={{ color: "var(--ink-muted)" }}>
+            <span
+              className="block text-[10px] sm:text-[11px] tracking-widest uppercase"
+              style={{ color: "var(--ink-muted)" }}
+            >
               TirthPrabhaVani
             </span>
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm" style={{ color: "var(--ink-secondary)" }}>
-          <Link href="/library" className="hover:underline underline-offset-4">
-            पुस्तकालय
+        <nav className="hidden md:flex items-center gap-5 text-sm" style={{ color: "var(--ink-secondary)" }}>
+          <Link href="/arunodaya" className="hover:underline underline-offset-4">
+            अरुणोदय पाठ
+          </Link>
+          <Link href="/sandhya-deep" className="hover:underline underline-offset-4">
+            संध्या दीप
           </Link>
           <Link href="/temples" className="hover:underline underline-offset-4">
-            तीर्थ एवं मंदिर
+            तीर्थप्रभा
           </Link>
-          <Link href="/saints" className="hover:underline underline-offset-4">
-            संत परंपरा
+          <Link href="/manohar" className="hover:underline underline-offset-4">
+            मनोहर संग्रह
           </Link>
           <Link href="/saved" className="hover:underline underline-offset-4">
             सहेजे गए
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <Link
             href="/library"
+            className="p-2 rounded-full border"
+            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            title="सभी पाठ खोजें"
+            aria-label="सभी पाठ खोजें"
+          >
+            <Search className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/saved"
             className="md:hidden p-2 rounded-full border"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
-            aria-label="पुस्तकालय खोजें"
+            title="सहेजे गए पाठ"
+            aria-label="सहेजे गए पाठ"
           >
-            <BookOpen className="w-4 h-4" />
+            <Bookmark className="w-4 h-4" />
           </Link>
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs border transition-colors cursor-pointer"
             style={{
               backgroundColor: "var(--bg-elevated)",
               borderColor: "var(--border-subtle)",
               color: "var(--ink-secondary)",
             }}
-            title={theme === "pothi" ? "संध्या (रात्रि) मोड" : "पोथी (दिन) मोड"}
+            title={theme === "pothi" ? "संध्या (रात्रि) मोड" : "प्रभा (दिन) मोड"}
           >
             {theme === "pothi" ? (
               <>
@@ -81,7 +100,7 @@ export function SiteHeader() {
             ) : (
               <>
                 <Sun className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
-                <span className="hidden sm:inline">पोथी</span>
+                <span className="hidden sm:inline">प्रभा</span>
               </>
             )}
           </button>
