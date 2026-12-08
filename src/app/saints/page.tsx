@@ -8,8 +8,6 @@ export const metadata: Metadata = {
   description: "भारत के महान संतों का संक्षिप्त जीवन परिचय और शाश्वत उपदेश हिंदी में।",
 };
 
-export const revalidate = 300;
-
 export default async function SaintsPage() {
   const saints = await getPublishedSaints();
 

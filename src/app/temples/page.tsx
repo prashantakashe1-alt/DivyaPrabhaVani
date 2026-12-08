@@ -10,8 +10,6 @@ export const metadata: Metadata = {
     "भारत के पावन मंदिरों का प्रमाणित इतिहास, पौराणिक मान्यताएँ, स्थापत्य और दर्शन जानकारी हिंदी में।",
 };
 
-export const revalidate = 300;
-
 export default async function TemplesPage() {
   const temples = await getPublishedTemples();
 

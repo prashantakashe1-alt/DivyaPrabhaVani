@@ -5,7 +5,14 @@ import { getContentBySlug, getPublishedContents } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { ReadingExperience } from "@/components/spiritual/ReadingExperience";
 
-export const revalidate = 300;
+import { STARTER_CONTENTS } from "@/lib/seed/starter-data";
+
+export function generateStaticParams() {
+  return STARTER_CONTENTS.filter((c) => c.status === "published").map((c) => ({
+    module: c.moduleId,
+    slug: c.slug,
+  }));
+}
 
 const RESERVED_TOP_ROUTES = new Set([
   "admin",

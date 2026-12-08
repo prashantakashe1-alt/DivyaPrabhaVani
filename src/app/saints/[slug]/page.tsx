@@ -5,7 +5,13 @@ import { getSaintBySlug } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
-export const revalidate = 300;
+import { STARTER_SAINTS } from "@/lib/seed/starter-data";
+
+export function generateStaticParams() {
+  return STARTER_SAINTS.filter((s) => s.status === "published").map((s) => ({
+    slug: s.slug,
+  }));
+}
 
 export async function generateMetadata({
   params,

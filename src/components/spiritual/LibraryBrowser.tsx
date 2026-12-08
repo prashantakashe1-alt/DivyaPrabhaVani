@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import {
   getLocalizedText,
@@ -18,8 +19,14 @@ export function LibraryBrowser({
   modules: SpiritualModule[];
   initialModule?: string;
 }) {
+  const searchParams = useSearchParams();
   const [selectedModule, setSelectedModule] = useState<string>(initialModule);
   const [queryText, setQueryText] = useState<string>("");
+
+  useEffect(() => {
+    const mod = searchParams.get("module");
+    if (mod) setSelectedModule(mod);
+  }, [searchParams]);
 
   const textModules = useMemo(
     () => modules.filter((m) => m.contentType === "devotional_text" || m.contentType === "scripture"),

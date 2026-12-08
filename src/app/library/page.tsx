@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getActiveModules, getPublishedContents } from "@/lib/data/repository";
 import { LibraryBrowser } from "@/components/spiritual/LibraryBrowser";
 
@@ -7,14 +8,7 @@ export const metadata: Metadata = {
   description: "तीर्थवाणी पर सभी प्रकाशित हिंदी चालीसा, स्तोत्र, आरती और मंत्र खोजें एवं पढ़ें।",
 };
 
-export const revalidate = 300;
-
-export default async function LibraryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ module?: string }>;
-}) {
-  const params = await searchParams;
+export default async function LibraryPage() {
   const [contents, modules] = await Promise.all([
     getPublishedContents(),
     getActiveModules(),
@@ -30,11 +24,9 @@ export default async function LibraryPage({
           शुद्ध मूल पाठ और सरल हिंदी भावार्थ — मोबाइल पर सहज पठन के लिए।
         </p>
       </header>
-      <LibraryBrowser
-        contents={contents}
-        modules={modules}
-        initialModule={params.module || "all"}
-      />
+      <Suspense fallback={null}>
+        <LibraryBrowser contents={contents} modules={modules} />
+      </Suspense>
     </div>
   );
 }

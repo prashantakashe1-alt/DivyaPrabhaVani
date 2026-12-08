@@ -30,6 +30,8 @@ export function getFirebaseApp(): FirebaseApp | null {
 }
 
 export function getDb(): Firestore | null {
+  // Only open the client Firestore gRPC channel in browser runtime (prevents hanging static builds)
+  if (typeof window === "undefined") return null;
   const app = getFirebaseApp();
   return app ? getFirestore(app) : null;
 }

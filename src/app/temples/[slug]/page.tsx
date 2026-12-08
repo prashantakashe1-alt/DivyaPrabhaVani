@@ -6,7 +6,13 @@ import { getTempleBySlug } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
-export const revalidate = 300;
+import { STARTER_TEMPLES } from "@/lib/seed/starter-data";
+
+export function generateStaticParams() {
+  return STARTER_TEMPLES.filter((t) => t.status === "published").map((t) => ({
+    slug: t.slug,
+  }));
+}
 
 export async function generateMetadata({
   params,

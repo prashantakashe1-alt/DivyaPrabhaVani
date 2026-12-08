@@ -19,8 +19,6 @@ import {
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
-export const revalidate = 300; // ISR: 5-minute cache for instant mobile load & minimal Firestore reads
-
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   flame: Flame,
   scroll: ScrollText,
