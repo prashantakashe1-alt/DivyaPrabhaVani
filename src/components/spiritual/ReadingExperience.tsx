@@ -38,7 +38,7 @@ export function ReadingExperience({
   item: ContentItem;
   isPreview?: boolean;
 }) {
-  const [fontSize, setFontSize] = useState<number>(21);
+  const [fontSize, setFontSize] = useState<number>(26);
   const [showMeaning, setShowMeaning] = useState<boolean>(false);
   const [autoScroll, setAutoScroll] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
@@ -218,7 +218,7 @@ export function ReadingExperience({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setFontSize((s) => Math.max(17, s - 2))}
+            onClick={() => setFontSize((s) => Math.max(20, s - 2))}
             className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
             aria-label="अक्षर छोटे करें"
@@ -231,7 +231,7 @@ export function ReadingExperience({
           </span>
           <button
             type="button"
-            onClick={() => setFontSize((s) => Math.min(30, s + 2))}
+            onClick={() => setFontSize((s) => Math.min(36, s + 2))}
             className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
             aria-label="अक्षर बड़े करें"
@@ -361,7 +361,7 @@ function BlockRenderer({
 
           {showMeaning && meaning && (
             <div
-              className="pt-4 border-t text-sm sm:text-base leading-relaxed"
+              className="pt-4 border-t text-base sm:text-lg leading-relaxed"
               style={{
                 borderColor: "var(--border-subtle)",
                 color: "var(--ink-secondary)",
@@ -394,7 +394,7 @@ function BlockRenderer({
               {heading}
             </h2>
           )}
-          <p className="text-base leading-relaxed whitespace-pre-line" style={{ color: "var(--ink-secondary)" }}>
+          <p className="text-lg leading-relaxed whitespace-pre-line" style={{ color: "var(--ink-secondary)" }}>
             {body}
           </p>
         </section>
