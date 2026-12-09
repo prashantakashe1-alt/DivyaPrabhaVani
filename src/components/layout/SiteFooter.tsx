@@ -27,16 +27,6 @@ export function SiteFooter() {
             <p className="text-xs mt-1" style={{ color: "var(--ink-muted)" }}>
               {t("brandSubtitle")}
             </p>
-            <p className="text-xs mt-1.5" style={{ color: "var(--ink-secondary)" }}>
-              {t("footerContactLabel")}{" "}
-              <a
-                href="mailto:divyaprabhavani@gmail.com?subject=%E0%A4%B8%E0%A5%81%E0%A4%9D%E0%A4%BE%E0%A4%B5%20%E0%A4%8F%E0%A4%B5%E0%A4%82%20%E0%A4%B8%E0%A4%82%E0%A4%AA%E0%A4%B0%E0%A5%8D%E0%A4%95%20%E2%80%94%20%E0%A4%A6%E0%A4%BF%E0%A4%B5%E0%A5%8D%E0%A4%AF%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%AD%E0%A4%BE%20%E0%A4%B5%E0%A4%BE%E0%A4%A3%E0%A5%80"
-                className="font-medium underline underline-offset-2"
-                style={{ color: "var(--accent-kumkum)" }}
-              >
-                divyaprabhavani@gmail.com
-              </a>
-            </p>
           </div>
           <div className="flex flex-wrap gap-4 text-xs">
             <Link href="/arunodaya" className="hover:underline">
