@@ -10,7 +10,7 @@ const DESKTOP_NAV = [
   { href: "/sandhya-deep", label: "संध्या दीप" },
   { href: "/temples", label: "तीर्थप्रभा" },
   { href: "/manohar", label: "मनोहर संग्रह" },
-  { href: "/saved", label: "सहेजे गए" },
+  { href: "/saved", label: "मेरा पाठ-संग्रह" },
 ];
 
 export function SiteHeader() {
@@ -87,8 +87,8 @@ export function SiteHeader() {
             href="/saved"
             className="md:hidden p-2 rounded-full border"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
-            title="सहेजे गए पाठ"
-            aria-label="सहेजे गए पाठ"
+            title="मेरा पाठ-संग्रह"
+            aria-label="मेरा पाठ-संग्रह"
           >
             <Bookmark className="w-4 h-4" />
           </Link>

@@ -262,7 +262,7 @@ export function ReadingExperience({
               borderColor: isSaved ? "var(--accent-brass)" : "var(--border-subtle)",
               color: isSaved ? "var(--accent-kumkum)" : "var(--ink-secondary)",
             }}
-            title={isSaved ? "सहेजे गए से हटाएँ" : "सहेजें (Save)"}
+            title={isSaved ? "मेरा पाठ-संग्रह से हटाएँ" : "मेरा पाठ-संग्रह में जोड़ें"}
             aria-label="बुकमार्क करें"
           >
             {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}

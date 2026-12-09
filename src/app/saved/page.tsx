@@ -29,7 +29,7 @@ export default function SavedPage() {
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
       <header className="space-y-1">
         <h1 className="font-pothi text-3xl" style={{ color: "var(--ink-primary)" }}>
-          सहेजे गए पाठ
+          मेरा पाठ-संग्रह
         </h1>
         <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
           आपके डिवाइस पर सुरक्षित — बिना लॉगिन के दैनिक पाठ के लिए तुरंत उपलब्ध।
@@ -40,7 +40,7 @@ export default function SavedPage() {
         <div className="rounded-2xl p-10 text-center pothi-card space-y-3">
           <Bookmark className="w-8 h-8 mx-auto" style={{ color: "var(--accent-brass)" }} />
           <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-            अभी आपने कोई पाठ सहेजा नहीं है। किसी भी चालीसा या स्तोत्र के ऊपर दिए बुकमार्क आइकन पर टैप करें।
+            अभी आपके पाठ-संग्रह में कोई पाठ नहीं है। किसी भी चालीसा, आरती, मंत्र या स्तोत्र के ऊपर दिए बुकमार्क आइकन पर टैप करें।
           </p>
           <Link
             href="/library"
