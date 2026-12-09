@@ -16,6 +16,7 @@ import {
   searchSpiritualEntries,
   type SearchableEntry,
 } from "@/lib/search/spiritual-search";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const MODULE_LABELS: Record<SearchableEntry["category"], string> = {
   chalisa: "चालीसा",
@@ -51,6 +52,7 @@ export function LibraryBrowser({
   initialModule?: string;
 }) {
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialModule);
   const [queryText, setQueryText] = useState<string>("");
@@ -201,7 +203,7 @@ export function LibraryBrowser({
               handleClearSearch();
             }
           }}
-          placeholder="हिंदी या English में खोजें (उदा. Ganpati, Hanuman, Shiv, Aarti, गणेश)..."
+          placeholder={t("searchPlaceholder")}
           aria-label="पाठ, आरती, मंत्र या मंदिर खोजें"
           className="w-full pl-11 pr-11 py-3 rounded-2xl text-sm pothi-card focus:outline-none"
           style={{ color: "var(--ink-primary)" }}
@@ -227,7 +229,7 @@ export function LibraryBrowser({
       {/* Quick English / Hindi dynamic search chips when input is empty */}
       {!queryText.trim() && (
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span style={{ color: "var(--ink-muted)" }}>त्वरित खोज:</span>
+          <span style={{ color: "var(--ink-muted)" }}>{t("quickSearchLabel")}</span>
           {QUICK_SUGGESTIONS.map((chip) => (
             <button
               key={chip.query}
@@ -290,7 +292,7 @@ export function LibraryBrowser({
             className="underline underline-offset-2 cursor-pointer"
             style={{ color: "var(--accent-kumkum)" }}
           >
-            खोज हटाएँ
+            {t("clearSearchBtn")}
           </button>
         </div>
       )}

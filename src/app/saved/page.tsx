@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bookmark, Trash2 } from "lucide-react";
 import type { SavedBookmark } from "@/components/spiritual/ReadingExperience";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const BOOKMARKS_KEY = "tirthvani-bookmarks";
 
 export default function SavedPage() {
   const [items, setItems] = useState<SavedBookmark[]>([]);
+  const { t } = useLanguage();
 
   useEffect(() => {
     try {
@@ -29,10 +31,10 @@ export default function SavedPage() {
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
       <header className="space-y-1">
         <h1 className="font-pothi text-3xl" style={{ color: "var(--ink-primary)" }}>
-          मेरा पाठ-संग्रह
+          {t("savedTitle")}
         </h1>
         <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-          आपके डिवाइस पर सुरक्षित — बिना लॉगिन के दैनिक पाठ के लिए तुरंत उपलब्ध।
+          {t("savedSub")}
         </p>
       </header>
 
@@ -40,14 +42,14 @@ export default function SavedPage() {
         <div className="rounded-2xl p-10 text-center pothi-card space-y-3">
           <Bookmark className="w-8 h-8 mx-auto" style={{ color: "var(--accent-brass)" }} />
           <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-            अभी आपके पाठ-संग्रह में कोई पाठ नहीं है। किसी भी चालीसा, आरती, मंत्र या स्तोत्र के ऊपर दिए बुकमार्क आइकन पर टैप करें।
+            {t("savedEmpty")}
           </p>
           <Link
             href="/library"
             className="inline-block px-4 py-2 rounded-full text-xs font-medium"
             style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
           >
-            पुस्तकालय देखें
+            {t("savedBrowseBtn")}
           </Link>
         </div>
       ) : (

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BackNavBar } from "@/components/layout/BackNavBar";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
@@ -116,13 +117,15 @@ export default function RootLayout({
         />
         <GoogleAnalytics />
         <ThemeProvider>
-          <SiteHeader />
-          <main className="flex-1">
-            <BackNavBar />
-            {children}
-          </main>
-          <SiteFooter />
-          <MobileBottomNav />
+          <LanguageProvider>
+            <SiteHeader />
+            <main className="flex-1">
+              <BackNavBar />
+              {children}
+            </main>
+            <SiteFooter />
+            <MobileBottomNav />
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

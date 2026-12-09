@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 /**
  * Determines a logical parent route if the user landed directly on an inner page
@@ -48,6 +49,7 @@ export function useSmartBack() {
  */
 export function BackNavBar() {
   const { handleBack, isHome, isAdmin } = useSmartBack();
+  const { t } = useLanguage();
 
   if (isHome || isAdmin) return null;
 
@@ -56,7 +58,7 @@ export function BackNavBar() {
       <button
         type="button"
         onClick={handleBack}
-        aria-label="पिछले पृष्ठ पर वापस जाएँ"
+        aria-label={t("backButton")}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors hover:opacity-90 cursor-pointer"
         style={{
           backgroundColor: "var(--bg-elevated)",
@@ -65,7 +67,7 @@ export function BackNavBar() {
         }}
       >
         <ArrowLeft className="w-3.5 h-3.5" style={{ color: "var(--accent-kumkum)" }} />
-        <span>वापस जाएँ</span>
+        <span>{t("backButton")}</span>
       </button>
     </div>
   );

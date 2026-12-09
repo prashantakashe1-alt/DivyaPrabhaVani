@@ -21,6 +21,7 @@ import {
 import { resolveMediaUrl } from "@/lib/firebase/media";
 import { isSafeHttpUrl } from "@/lib/security/sanitize";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export interface SavedBookmark {
   slug: string;
@@ -39,14 +40,15 @@ export function ReadingExperience({
   item: ContentItem;
   isPreview?: boolean;
 }) {
+  const { locale, t } = useLanguage();
   const [fontSize, setFontSize] = useState<number>(30);
   const [showMeaning, setShowMeaning] = useState<boolean>(false);
   const [autoScroll, setAutoScroll] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [copiedNotice, setCopiedNotice] = useState<boolean>(false);
 
-  const title = getLocalizedText(item.title, "hi");
-  const subtitle = getLocalizedText(item.subtitle, "hi");
+  const title = getLocalizedText(item.title, locale);
+  const subtitle = getLocalizedText(item.subtitle, locale);
   const heroUrl = resolveMediaUrl(item.heroImage);
 
   useEffect(() => {
@@ -183,7 +185,7 @@ export function ReadingExperience({
                   border: "1px solid rgba(250, 246, 238, 0.25)",
                 }}
               >
-                {item.heroImage.isRealPhoto ? "वास्तविक छायाचित्र" : "कलात्मक चित्रण"}
+                {item.heroImage.isRealPhoto ? t("badgeRealPhoto") : t("badgeArtistic")}
               </span>
             )}
           </div>
@@ -191,14 +193,14 @@ export function ReadingExperience({
             className="px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
             style={{ color: "var(--ink-muted)" }}
           >
-            <span>{getLocalizedText(item.heroImage.caption, "hi") || title}</span>
+            <span>{getLocalizedText(item.heroImage.caption, locale) || title}</span>
             {item.heroImage.isRealPhoto ? (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
-                वास्तविक छायाचित्र · दिव्य प्रभा वाणी
+                {t("captionRealPhoto")}
               </span>
             ) : item.heroImage.isAiGenerated ? (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
-                मूल कलात्मक चित्रण · दिव्य प्रभा वाणी
+                {t("captionArtistic")}
               </span>
             ) : null}
           </figcaption>
@@ -226,7 +228,7 @@ export function ReadingExperience({
               color: !showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
             }}
           >
-            केवल पाठ
+            {t("readingPure")}
           </button>
           <button
             type="button"
@@ -237,7 +239,7 @@ export function ReadingExperience({
               color: showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
             }}
           >
-            पाठ + भावार्थ
+            {t("readingWithMeaning")}
           </button>
         </div>
 
@@ -278,7 +280,7 @@ export function ReadingExperience({
             title="स्वतः स्क्रॉल (Auto Scroll)"
           >
             {autoScroll ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{autoScroll ? "रोकें" : "स्क्रॉल"}</span>
+            <span className="hidden sm:inline">{autoScroll ? t("autoScrollPause") : t("autoScrollStart")}</span>
           </button>
 
           <button
@@ -289,7 +291,7 @@ export function ReadingExperience({
               borderColor: isSaved ? "var(--accent-brass)" : "var(--border-subtle)",
               color: isSaved ? "var(--accent-kumkum)" : "var(--ink-secondary)",
             }}
-            title={isSaved ? "मेरा पाठ-संग्रह से हटाएँ" : "मेरा पाठ-संग्रह में जोड़ें"}
+            title={isSaved ? t("saveTooltipRemove") : t("saveTooltipAdd")}
             aria-label="बुकमार्क करें"
           >
             {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
@@ -334,14 +336,10 @@ export function ReadingExperience({
         <div className="flex items-center gap-2 font-medium" style={{ color: "var(--ink-primary)" }}>
           <CheckCircle2 className="w-4 h-4" style={{ color: "var(--accent-brass)" }} />
           <span>
-            {item.verification.isVerified
-              ? "सत्यापित पाठ (Human Verified Content)"
-              : "समीक्षाधीन पाठ (Under Review)"}
+            {item.verification.isVerified ? t("verifiedLabel") : t("reviewLabel")}
           </span>
         </div>
-        <p style={{ color: "var(--ink-muted)" }}>
-          यह मूल पाठ पारंपरिक शास्त्रीय परंपरा से लिया गया है और हिंदी भावार्थ दिव्य प्रभा वाणी संपादकीय टीम द्वारा सत्यापित है। यदि किसी मात्रा या अर्थ में सुधार का सुझाव हो, तो कृपया हमें सूचित करें।
-        </p>
+        <p style={{ color: "var(--ink-muted)" }}>{t("verifiedFooterNote")}</p>
       </footer>
     </article>
   );

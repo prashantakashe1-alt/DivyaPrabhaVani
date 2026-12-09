@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { DAILY_SHLOKAS } from "@/lib/seed/daily-shlokas";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 /** Returns deterministic 0-based index for today in Indian Standard Time (Asia/Kolkata) */
 function getTodayIstShlokaIndex(): number {
@@ -23,6 +24,7 @@ function getTodayIstShlokaIndex(): number {
 export function DailyShlokaHero() {
   // Prerenders entry 0 for static SEO HTML, then silently auto-rotates daily (IST)
   const [index, setIndex] = useState<number>(0);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setIndex(getTodayIstShlokaIndex());
@@ -43,7 +45,7 @@ export function DailyShlokaHero() {
         className="text-xs tracking-[0.2em] uppercase mb-3"
         style={{ color: "var(--accent-brass)" }}
       >
-        आज का मंत्र • दिव्य प्रभा वाणी
+        {t("todayMantraHeader")}
       </p>
 
       <p

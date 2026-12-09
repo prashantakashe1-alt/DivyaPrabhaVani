@@ -42,10 +42,10 @@ const PAVAN_DARSHAN_STRIP = [
     image: "/images/deities/maa-lakshmi.jpg",
   },
   {
-    href: "/chalisa/durga-chalisa",
-    title: "माँ दुर्गा",
-    subtitle: "दुर्गा चालीसा",
-    image: "/images/deities/maa-durga.jpg",
+    href: "/aarti/ambe-aarti",
+    title: "माँ ज्येष्ठा गौरी",
+    subtitle: "जय अम्बे गौरी",
+    image: "/images/deities/jyeshtha-gauri-original.jpg",
   },
   {
     href: "/stotra/aditya-hridayam",

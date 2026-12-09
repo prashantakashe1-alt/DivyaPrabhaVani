@@ -9,17 +9,20 @@ import {
   IndianTempleIcon,
   ManoharLotusIcon,
 } from "@/components/spiritual/SpiritualIcons";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { UiKey } from "@/lib/i18n/ui-dictionary";
 
-const NAV_ITEMS = [
-  { href: "/", label: "मुख्य", icon: HomeTempleIcon },
-  { href: "/arunodaya", label: "अरुणोदय", icon: SunriseVedicIcon },
-  { href: "/sandhya-deep", label: "संध्या दीप", icon: DiyaLampIcon },
-  { href: "/temples", label: "तीर्थप्रभा", icon: IndianTempleIcon },
-  { href: "/manohar", label: "मनोहर", icon: ManoharLotusIcon },
+const NAV_ITEMS: { href: string; key: UiKey; icon: typeof HomeTempleIcon }[] = [
+  { href: "/", key: "navHome", icon: HomeTempleIcon },
+  { href: "/arunodaya", key: "navArunodayaShort", icon: SunriseVedicIcon },
+  { href: "/sandhya-deep", key: "navSandhya", icon: DiyaLampIcon },
+  { href: "/temples", key: "navTemples", icon: IndianTempleIcon },
+  { href: "/manohar", key: "navManoharShort", icon: ManoharLotusIcon },
 ];
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   if (pathname?.startsWith("/admin")) return null;
 
   return (
@@ -47,7 +50,7 @@ export function MobileBottomNav() {
               }}
             >
               <Icon className="w-6 h-6" active={active} />
-              <span className="truncate max-w-full">{item.label}</span>
+              <span className="truncate max-w-full">{t(item.key)}</span>
             </Link>
           );
         })}
