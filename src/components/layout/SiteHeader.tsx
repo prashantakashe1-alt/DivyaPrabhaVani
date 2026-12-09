@@ -67,7 +67,7 @@ export function SiteHeader() {
                 {t("brandName")}
               </span>
               <span
-                className="hidden sm:block text-[11px] sm:text-[12px] tracking-widest uppercase"
+                className="block text-[10px] sm:text-[12px] tracking-wider truncate"
                 style={{ color: "var(--ink-muted)" }}
               >
                 DivyaPrabhaVani
