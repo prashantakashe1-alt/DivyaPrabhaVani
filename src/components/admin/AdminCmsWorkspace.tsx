@@ -656,6 +656,105 @@ export function AdminCmsWorkspace({
                   style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
                 />
               </div>
+
+              {/* Hero Image & Type Selector (वास्तविक छायाचित्र / रचनात्मक चित्रण) */}
+              <div
+                className="rounded-xl p-3.5 border space-y-3"
+                style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-surface)" }}
+              >
+                <p className="text-xs font-semibold" style={{ color: "var(--ink-primary)" }}>
+                  मुख्य चित्र एवं श्रेय प्रकार (Hero Image & Type)
+                </p>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                      चित्र पाथ (उदा. /images/deities/jyeshtha-gauri-original.jpg)
+                    </label>
+                    <input
+                      value={active.heroImage?.publicPath || active.heroImage?.storagePath || ""}
+                      onChange={(e) => {
+                        const val = e.target.value.trim();
+                        if (!val) {
+                          setActive({ ...active, heroImage: undefined });
+                          return;
+                        }
+                        const isPublic = val.startsWith("/");
+                        setActive({
+                          ...active,
+                          heroImage: {
+                            publicPath: isPublic ? val : undefined,
+                            storagePath: isPublic ? undefined : val,
+                            alt: active.heroImage?.alt || { hi: active.title.hi || "भक्ति चित्र" },
+                            caption: active.heroImage?.caption || { hi: active.title.hi || "" },
+                            isRealPhoto: active.heroImage?.isRealPhoto ?? false,
+                            isAiGenerated: active.heroImage?.isAiGenerated ?? true,
+                          },
+                        });
+                      }}
+                      placeholder="/images/deities/..."
+                      className="w-full px-3 py-1.5 rounded-lg border text-xs"
+                      style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                      चित्र का प्रकार चुनें
+                    </label>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          active.heroImage &&
+                          setActive({
+                            ...active,
+                            heroImage: {
+                              ...active.heroImage,
+                              isRealPhoto: true,
+                              isAiGenerated: false,
+                            },
+                          })
+                        }
+                        disabled={!active.heroImage}
+                        className="flex-1 px-2.5 py-1.5 rounded-lg text-xs border cursor-pointer disabled:opacity-50"
+                        style={{
+                          backgroundColor: active.heroImage?.isRealPhoto
+                            ? "var(--accent-kumkum)"
+                            : "var(--bg-parchment)",
+                          color: active.heroImage?.isRealPhoto ? "#FAF6EE" : "var(--ink-secondary)",
+                          borderColor: "var(--border-subtle)",
+                        }}
+                      >
+                        वास्तविक छायाचित्र
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          active.heroImage &&
+                          setActive({
+                            ...active,
+                            heroImage: {
+                              ...active.heroImage,
+                              isRealPhoto: false,
+                              isAiGenerated: true,
+                            },
+                          })
+                        }
+                        disabled={!active.heroImage}
+                        className="flex-1 px-2.5 py-1.5 rounded-lg text-xs border cursor-pointer disabled:opacity-50"
+                        style={{
+                          backgroundColor: active.heroImage?.isAiGenerated
+                            ? "var(--accent-kumkum)"
+                            : "var(--bg-parchment)",
+                          color: active.heroImage?.isAiGenerated ? "#FAF6EE" : "var(--ink-secondary)",
+                          borderColor: "var(--border-subtle)",
+                        }}
+                      >
+                        रचनात्मक / कलात्मक चित्रण
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </section>
 
             {/* Dynamic Blocks Editor + Bulk Verse Paste */}

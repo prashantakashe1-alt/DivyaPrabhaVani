@@ -157,17 +157,24 @@ export function ReadingExperience({
 
       <OrnamentDivider symbol="ॐ" />
 
-      {/* Optional Hero Devotional Artwork */}
+      {/* Optional Hero Devotional Artwork or Original Photograph */}
       {heroUrl && item.heroImage && (
         <figure className="mb-6 rounded-2xl overflow-hidden pothi-card">
-          <div className="relative">
+          <div
+            className="relative flex items-center justify-center"
+            style={{ backgroundColor: "var(--bg-parchment)" }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={heroUrl}
               alt={getLocalizedText(item.heroImage.alt, "hi")}
-              className="w-full max-h-80 object-cover block"
+              className={
+                item.heroImage.isRealPhoto
+                  ? "w-auto max-w-full max-h-[520px] object-contain block mx-auto"
+                  : "w-full max-h-80 object-cover block"
+              }
             />
-            {item.heroImage.isAiGenerated && (
+            {(item.heroImage.isRealPhoto || item.heroImage.isAiGenerated) && (
               <span
                 className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
                 style={{
@@ -176,7 +183,7 @@ export function ReadingExperience({
                   border: "1px solid rgba(250, 246, 238, 0.25)",
                 }}
               >
-                कलात्मक चित्रण
+                {item.heroImage.isRealPhoto ? "वास्तविक छायाचित्र" : "कलात्मक चित्रण"}
               </span>
             )}
           </div>
@@ -185,11 +192,15 @@ export function ReadingExperience({
             style={{ color: "var(--ink-muted)" }}
           >
             <span>{getLocalizedText(item.heroImage.caption, "hi") || title}</span>
-            {item.heroImage.isAiGenerated && (
+            {item.heroImage.isRealPhoto ? (
+              <span className="px-2 py-0.5 rounded-full border text-[10px]">
+                वास्तविक छायाचित्र · दिव्य प्रभा वाणी
+              </span>
+            ) : item.heroImage.isAiGenerated ? (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
                 मूल कलात्मक चित्रण · दिव्य प्रभा वाणी
               </span>
-            )}
+            ) : null}
           </figcaption>
         </figure>
       )}
@@ -448,7 +459,7 @@ function BlockRenderer({
               alt={getLocalizedText(block.media.alt, "hi")}
               className="w-full max-h-96 object-cover block"
             />
-            {block.media.isAiGenerated && (
+            {(block.media.isRealPhoto || block.media.isAiGenerated) && (
               <span
                 className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
                 style={{
@@ -457,7 +468,7 @@ function BlockRenderer({
                   border: "1px solid rgba(250, 246, 238, 0.25)",
                 }}
               >
-                कलात्मक चित्रण
+                {block.media.isRealPhoto ? "वास्तविक छायाचित्र" : "कलात्मक चित्रण"}
               </span>
             )}
           </div>
@@ -466,11 +477,15 @@ function BlockRenderer({
             style={{ color: "var(--ink-muted)" }}
           >
             <span>{getLocalizedText(block.media.caption, "hi")}</span>
-            {block.media.isAiGenerated && (
+            {block.media.isRealPhoto ? (
+              <span className="px-2 py-0.5 rounded-full border text-[10px]">
+                वास्तविक छायाचित्र · दिव्य प्रभा वाणी
+              </span>
+            ) : block.media.isAiGenerated ? (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
                 मूल कलात्मक चित्रण · दिव्य प्रभा वाणी
               </span>
-            )}
+            ) : null}
           </figcaption>
         </figure>
       );

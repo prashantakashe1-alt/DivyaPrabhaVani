@@ -5,7 +5,7 @@ import type { MediaAsset } from "@/lib/schemas/spiritual";
  * (Hand-painted Pahari/Kangra watercolor style matching DivyaPrabhaVani's Pothi theme).
  */
 export const DEITY_ARTWORKS: Record<
-  "ganesh" | "hanuman" | "shiv" | "durga" | "lakshmi" | "surya",
+  "ganesh" | "hanuman" | "shiv" | "durga" | "lakshmi" | "surya" | "jyeshthaGauri",
   MediaAsset
 > = {
   ganesh: {
@@ -49,5 +49,12 @@ export const DEITY_ARTWORKS: Record<
     caption: { hi: "भगवान श्री सूर्यदेव — अरुणोदय कला-शैली" },
     isAiGenerated: true,
     isRealPhoto: false,
+  },
+  jyeshthaGauri: {
+    publicPath: "/images/deities/jyeshtha-gauri-original.jpg",
+    alt: { hi: "ज्येष्ठा गौरी (महालक्ष्मी-गौरी) — पारंपरिक पूजन एवं अलंकरण का वास्तविक छायाचित्र" },
+    caption: { hi: "पावन ज्येष्ठा गौरी दर्शन — पारंपरिक पूजन" },
+    isAiGenerated: false,
+    isRealPhoto: true,
   },
 };
