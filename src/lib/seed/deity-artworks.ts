@@ -1,0 +1,43 @@
+import type { MediaAsset } from "@/lib/schemas/spiritual";
+
+/**
+ * Approved Phase 2A Cohesive Traditional Indian Devotional Artworks
+ * (Hand-painted Pahari/Kangra watercolor style matching DivyaPrabhaVani's Pothi theme).
+ */
+export const DEITY_ARTWORKS: Record<"ganesh" | "hanuman" | "shiv" | "durga" | "surya", MediaAsset> = {
+  ganesh: {
+    publicPath: "/images/deities/shri-ganesh.jpg",
+    alt: { hi: "श्री गणेश जी — कमल आसन पर विराजमान पारंपरिक भारतीय कलात्मक चित्रण" },
+    caption: { hi: "श्री गणेश वंदना — पारंपरिक भारतीय कला-शैली" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+  hanuman: {
+    publicPath: "/images/deities/shri-hanuman.jpg",
+    alt: { hi: "श्री हनुमान जी — प्रातःकालीन ध्यान एवं भक्ति मुद्रा में कलात्मक चित्रण" },
+    caption: { hi: "संकटमोचन श्री हनुमान — पारंपरिक भारतीय कला-शैली" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+  shiv: {
+    publicPath: "/images/deities/bhagwan-shiv.jpg",
+    alt: { hi: "भगवान श्री शिव — हिमालय में शांत ध्यानस्थ मुद्रा का कलात्मक चित्रण" },
+    caption: { hi: "देवाधिदेव महादेव — पारंपरिक भारतीय कला-शैली" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+  durga: {
+    publicPath: "/images/deities/maa-durga.jpg",
+    alt: { hi: "माँ दुर्गा — सौम्य एवं करुणामयी मातृ-स्वरूप का पारंपरिक कलात्मक चित्रण" },
+    caption: { hi: "माँ दुर्गा भवानी — पारंपरिक भारतीय कला-शैली" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+  surya: {
+    publicPath: "/images/deities/bhagwan-surya.jpg",
+    alt: { hi: "भगवान श्री सूर्यदेव — अरुणोदय की स्वर्णिम आभा में पारंपरिक कलात्मक चित्रण" },
+    caption: { hi: "भगवान श्री सूर्यदेव — अरुणोदय कला-शैली" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+};

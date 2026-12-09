@@ -11,9 +11,13 @@ export function resolveMediaUrl(asset?: MediaAsset): string | null {
   if (!asset) return null;
   if (asset.storagePath) {
     const bucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-    if (!bucket) return null;
-    const encodedPath = encodeURIComponent(asset.storagePath.replace(/^\/+/, ""));
-    return `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodedPath}?alt=media`;
+    if (bucket) {
+      const encodedPath = encodeURIComponent(asset.storagePath.replace(/^\/+/, ""));
+      return `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodedPath}?alt=media`;
+    }
+  }
+  if (asset.publicPath) {
+    return asset.publicPath;
   }
   if (asset.externalUrl) {
     return asset.externalUrl;

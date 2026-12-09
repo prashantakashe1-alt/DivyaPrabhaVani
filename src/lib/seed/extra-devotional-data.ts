@@ -1,4 +1,5 @@
 import type { ContentItem } from "@/lib/schemas/spiritual";
+import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 
 const NOW = "2026-12-08T18:30:00.000Z";
 
@@ -15,6 +16,7 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     moduleId: "chalisa",
     categoryIds: ["hanuman"],
     deity: "भगवान श्री शिव",
+    heroImage: DEITY_ARTWORKS.shiv,
     ritualSlot: ["arunodaya"],
     order: 2,
     status: "published",
@@ -275,6 +277,7 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     moduleId: "stotra",
     categoryIds: ["ganesh"],
     deity: "भगवान श्री सूर्यदेव",
+    heroImage: DEITY_ARTWORKS.surya,
     ritualSlot: ["arunodaya"],
     order: 2,
     status: "published",
@@ -453,6 +456,7 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     moduleId: "chalisa",
     categoryIds: ["hanuman"],
     deity: "माँ दुर्गा",
+    heroImage: DEITY_ARTWORKS.durga,
     ritualSlot: ["arunodaya"],
     order: 3,
     status: "published",
@@ -787,6 +791,7 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["vishnu-aarti"],
     deity: "भगवान श्री शिव",
+    heroImage: DEITY_ARTWORKS.shiv,
     ritualSlot: ["sandhya"],
     order: 7,
     status: "published",
@@ -887,6 +892,7 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["vishnu-aarti"],
     deity: "माँ अम्बे / माँ दुर्गा",
+    heroImage: DEITY_ARTWORKS.durga,
     ritualSlot: ["sandhya"],
     order: 8,
     status: "published",

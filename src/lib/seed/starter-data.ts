@@ -9,6 +9,7 @@ import type {
 import { EXTRA_MANOHAR_PRASANG } from "@/lib/seed/manohar-prasang-data";
 import { EXTRA_DEVOTIONAL_CONTENTS } from "@/lib/seed/extra-devotional-data";
 import { EXTRA_SANDHYA_CONTENTS } from "@/lib/seed/extra-sandhya-data";
+import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 import { EXTRA_PAN_INDIA_TEMPLES } from "@/lib/seed/extra-temples-data";
 import { MORE_PAN_INDIA_TEMPLES } from "@/lib/seed/more-temples-data";
 import { JYOTIRLINGA_AND_ASHTAVINAYAK_TEMPLES } from "@/lib/seed/jyotirlinga-ashtavinayak-data";
@@ -221,6 +222,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "chalisa",
     categoryIds: ["hanuman"],
     deity: "श्री हनुमान",
+    heroImage: DEITY_ARTWORKS.hanuman,
     ritualSlot: ["arunodaya"],
     order: 1,
     status: "published",
@@ -529,6 +531,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "stotra",
     categoryIds: ["ganesh"],
     deity: "श्री गणेश",
+    heroImage: DEITY_ARTWORKS.ganesh,
     ritualSlot: ["arunodaya"],
     order: 1,
     status: "published",
@@ -736,6 +739,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["ganesh-aarti"],
     deity: "श्री गणेश",
+    heroImage: DEITY_ARTWORKS.ganesh,
     ritualSlot: ["sandhya"],
     order: 1,
     status: "published",
@@ -840,6 +844,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["hanuman-aarti"],
     deity: "श्री हनुमान",
+    heroImage: DEITY_ARTWORKS.hanuman,
     ritualSlot: ["sandhya"],
     order: 2,
     status: "published",
@@ -1106,6 +1111,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["ganesh-aarti"],
     deity: "श्री गणेश",
+    heroImage: DEITY_ARTWORKS.ganesh,
     ritualSlot: ["sandhya"],
     order: 4,
     status: "published",
@@ -1188,6 +1194,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["ganesh-aarti"],
     deity: "श्री गणेश",
+    heroImage: DEITY_ARTWORKS.ganesh,
     ritualSlot: ["sandhya"],
     order: 5,
     status: "published",
@@ -1360,6 +1367,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "mantra",
     categoryIds: ["vaidik-mantra"],
     deity: "माँ गायत्री / सविता देव",
+    heroImage: DEITY_ARTWORKS.surya,
     ritualSlot: ["arunodaya"],
     order: 1,
     status: "published",
@@ -1428,6 +1436,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "mantra",
     categoryIds: ["vaidik-mantra"],
     deity: "भगवान श्री शिव",
+    heroImage: DEITY_ARTWORKS.shiv,
     ritualSlot: ["arunodaya"],
     order: 2,
     status: "published",
@@ -1505,6 +1514,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "mantra",
     categoryIds: ["vaidik-mantra"],
     deity: "भगवान श्री गणेश",
+    heroImage: DEITY_ARTWORKS.ganesh,
     ritualSlot: ["arunodaya"],
     order: 3,
     status: "published",
@@ -1581,6 +1591,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     moduleId: "mantra",
     categoryIds: ["vaidik-mantra"],
     deity: "भगवान श्री सूर्यदेव",
+    heroImage: DEITY_ARTWORKS.surya,
     ritualSlot: ["arunodaya"],
     order: 4,
     status: "published",

@@ -42,6 +42,8 @@ export type PublishStatus = z.infer<typeof PublishStatusSchema>;
 export const MediaAssetSchema = z.object({
   /** Relative Firebase Storage path, e.g. "media/chalisa/hanuman-hero.webp" */
   storagePath: z.string().optional(),
+  /** Relative static asset path in public/, e.g. "/images/deities/shri-ganesh.jpg" */
+  publicPath: z.string().optional(),
   /** Optional verified external URL (e.g. Wikimedia Commons CC-BY photo) */
   externalUrl: z.string().url().optional(),
   alt: LocalizedStringSchema,
