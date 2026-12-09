@@ -9,7 +9,7 @@ export interface DailyShlokaEntry {
 }
 
 /**
- * 31 Authentic Daily Shlokas & Saint Sayings for "आज की प्रभा"
+ * 31 Authentic Daily Shlokas & Saint Sayings for "आज का मंत्र"
  * Rotates automatically every day at 12:00 AM IST (Asia/Kolkata).
  */
 export const DAILY_SHLOKAS: DailyShlokaEntry[] = [

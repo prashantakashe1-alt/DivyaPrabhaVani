@@ -15,7 +15,7 @@ export function ShlokaExplorer() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-            आज की प्रभा • पावन श्लोक संग्रह
+            आज का मंत्र • पावन श्लोक संग्रह
           </h2>
           <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
             उपनिषद, गीता, वेद एवं संतों के {DAILY_SHLOKAS.length} चुनिंदा श्लोक और सरल हिंदी भावार्थ
