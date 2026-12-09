@@ -169,14 +169,14 @@ export function ReadingExperience({
             />
             {item.heroImage.isAiGenerated && (
               <span
-                className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
+                className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
                 style={{
-                  backgroundColor: "rgba(38, 24, 16, 0.65)",
+                  backgroundColor: "rgba(38, 24, 16, 0.58)",
                   color: "#FAF6EE",
-                  border: "1px solid rgba(250, 246, 238, 0.28)",
+                  border: "1px solid rgba(250, 246, 238, 0.25)",
                 }}
               >
-                कलात्मक चित्रण • Illustrative Artwork
+                कलात्मक चित्रण
               </span>
             )}
           </div>
@@ -187,7 +187,7 @@ export function ReadingExperience({
             <span>{getLocalizedText(item.heroImage.caption, "hi") || title}</span>
             {item.heroImage.isAiGenerated && (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
-                Original Illustrative Artwork · दिव्य प्रभा वाणी
+                मूल कलात्मक चित्रण · दिव्य प्रभा वाणी
               </span>
             )}
           </figcaption>
@@ -450,14 +450,14 @@ function BlockRenderer({
             />
             {block.media.isAiGenerated && (
               <span
-                className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
+                className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
                 style={{
-                  backgroundColor: "rgba(38, 24, 16, 0.65)",
+                  backgroundColor: "rgba(38, 24, 16, 0.58)",
                   color: "#FAF6EE",
-                  border: "1px solid rgba(250, 246, 238, 0.28)",
+                  border: "1px solid rgba(250, 246, 238, 0.25)",
                 }}
               >
-                कलात्मक चित्रण • Illustrative Artwork
+                कलात्मक चित्रण
               </span>
             )}
           </div>
@@ -468,7 +468,7 @@ function BlockRenderer({
             <span>{getLocalizedText(block.media.caption, "hi")}</span>
             {block.media.isAiGenerated && (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
-                Original Illustrative Artwork · दिव्य प्रभा वाणी
+                मूल कलात्मक चित्रण · दिव्य प्रभा वाणी
               </span>
             )}
           </figcaption>

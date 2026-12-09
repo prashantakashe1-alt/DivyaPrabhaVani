@@ -137,14 +137,14 @@ export default async function HomePage() {
           className="w-full aspect-[16/9] max-h-72 sm:max-h-80 object-cover object-center block"
         />
         <span
-          className="absolute bottom-2 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
+          className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
           style={{
-            backgroundColor: "rgba(38, 24, 16, 0.65)",
+            backgroundColor: "rgba(38, 24, 16, 0.58)",
             color: "#FAF6EE",
-            border: "1px solid rgba(250, 246, 238, 0.28)",
+            border: "1px solid rgba(250, 246, 238, 0.25)",
           }}
         >
-          कलात्मक चित्रण • Illustrative Artwork
+          कलात्मक चित्रण
         </span>
       </figure>
 
