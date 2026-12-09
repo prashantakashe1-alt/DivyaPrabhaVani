@@ -1,6 +1,6 @@
-// DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v42)
-const STATIC_CACHE = "divyaprabhavani-static-v42";
-const PAGE_CACHE = "divyaprabhavani-pages-v42";
+// DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v43)
+const STATIC_CACHE = "divyaprabhavani-static-v43";
+const PAGE_CACHE = "divyaprabhavani-pages-v43";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -19,9 +19,22 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function buildOfflineResponse(isNavigate) {
+  if (isNavigate) {
+    return new Response(
+      '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>दिव्य प्रभा वाणी — ऑफ़लाइन</title></head><body style="font-family:sans-serif;background:#FAF6EE;color:#261810;text-align:center;padding:3rem 1rem"><h2>अभी इंटरनेट कनेक्शन उपलब्ध नहीं है</h2><p>कृपया नेटवर्क जाँचें और पृष्ठ पुनः लोड करें।</p><button onclick="location.reload()" style="padding:.6rem 1.2rem;border-radius:999px;border:0;background:#9B2C2C;color:#FAF6EE;cursor:pointer">पुनः प्रयास करें</button></body></html>',
+      { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
+    );
+  }
+  return new Response("", { status: 503, statusText: "Offline" });
+}
+
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
+  const req = event.request;
+  if (req.method !== "GET") return;
+  if (req.cache === "only-if-cached" && req.mode !== "same-origin") return;
+
+  const url = new URL(req.url);
 
   // Never intercept Admin CMS, API, or external Firebase calls
   if (
@@ -32,38 +45,47 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First ONLY for immutable hashed Next.js bundles and app icons (0ms repeat load)
-  // Note: /images/ uses Network-First below so updated artworks appear immediately on mobile & desktop!
+  // Cache-First ONLY for immutable hashed Next.js bundles and app icons
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname === "/icon.svg"
   ) {
     event.respondWith(
-      caches.open(STATIC_CACHE).then((cache) =>
-        cache.match(event.request).then((cached) => {
-          if (cached) return cached;
-          return fetch(event.request).then((res) => {
-            if (res.ok) cache.put(event.request, res.clone());
-            return res;
-          });
-        })
-      )
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        } catch {
+          return cached || buildOfflineResponse(false);
+        }
+      })
     );
     return;
   }
 
-  // Network-First for HTML pages: users always see newly added Aartis/Temples immediately,
-  // with automatic offline cache fallback when there is no internet.
+  // Network-First for HTML & /images/ — ALWAYS resolves to a valid Response (never undefined)
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res.ok) {
+    (async () => {
+      try {
+        const res = await fetch(req);
+        if (res && res.ok && res.type !== "opaque") {
           const clone = res.clone();
-          caches.open(PAGE_CACHE).then((cache) => cache.put(event.request, clone));
+          caches.open(PAGE_CACHE).then((cache) => cache.put(req, clone)).catch(() => {});
         }
         return res;
-      })
-      .catch(() => caches.match(event.request))
+      } catch {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        if (req.mode === "navigate") {
+          const homeCached = await caches.match("/");
+          if (homeCached) return homeCached;
+        }
+        return buildOfflineResponse(req.mode === "navigate");
+      }
+    })()
   );
 });
