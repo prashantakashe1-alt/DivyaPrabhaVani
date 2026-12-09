@@ -32,6 +32,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Increase all mobile UI, tabs, section titles & card names by 25% while keeping verse px (30px) unchanged */
+@media (max-width: 767px) {
+  html {
+    font-size: 125%;
+  }
+}
+
 body {
   background-color: var(--bg-parchment);
   color: var(--ink-primary);

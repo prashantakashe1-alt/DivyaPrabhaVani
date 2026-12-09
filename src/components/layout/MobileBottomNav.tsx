@@ -34,14 +34,14 @@ export function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex flex-col items-center justify-center gap-1 text-[10px]"
+              className="flex flex-col items-center justify-center gap-0.5 text-[12px] leading-tight text-center px-0.5"
               style={{
                 color: active ? "var(--accent-kumkum)" : "var(--ink-muted)",
                 fontWeight: active ? 600 : 400,
               }}
             >
               <Icon className="w-5 h-5" strokeWidth={active ? 2.2 : 1.7} />
-              <span>{item.label}</span>
+              <span className="truncate max-w-full">{item.label}</span>
             </Link>
           );
         })}

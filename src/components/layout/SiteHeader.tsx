@@ -45,7 +45,7 @@ export function SiteHeader() {
               तीर्थ प्रभा वाणी
             </span>
             <span
-              className="block text-[10px] sm:text-[11px] tracking-widest uppercase"
+              className="block text-[12px] tracking-widest uppercase"
               style={{ color: "var(--ink-muted)" }}
             >
               TirthPrabhaVani
