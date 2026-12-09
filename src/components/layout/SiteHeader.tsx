@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Bookmark } from "lucide-react";
+import { ArrowLeft, Search, Bookmark } from "lucide-react";
+import { useSmartBack } from "@/components/layout/BackNavBar";
 
 const DESKTOP_NAV = [
   { href: "/", label: "मुख्य" },
@@ -15,6 +16,7 @@ const DESKTOP_NAV = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { handleBack, isHome, isAdmin } = useSmartBack();
 
   return (
     <header
@@ -25,7 +27,24 @@ export function SiteHeader() {
       }}
     >
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          {!isHome && !isAdmin && (
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="पिछले पृष्ठ पर वापस जाएँ"
+              title="वापस जाएँ"
+              className="p-2 rounded-full border cursor-pointer shrink-0 transition-colors"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--accent-kumkum)",
+              }}
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          )}
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <span
             className="w-9 h-9 rounded-full flex items-center justify-center text-base font-pothi border"
             style={{
@@ -51,7 +70,8 @@ export function SiteHeader() {
               DivyaPrabhaVani
             </span>
           </div>
-        </Link>
+          </Link>
+        </div>
 
         <nav className="hidden md:flex items-center gap-4 text-sm">
           {DESKTOP_NAV.map((item) => {
