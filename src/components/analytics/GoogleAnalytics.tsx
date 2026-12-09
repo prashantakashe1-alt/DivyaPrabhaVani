@@ -6,7 +6,9 @@ import Script from "next/script";
  * is added to .env.local or hosting environment variables.
  */
 export function GoogleAnalytics() {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+  const measurementId = (
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-T92NDTED0W"
+  ).trim();
   if (!measurementId || !/^G-[A-Z0-9]+$/i.test(measurementId)) {
     return null;
   }
