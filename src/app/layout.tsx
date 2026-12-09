@@ -15,7 +15,9 @@ import {
   buildWebsiteAndOrgJsonLd,
 } from "@/lib/seo/site-config";
 
-const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+const googleVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+  "U_K_S27P5NGwut0vsT9FDpQcX5gqmk1RdL_tcIPKu8c";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
