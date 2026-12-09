@@ -1,5 +1,4 @@
 import type { ContentItem } from "@/lib/schemas/spiritual";
-import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 
 const NOW = "2026-12-09T02:20:00.000Z";
 
@@ -391,7 +390,6 @@ export const EXTRA_SANDHYA_CONTENTS: ContentItem[] = [
     moduleId: "stotra",
     categoryIds: ["hanuman"],
     deity: "श्री हनुमान",
-    heroImage: DEITY_ARTWORKS.hanuman,
     ritualSlot: ["sandhya"],
     order: 5,
     status: "published",
