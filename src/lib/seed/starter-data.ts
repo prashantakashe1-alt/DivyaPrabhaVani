@@ -8,6 +8,7 @@ import type {
 } from "@/lib/schemas/spiritual";
 import { EXTRA_MANOHAR_PRASANG } from "@/lib/seed/manohar-prasang-data";
 import { EXTRA_DEVOTIONAL_CONTENTS } from "@/lib/seed/extra-devotional-data";
+import { EXTRA_SANDHYA_CONTENTS } from "@/lib/seed/extra-sandhya-data";
 import { EXTRA_PAN_INDIA_TEMPLES } from "@/lib/seed/extra-temples-data";
 import { MORE_PAN_INDIA_TEMPLES } from "@/lib/seed/more-temples-data";
 import { JYOTIRLINGA_AND_ASHTAVINAYAK_TEMPLES } from "@/lib/seed/jyotirlinga-ashtavinayak-data";
@@ -2039,6 +2040,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     publishedAt: NOW,
   },
   ...EXTRA_DEVOTIONAL_CONTENTS,
+  ...EXTRA_SANDHYA_CONTENTS,
   ...EXTRA_MANOHAR_PRASANG,
 ];
 

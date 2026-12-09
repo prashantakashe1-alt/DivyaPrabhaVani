@@ -15,7 +15,7 @@ export default async function SandhyaDeepPage() {
   const all = await getPublishedContents();
   const eveningAll = all.filter((c) => c.ritualSlot?.includes("sandhya"));
   const eveningAartis = eveningAll.filter((c) => c.moduleId === "aarti");
-  const eveningMantras = eveningAll.filter((c) => c.moduleId === "mantra");
+  const eveningMantras = eveningAll.filter((c) => c.moduleId !== "aarti");
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
@@ -78,7 +78,7 @@ export default async function SandhyaDeepPage() {
         <div className="flex items-end justify-between">
           <div>
             <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-              साँझ के शांत एवं समृद्धि मंत्र
+              साँझ के शांत मंत्र, स्तुति एवं प्रार्थना
             </h2>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
               शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ, जप विधि एवं स्रोत संदर्भ सहित
