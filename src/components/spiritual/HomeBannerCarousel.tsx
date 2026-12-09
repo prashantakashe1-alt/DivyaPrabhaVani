@@ -17,20 +17,20 @@ export const HOME_BANNER_SLIDES: BannerSlide[] = [
     alt: "स्वर्णिम अरुणोदय, भव्य भारतीय मंदिर शिखर, पावन नदी घाट एवं प्रज्वलित आरती थाल — दिव्य प्रभा वाणी",
   },
   {
-    src: "/images/deities/home-sandhya-deep-banner.jpg",
-    alt: "संध्या दीप — गोधूलि वेला में पावन नदी घाट पर प्रज्वलित पंचआरती एवं तैरते दीप",
+    src: "/images/deities/home-sandhya-deep-banner.jpg?v=2",
+    alt: "संध्या दीप — गोधूलि वेला में पावन नदी घाट पर प्रज्वलित दीप, तुलसी चौरा एवं निर्मल जल",
   },
   {
-    src: "/images/deities/home-tirthprabha-banner.jpg",
-    alt: "तीर्थप्रभा — हिमालयी पर्वत शिखरों के बीच प्राचीन पावन मंदिर, केसरिया ध्वजा एवं प्रांगण",
+    src: "/images/deities/home-tirthprabha-banner.jpg?v=2",
+    alt: "तीर्थप्रभा — प्रातःकालीन धूप में हिमालयी पर्वत शिखरों के बीच प्राचीन पावन मंदिर व प्रांगण",
   },
   {
-    src: "/images/deities/home-manohar-banner.jpg",
-    alt: "मनोहर संग्रह — मंदिर आँगन में वटवृक्ष के नीचे पावन पोथी, रुद्राक्ष माला एवं संत परंपरा",
+    src: "/images/deities/home-manohar-banner.jpg?v=2",
+    alt: "मनोहर संग्रह — हरे-भरे आश्रम प्रांगण में पावन ग्रंथ, रुद्राक्ष माला, फूल व तानपुरा",
   },
   {
-    src: "/images/deities/home-dhyan-banner.jpg",
-    alt: "ध्यान साधना — प्रातःकालीन कमल सरोवर के किनारे शांत कुशासन एवं प्रज्वलित धूप-दीप",
+    src: "/images/deities/home-dhyan-banner.jpg?v=2",
+    alt: "ध्यान साधना — प्रातःकालीन खिले कमल सरोवर के किनारे शांत कुशासन एवं सुगंधित धूप",
   },
 ];
 
