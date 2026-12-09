@@ -447,6 +447,7 @@ export function AdminCmsWorkspace({
             दिव्य प्रभा वाणी — Admin CMS ({userRole.toUpperCase()})
           </h1>
           <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+            {user.email ? `खाता: ${user.email} • ` : ""}
             Draft → Mobile/Desktop Preview → Verification Checklist → Publish
           </p>
         </div>
@@ -498,15 +499,15 @@ export function AdminCmsWorkspace({
           <button
             type="button"
             onClick={handleLogout}
-            title={user.email ?? undefined}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border cursor-pointer"
-            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            title={user.email ? `लॉगआउट (${user.email})` : "लॉगआउट"}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold shadow-sm cursor-pointer transition-opacity hover:opacity-90"
+            style={{
+              backgroundColor: "#8B1E1E",
+              color: "#FAF6EE",
+            }}
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>लॉगआउट</span>
-            {user.email ? (
-              <span className="hidden sm:inline opacity-75">• {user.email}</span>
-            ) : null}
+            <span>लॉगआउट (Logout)</span>
           </button>
         </div>
       </header>
