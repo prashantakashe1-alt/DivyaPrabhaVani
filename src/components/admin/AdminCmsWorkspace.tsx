@@ -15,6 +15,7 @@ import {
   EyeOff,
   Monitor,
   Smartphone,
+  Tablet,
   Plus,
   Save,
   Send,
@@ -77,6 +78,19 @@ function createBlankContent(): ContentItem {
   };
 }
 
+function isApprovedWikimediaUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      (parsed.hostname === "commons.wikimedia.org" ||
+        parsed.hostname === "upload.wikimedia.org")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function AdminCmsWorkspace({
   modules,
 }: {
@@ -94,7 +108,9 @@ export function AdminCmsWorkspace({
 
   const [items, setItems] = useState<ContentItem[]>([]);
   const [active, setActive] = useState<ContentItem>(createBlankContent());
-  const [viewMode, setViewMode] = useState<"edit" | "mobile_preview" | "desktop_preview">("edit");
+  const [viewMode, setViewMode] = useState<
+    "edit" | "mobile_preview" | "tablet_preview" | "desktop_preview"
+  >("edit");
   const [bulkPasteText, setBulkPasteText] = useState("");
   const [showBulkPaste, setShowBulkPaste] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -248,6 +264,13 @@ export function AdminCmsWorkspace({
   };
 
   const handlePersist = async (targetStatus: ContentItem["status"]) => {
+    const extUrl = active.heroImage?.externalUrl;
+    if (extUrl && !isApprovedWikimediaUrl(extUrl)) {
+      setStatusMessage(
+        "कॉपीराइट एवं सुरक्षा नीति: किसी अन्य वेबसाइट का रैंडम इमेज URL स्वीकृत नहीं है। केवल स्थानीय चित्र (/images/...), अपनी मूल फ़ोटो, या Wikimedia Commons (commons.wikimedia.org / upload.wikimedia.org) का ही उपयोग करें।"
+      );
+      return;
+    }
     if (targetStatus === "published" && !allChecksPassed) {
       setStatusMessage("प्रकाशित करने से पहले कृपया सभी सत्यापन जाँच (Checklist) पूरी करें।");
       return;
@@ -447,7 +470,7 @@ export function AdminCmsWorkspace({
             दिव्य प्रभा वाणी — Admin CMS ({userRole.toUpperCase()})
           </h1>
           <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-            Draft → Mobile/Desktop Preview → Verification Checklist → Publish
+            Draft → Mobile / Tablet / Desktop Preview → Verification Checklist → Publish
           </p>
         </div>
 
@@ -478,7 +501,20 @@ export function AdminCmsWorkspace({
               }}
             >
               <Smartphone className="w-3.5 h-3.5" />
-              मोबाइल प्रीव्यू
+              मोबाइल
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("tablet_preview")}
+              className="px-3 py-1 rounded-full inline-flex items-center gap-1 cursor-pointer"
+              style={{
+                backgroundColor:
+                  viewMode === "tablet_preview" ? "var(--accent-kumkum)" : "transparent",
+                color: viewMode === "tablet_preview" ? "#FAF6EE" : "var(--ink-secondary)",
+              }}
+            >
+              <Tablet className="w-3.5 h-3.5" />
+              टैबलेट
             </button>
             <button
               type="button"
@@ -566,7 +602,9 @@ export function AdminCmsWorkspace({
               className={
                 viewMode === "mobile_preview"
                   ? "w-[390px] max-w-full rounded-[32px] border-4 shadow-lg overflow-y-auto max-h-[82vh]"
-                  : "w-full rounded-2xl border overflow-y-auto max-h-[82vh]"
+                  : viewMode === "tablet_preview"
+                    ? "w-[768px] max-w-full rounded-[24px] border-4 shadow-md overflow-y-auto max-h-[82vh]"
+                    : "w-full rounded-2xl border overflow-y-auto max-h-[82vh]"
               }
               style={{
                 backgroundColor: "var(--bg-parchment)",
@@ -661,35 +699,61 @@ export function AdminCmsWorkspace({
                 style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-surface)" }}
               >
                 <p className="text-xs font-semibold" style={{ color: "var(--ink-primary)" }}>
-                  मुख्य चित्र एवं श्रेय प्रकार (Hero Image & Type)
+                  मुख्य चित्र एवं श्रेय प्रकार (Hero Image & Credit)
+                </p>
+                <p
+                  className="text-[11px] rounded-lg px-2.5 py-1.5 border leading-relaxed"
+                  style={{
+                    backgroundColor: "var(--bg-parchment)",
+                    borderColor: "var(--accent-brass)",
+                    color: "var(--ink-secondary)",
+                  }}
+                >
+                  <strong>कॉपीराइट नीति:</strong> केवल (१) अपनी/परिवार की मूल फ़ोटो, (२) Wikimedia Commons
+                  (CC / Public Domain, साभार सहित), या (३) हमारी कलात्मक चित्रण शैली ही डालें — किसी अन्य
+                  वेबसाइट का रैंडम इमेज URL न जोड़ें।
                 </p>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                      चित्र पाथ (उदा. /images/deities/jyeshtha-gauri-original.jpg)
+                      चित्र पाथ या Wikimedia URL
                     </label>
                     <input
-                      value={active.heroImage?.publicPath || active.heroImage?.storagePath || ""}
+                      value={
+                        active.heroImage?.publicPath ||
+                        active.heroImage?.storagePath ||
+                        active.heroImage?.externalUrl ||
+                        ""
+                      }
                       onChange={(e) => {
                         const val = e.target.value.trim();
                         if (!val) {
                           setActive({ ...active, heroImage: undefined });
                           return;
                         }
+                        const isExternal = val.startsWith("http://") || val.startsWith("https://");
                         const isPublic = val.startsWith("/");
+                        if (isExternal && !isApprovedWikimediaUrl(val)) {
+                          setStatusMessage(
+                            "अमान्य बाहरी लिंक: केवल Wikimedia Commons (commons.wikimedia.org / upload.wikimedia.org) की HTTPS छवियाँ ही स्वीकृत हैं।"
+                          );
+                        }
                         setActive({
                           ...active,
                           heroImage: {
                             publicPath: isPublic ? val : undefined,
-                            storagePath: isPublic ? undefined : val,
+                            externalUrl: isExternal ? val : undefined,
+                            storagePath: !isPublic && !isExternal ? val : undefined,
                             alt: active.heroImage?.alt || { hi: active.title.hi || "भक्ति चित्र" },
                             caption: active.heroImage?.caption || { hi: active.title.hi || "" },
-                            isRealPhoto: active.heroImage?.isRealPhoto ?? false,
-                            isAiGenerated: active.heroImage?.isAiGenerated ?? true,
+                            credit: active.heroImage?.credit,
+                            license: active.heroImage?.license,
+                            isRealPhoto: isExternal ? true : (active.heroImage?.isRealPhoto ?? false),
+                            isAiGenerated: isExternal ? false : (active.heroImage?.isAiGenerated ?? true),
                           },
                         });
                       }}
-                      placeholder="/images/deities/..."
+                      placeholder="/images/deities/... या Wikimedia Commons URL"
                       className="w-full px-3 py-1.5 rounded-lg border text-xs"
                       style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
                     />
@@ -752,6 +816,50 @@ export function AdminCmsWorkspace({
                     </div>
                   </div>
                 </div>
+                {active.heroImage && (
+                  <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                    <div className="space-y-1">
+                      <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                        साभार / स्रोत (Wikimedia / फ़ोटोग्राफ़र)
+                      </label>
+                      <input
+                        value={active.heroImage.credit || ""}
+                        onChange={(e) =>
+                          setActive({
+                            ...active,
+                            heroImage: {
+                              ...active.heroImage!,
+                              credit: e.target.value || undefined,
+                            },
+                          })
+                        }
+                        placeholder="उदा. Wikimedia Commons / स्वयं का छायाचित्र"
+                        className="w-full px-3 py-1.5 rounded-lg border text-xs"
+                        style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                        लाइसेंस (CC / Public Domain)
+                      </label>
+                      <input
+                        value={active.heroImage.license || ""}
+                        onChange={(e) =>
+                          setActive({
+                            ...active,
+                            heroImage: {
+                              ...active.heroImage!,
+                              license: e.target.value || undefined,
+                            },
+                          })
+                        }
+                        placeholder="उदा. CC BY-SA 4.0 / Public Domain"
+                        className="w-full px-3 py-1.5 rounded-lg border text-xs"
+                        style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </section>
 

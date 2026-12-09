@@ -111,7 +111,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap"
         />
       </head>
-      <body className="min-h-screen flex flex-col pb-20 md:pb-0">
+      <body className="min-h-screen flex flex-col pb-20 lg:pb-0">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(buildWebsiteAndOrgJsonLd()) }}

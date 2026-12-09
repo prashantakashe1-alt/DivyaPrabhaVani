@@ -27,14 +27,14 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t"
       style={{
         backgroundColor: "var(--bg-elevated)",
         borderColor: "var(--border-subtle)",
       }}
-      aria-label="मोबाइल नेविगेशन"
+      aria-label="मोबाइल व टैबलेट नेविगेशन"
     >
-      <div className="grid grid-cols-5 h-16 max-w-lg mx-auto">
+      <div className="grid grid-cols-5 h-16 max-w-lg md:max-w-2xl mx-auto">
         {NAV_ITEMS.map((item) => {
           const active =
             item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);

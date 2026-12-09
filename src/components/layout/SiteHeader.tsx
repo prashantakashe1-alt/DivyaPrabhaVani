@@ -76,8 +76,8 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        {/* Desktop Navigation + Language Dropdown right beside मेरा पाठ-संग्रह */}
-        <nav className="hidden md:flex items-center gap-3.5 text-sm">
+        {/* Desktop Navigation (1024px+): keeps tablets (768px-1023px) spacious */}
+        <nav className="hidden lg:flex items-center gap-3.5 text-sm">
           {DESKTOP_NAV.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
@@ -135,7 +135,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/saved"
-            className="md:hidden p-2 rounded-full border"
+            className="lg:hidden p-2 rounded-full border"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
             title={t("navSaved")}
             aria-label={t("navSaved")}

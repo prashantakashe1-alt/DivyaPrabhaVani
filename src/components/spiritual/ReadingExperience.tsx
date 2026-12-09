@@ -193,7 +193,11 @@ export function ReadingExperience({
             className="px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
             style={{ color: "var(--ink-muted)" }}
           >
-            <span>{getLocalizedText(item.heroImage.caption, locale) || title}</span>
+            <span>
+              {getLocalizedText(item.heroImage.caption, locale) || title}
+              {item.heroImage.credit ? ` • साभार: ${item.heroImage.credit}` : ""}
+              {item.heroImage.license ? ` (${item.heroImage.license})` : ""}
+            </span>
             {item.heroImage.isRealPhoto ? (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
                 {t("captionRealPhoto")}
