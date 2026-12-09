@@ -1,6 +1,6 @@
-// DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v36)
-const STATIC_CACHE = "divyaprabhavani-static-v36";
-const PAGE_CACHE = "divyaprabhavani-pages-v36";
+// DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v37)
+const STATIC_CACHE = "divyaprabhavani-static-v37";
+const PAGE_CACHE = "divyaprabhavani-pages-v37";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -32,10 +32,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First for immutable Next.js static bundles, deity artworks, and icons (0ms repeat load)
+  // Cache-First ONLY for immutable hashed Next.js bundles and app icons (0ms repeat load)
+  // Note: /images/ uses Network-First below so updated artworks appear immediately on mobile & desktop!
   if (
     url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/images/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname === "/icon.svg"
   ) {

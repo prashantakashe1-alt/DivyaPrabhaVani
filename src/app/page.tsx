@@ -132,7 +132,7 @@ export default async function HomePage() {
       <figure className="rounded-3xl overflow-hidden pothi-card relative">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/deities/home-arunodaya-banner.jpg"
+          src="/images/deities/home-arunodaya-banner.jpg?v=2"
           alt="स्वर्णिम अरुणोदय, भव्य भारतीय मंदिर शिखर, पावन नदी घाट एवं प्रज्वलित आरती थाल — दिव्य प्रभा वाणी"
           className="w-full aspect-[16/9] max-h-72 sm:max-h-80 object-cover object-center block"
         />

@@ -24,7 +24,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let refreshing = false;
+
+      const onControllerChange = () => {
+        if (!hadController || refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      };
+      navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          // Immediately check for latest deployed build
+          reg.update().catch(() => {});
+
+          // Also check whenever user returns to an already-open tab on mobile/desktop
+          const onVisible = () => {
+            if (document.visibilityState === "visible") {
+              reg.update().catch(() => {});
+            }
+          };
+          document.addEventListener("visibilitychange", onVisible);
+        })
+        .catch(() => {});
     }
     // Load Devanagari web fonts non-blocking after first paint for instant mobile FCP
     const fontHref =
