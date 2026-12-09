@@ -133,15 +133,15 @@ export default async function HomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/deities/home-arunodaya-banner.jpg"
-          alt="प्रातःकालीन स्वर्णिम अरुणोदय, पावन नदी, मंदिर शिखर एवं प्रज्वलित पीतल दीपक — दिव्य प्रभा वाणी"
-          className="w-full h-40 sm:h-52 object-cover object-bottom block"
+          alt="स्वर्णिम अरुणोदय, भव्य भारतीय मंदिर शिखर, पावन नदी घाट एवं प्रज्वलित आरती थाल — दिव्य प्रभा वाणी"
+          className="w-full aspect-[16/9] max-h-72 sm:max-h-80 object-cover object-center block"
         />
         <span
           className="absolute bottom-2 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
           style={{
-            backgroundColor: "rgba(38, 24, 16, 0.62)",
+            backgroundColor: "rgba(38, 24, 16, 0.65)",
             color: "#FAF6EE",
-            border: "1px solid rgba(250, 246, 238, 0.25)",
+            border: "1px solid rgba(250, 246, 238, 0.28)",
           }}
         >
           कलात्मक चित्रण • Illustrative Artwork
