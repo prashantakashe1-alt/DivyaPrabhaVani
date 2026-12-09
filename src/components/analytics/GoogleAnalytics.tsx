@@ -2,8 +2,7 @@ import Script from "next/script";
 
 /**
  * Lightweight, non-blocking Google Analytics 4 (GA4) integration.
- * Activates automatically once NEXT_PUBLIC_GA_MEASUREMENT_ID (e.g. G-XXXXXXXXXX)
- * is added to .env.local or hosting environment variables.
+ * Uses external /ga-init.js instead of inline executable script for cleaner CSP posture.
  */
 export function GoogleAnalytics() {
   const measurementId = (
@@ -19,14 +18,12 @@ export function GoogleAnalytics() {
         src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
         strategy="afterInteractive"
       />
-      <Script id="divyaprabhavani-ga4" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${measurementId}', { anonymize_ip: true });
-        `}
-      </Script>
+      <Script
+        id="divyaprabhavani-ga4"
+        src="/ga-init.js"
+        data-ga-id={measurementId}
+        strategy="afterInteractive"
+      />
     </>
   );
 }

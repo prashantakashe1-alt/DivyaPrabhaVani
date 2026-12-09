@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: "अरुणोदय पाठ · प्रातः पाठ एवं मंत्र",
   description:
     "प्रातःकालीन शुद्ध पाठ एवं मंत्र संग्रह — श्री हनुमान चालीसा, श्री गणपति अथर्वशीर्ष, गायत्री मंत्र, महामृत्युंजय मंत्र, गणेश मंत्र और सूर्य मंत्र।",
+  alternates: {
+    canonical: "/arunodaya",
+  },
 };
 
 export default async function ArunodayaPage() {

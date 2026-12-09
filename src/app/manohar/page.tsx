@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: "मनोहर संग्रह · संतों के प्रसंग एवं वाणी",
   description:
     "संतों और भक्तों के जीवन के प्रेरणादायक मनोहर प्रसंग एवं संत परंपरा की पावन वाणी।",
+  alternates: {
+    canonical: "/manohar",
+  },
 };
 
 export default async function ManoharPage() {

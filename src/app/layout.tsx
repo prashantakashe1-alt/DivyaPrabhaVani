@@ -47,7 +47,6 @@ export const metadata: Metadata = {
     "108 Jaap Mala",
   ],
   alternates: {
-    canonical: "/",
     languages: {
       "hi-IN": "/",
       "x-default": "/",

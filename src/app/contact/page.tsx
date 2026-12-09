@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "संपर्क एवं सुझाव (Contact Us)",
   description:
     "दिव्य प्रभा वाणी (DivyaPrabhaVani) के लिए नए पाठ, आरती, मंदिर जानकारी, सुधार सूचना या किसी भी सुझाव हेतु divyaprabhavani@gmail.com पर संपर्क करें।",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default function ContactPage() {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
@@ -16,6 +17,12 @@ import { DailyShlokaHero } from "@/components/spiritual/DailyShlokaHero";
 import { HomeBannerCarousel } from "@/components/spiritual/HomeBannerCarousel";
 import { safeJsonLd } from "@/lib/security/sanitize";
 import { buildFaqJsonLd, buildItemListJsonLd } from "@/lib/seo/site-config";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const PAVAN_DARSHAN_STRIP: Array<{
   href: string;

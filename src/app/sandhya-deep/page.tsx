@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: "संध्या दीप · साँझ की आरती एवं मंत्र",
   description:
     "साँझ की पावन आरती और शांत-समृद्धि मंत्र संग्रह — श्री गणेश आरती, आरती कीजै हनुमान लला की, ॐ जय जगदीश हरे, कुबेर मंत्र, महालक्ष्मी मंत्र और वैदिक शांति मंत्र।",
+  alternates: {
+    canonical: "/sandhya-deep",
+  },
 };
 
 export default async function SandhyaDeepPage() {

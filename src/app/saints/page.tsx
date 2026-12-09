@@ -6,6 +6,9 @@ import { getLocalizedText } from "@/lib/schemas/spiritual";
 export const metadata: Metadata = {
   title: "संत एवं गुरु परंपरा",
   description: "भारत के महान संतों का संक्षिप्त जीवन परिचय और शाश्वत उपदेश हिंदी में।",
+  alternates: {
+    canonical: "/saints",
+  },
 };
 
 export default async function SaintsPage() {

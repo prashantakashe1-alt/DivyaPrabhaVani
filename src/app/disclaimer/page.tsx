@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "अस्वीकरण, कॉपीराइट एवं गोपनीयता नीति",
   description:
     "दिव्य प्रभा वाणी (DivyaPrabhaVani) का आध्यात्मिक अस्वीकरण, AI चित्रण प्रकटीकरण, कॉपीराइट एवं त्रुटि सुधार नीति।",
+  alternates: {
+    canonical: "/disclaimer",
+  },
 };
 
 export default function DisclaimerPage() {

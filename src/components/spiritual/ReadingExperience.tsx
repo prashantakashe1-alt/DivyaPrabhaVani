@@ -407,6 +407,19 @@ function BlockRenderer({
             {block.originalText}
           </p>
 
+          {block.pronunciationHint && (
+            <p
+              className="text-center text-xs sm:text-sm px-3 py-1.5 rounded-xl mx-auto max-w-xl"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                color: "var(--ink-secondary)",
+              }}
+            >
+              <strong style={{ color: "var(--accent-brass)" }}>पठन-सहायता: </strong>
+              {block.pronunciationHint}
+            </p>
+          )}
+
           {showMeaning && meaning && (
             <div
               className="pt-4 border-t text-lg sm:text-xl leading-relaxed"

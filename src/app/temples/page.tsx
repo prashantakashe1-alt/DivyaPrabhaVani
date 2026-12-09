@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "तीर्थप्रभा · भारत के राज्यवार पावन तीर्थ और मंदिर",
   description:
     "तीर्थप्रभा — संपूर्ण भारत के राज्यवार पावन मंदिरों का प्रमाणित इतिहास, पौराणिक मान्यताएँ, स्थापत्य और दर्शन जानकारी हिंदी में।",
+  alternates: {
+    canonical: "/temples",
+  },
 };
 
 export default async function TemplesPage() {

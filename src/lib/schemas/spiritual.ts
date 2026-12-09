@@ -104,6 +104,7 @@ export const VerseBlockSchema = z.object({
   type: z.literal("verse_block"),
   label: z.string().optional(), // e.g., "दोहा", "चौपाई १", "श्लोक १"
   originalText: z.string().min(1, "मूल श्लोक/चौपाई आवश्यक है"),
+  pronunciationHint: z.string().optional(),
   transliteration: z.string().optional(),
   meaning: OptionalLocalizedStringSchema.optional(),
   // Future Phase 2 audio sync fields

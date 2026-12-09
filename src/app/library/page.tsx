@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "खोज एवं आध्यात्मिक पुस्तकालय — चालीसा, स्तोत्र, आरती, मंत्र, तीर्थ",
   description:
     "दिव्य प्रभा वाणी पर हिंदी या अंग्रेज़ी में चालीसा, स्तोत्र, आरती, मंत्र, मंदिर (तीर्थप्रभा) और संत-प्रसंग तुरंत खोजें एवं पढ़ें।",
+  alternates: {
+    canonical: "/library",
+  },
 };
 
 export default async function LibraryPage() {

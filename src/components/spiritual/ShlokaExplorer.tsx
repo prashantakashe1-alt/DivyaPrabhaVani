@@ -67,6 +67,18 @@ export function ShlokaExplorer() {
           >
             {entry.original}
           </p>
+          {entry.pronunciationHint && (
+            <p
+              className="text-center text-xs sm:text-sm px-3 py-1 rounded-xl mx-auto w-fit"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                color: "var(--ink-secondary)",
+              }}
+            >
+              <strong style={{ color: "var(--accent-brass)" }}>पठन-सहायता: </strong>
+              {entry.pronunciationHint}
+            </p>
+          )}
           <p className="text-sm sm:text-base leading-relaxed" style={{ color: "var(--ink-primary)" }}>
             <strong style={{ color: "var(--accent-brass)" }}>भावार्थ: </strong>
             {entry.meaning}
@@ -88,6 +100,12 @@ export function ShlokaExplorer() {
               <p className="verse-text text-lg" style={{ color: "var(--accent-kumkum)" }}>
                 {shloka.original}
               </p>
+              {shloka.pronunciationHint && (
+                <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                  <strong style={{ color: "var(--accent-brass)" }}>पठन-सहायता: </strong>
+                  {shloka.pronunciationHint}
+                </p>
+              )}
               <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
                 {shloka.meaning}
               </p>

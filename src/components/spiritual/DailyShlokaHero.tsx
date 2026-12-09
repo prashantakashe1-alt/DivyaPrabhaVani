@@ -55,6 +55,20 @@ export function DailyShlokaHero() {
         {entry.original}
       </p>
 
+      {entry.pronunciationHint && (
+        <p
+          className="text-xs sm:text-sm mt-2.5 inline-block px-3 py-1 rounded-full border"
+          style={{
+            backgroundColor: "var(--bg-elevated)",
+            borderColor: "var(--border-subtle)",
+            color: "var(--ink-secondary)",
+          }}
+        >
+          <strong style={{ color: "var(--accent-brass)" }}>पठन-सहायता: </strong>
+          {entry.pronunciationHint}
+        </p>
+      )}
+
       <OrnamentDivider symbol="❖" />
 
       <p
