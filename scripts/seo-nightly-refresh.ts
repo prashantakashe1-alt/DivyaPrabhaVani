@@ -12,7 +12,7 @@ import path from "node:path";
  */
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://divyaprabhavani.web.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://divyaprabhavani.com"
 ).replace(/\/+$/, "");
 const HOST = new URL(SITE_URL).host;
 const INDEXNOW_KEY = "divyaprabhavani-indexnow-key-2026";

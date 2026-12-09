@@ -25,14 +25,14 @@ jobs:
       - name: Build fresh daily static export & sitemap
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://divyaprabhavani.web.app' }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://divyaprabhavani.com' }}
           NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
           NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ secrets.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
 
       - name: Run SEO Health Audit & IndexNow Notification
         run: npx tsx scripts/seo-nightly-refresh.ts
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://divyaprabhavani.web.app' }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://divyaprabhavani.com' }}
           SEO_PING_INDEXNOW: "true"
 
       - name: Deploy fresh daily sitemap & pages to Firebase Hosting (when token is set)

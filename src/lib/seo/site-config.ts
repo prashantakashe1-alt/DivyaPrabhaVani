@@ -6,7 +6,7 @@
  * so sitemap.xml, robots.txt, and canonical tags always point to a live, indexable origin.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://divyaprabhavani.web.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://divyaprabhavani.com"
 ).replace(/\/+$/, "");
 
 export const SITE_NAME_HI = "दिव्य प्रभा वाणी";
