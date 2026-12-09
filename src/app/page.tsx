@@ -1,11 +1,11 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import {
-  Sunrise,
-  Flame,
-  Landmark,
-  Sparkles,
-  ArrowRight,
-} from "lucide-react";
+  SunriseVedicIcon,
+  DiyaLampIcon,
+  IndianTempleIcon,
+  ManoharLotusIcon,
+} from "@/components/spiritual/SpiritualIcons";
 import {
   getPublishedContents,
   getPublishedSaints,
@@ -79,28 +79,28 @@ const FOUR_PILLARS = [
     title: "अरुणोदय पाठ",
     subtitle: "प्रातः पाठ",
     desc: "गायत्री व शांति मंत्र, श्री गणपति अथर्वशीर्ष और श्री हनुमान चालीसा।",
-    icon: Sunrise,
+    icon: SunriseVedicIcon,
   },
   {
     href: "/sandhya-deep",
     title: "संध्या दीप",
     subtitle: "साँझ की आरती और प्रार्थना",
     desc: "श्री गणेश आरती, आरती कीजै हनुमान लला की एवं ॐ जय जगदीश हरे।",
-    icon: Flame,
+    icon: DiyaLampIcon,
   },
   {
     href: "/temples",
     title: "तीर्थप्रभा",
     subtitle: "तीर्थ और मंदिर",
     desc: "पावन मंदिरों का प्रमाणित इतिहास, लोककथाएँ, स्थापत्य और दर्शन जानकारी।",
-    icon: Landmark,
+    icon: IndianTempleIcon,
   },
   {
     href: "/manohar",
     title: "मनोहर संग्रह एवं संगीत",
     subtitle: "संतों के प्रसंग, वाणी एवं ध्यान",
     desc: "संतों और भक्तों के प्रेरणादायक प्रसंग, संत परंपरा एवं आगामी शांत संगीत।",
-    icon: Sparkles,
+    icon: ManoharLotusIcon,
   },
 ];
 
@@ -236,7 +236,7 @@ export default async function HomePage() {
                     color: "var(--accent-kumkum)",
                   }}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-6 h-6" active />
                 </span>
                 <p className="text-[11px]" style={{ color: "var(--accent-brass)" }}>
                   {pillar.subtitle}

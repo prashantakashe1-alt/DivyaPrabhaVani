@@ -2,14 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Sunrise, Flame, Landmark, Sparkles } from "lucide-react";
+import {
+  HomeTempleIcon,
+  SunriseVedicIcon,
+  DiyaLampIcon,
+  IndianTempleIcon,
+  ManoharLotusIcon,
+} from "@/components/spiritual/SpiritualIcons";
 
 const NAV_ITEMS = [
-  { href: "/", label: "मुख्य", icon: Home },
-  { href: "/arunodaya", label: "अरुणोदय", icon: Sunrise },
-  { href: "/sandhya-deep", label: "संध्या दीप", icon: Flame },
-  { href: "/temples", label: "तीर्थप्रभा", icon: Landmark },
-  { href: "/manohar", label: "मनोहर", icon: Sparkles },
+  { href: "/", label: "मुख्य", icon: HomeTempleIcon },
+  { href: "/arunodaya", label: "अरुणोदय", icon: SunriseVedicIcon },
+  { href: "/sandhya-deep", label: "संध्या दीप", icon: DiyaLampIcon },
+  { href: "/temples", label: "तीर्थप्रभा", icon: IndianTempleIcon },
+  { href: "/manohar", label: "मनोहर", icon: ManoharLotusIcon },
 ];
 
 export function MobileBottomNav() {
@@ -40,7 +46,7 @@ export function MobileBottomNav() {
                 fontWeight: active ? 600 : 400,
               }}
             >
-              <Icon className="w-5 h-5" strokeWidth={active ? 2.2 : 1.7} />
+              <Icon className="w-6 h-6" active={active} />
               <span className="truncate max-w-full">{item.label}</span>
             </Link>
           );
