@@ -2,6 +2,11 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getAuth, type Auth } from "firebase/auth";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
+  type AppCheck,
+} from "firebase/app-check";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -21,12 +26,35 @@ export function isFirebaseConfigured(): boolean {
 }
 
 let cachedApp: FirebaseApp | null = null;
+let cachedAppCheck: AppCheck | null = null;
 
 export function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
   if (cachedApp) return cachedApp;
   cachedApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
   return cachedApp;
+}
+
+/**
+ * Initializes Firebase App Check (reCAPTCHA Enterprise) in browser runtime when
+ * NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY is configured. Zero-breaking when unset.
+ */
+export function initFirebaseAppCheck(): AppCheck | null {
+  if (typeof window === "undefined") return null;
+  const siteKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+  if (!siteKey) return null;
+  if (cachedAppCheck) return cachedAppCheck;
+  const app = getFirebaseApp();
+  if (!app) return null;
+  try {
+    cachedAppCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+    return cachedAppCheck;
+  } catch {
+    return null;
+  }
 }
 
 export function getDb(): Firestore | null {

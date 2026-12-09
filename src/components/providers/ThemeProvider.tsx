@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect } from "react";
+import { initFirebaseAppCheck } from "@/lib/firebase/client";
 
 type ThemeMode = "pothi" | "sandhya";
 
@@ -23,6 +24,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    // Initialize Firebase App Check when configured (zero-breaking if env var is unset)
+    initFirebaseAppCheck();
+
     if ("serviceWorker" in navigator) {
       const hadController = Boolean(navigator.serviceWorker.controller);
       let refreshing = false;
