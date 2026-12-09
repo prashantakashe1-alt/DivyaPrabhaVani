@@ -101,7 +101,7 @@ export function HomeBannerCarousel({
       }}
       tabIndex={0}
     >
-      <div className="relative w-full aspect-[16/9] max-h-72 sm:max-h-80 overflow-hidden bg-[#261810]">
+      <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#FAF6EE]">
         {slides.map((slide, idx) => {
           const isCurrent = idx === activeIndex;
           return (

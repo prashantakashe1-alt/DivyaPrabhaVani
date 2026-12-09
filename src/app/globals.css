@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light only;
   /* Pothi (Day Manuscript) Theme — Warm Ivory, Sandalwood, Kumkum & Antique Brass */
   --bg-parchment: #faf6ee;
   --bg-surface: #f2e8d5;
@@ -14,22 +15,10 @@
   --border-subtle: #e3d5bc;
 }
 
-[data-theme="sandhya"] {
-  /* Sandhya (Night Diya) Theme — Warm Obsidian & Soft Diya Amber */
-  --bg-parchment: #15110e;
-  --bg-surface: #1f1914;
-  --bg-elevated: #261f19;
-  --ink-primary: #efe2cc;
-  --ink-secondary: #c1ad93;
-  --ink-muted: #937f67;
-  --accent-kumkum: #dc6d44;
-  --accent-kumkum-soft: #311f18;
-  --accent-brass: #d5a94e;
-  --border-subtle: #362b22;
-}
-
 html {
+  color-scheme: light only;
   scroll-behavior: smooth;
+  background-color: #faf6ee;
 }
 
 /* Increase all mobile UI, tabs, section titles & card names by 25% while keeping verse px (30px) unchanged */
@@ -40,6 +29,7 @@ html {
 }
 
 body {
+  color-scheme: light only;
   background-color: var(--bg-parchment);
   color: var(--ink-primary);
   font-family: "Noto Sans Devanagari", "Nirmala UI", system-ui, -apple-system, sans-serif;

@@ -105,9 +105,9 @@ const FOUR_PILLARS = [
   },
   {
     href: "/manohar",
-    title: "मनोहर संग्रह एवं संगीत",
-    subtitle: "संतों के प्रसंग, वाणी एवं ध्यान",
-    desc: "संतों और भक्तों के प्रेरणादायक प्रसंग, संत परंपरा एवं आगामी शांत संगीत।",
+    title: "मनोहर संग्रह",
+    subtitle: "संतों के प्रसंग एवं वाणी",
+    desc: "संतों और भक्तों के प्रेरणादायक प्रसंग, संत परंपरा एवं आध्यात्मिक बोध।",
     icon: ManoharLotusIcon,
   },
 ];
@@ -170,7 +170,7 @@ export default async function HomePage() {
               className="group rounded-2xl overflow-hidden pothi-card hover:shadow-sm transition-shadow flex flex-col"
             >
               <div
-                className="relative aspect-[16/10] w-full overflow-hidden flex items-center justify-center"
+                className="relative aspect-video w-full overflow-hidden flex items-center justify-center"
                 style={{ backgroundColor: item.isPortrait ? "#FAF6EE" : "var(--bg-parchment)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}

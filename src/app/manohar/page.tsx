@@ -6,9 +6,9 @@ import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
 export const metadata: Metadata = {
-  title: "मनोहर संग्रह एवं संगीत · संतों के प्रसंग एवं वाणी",
+  title: "मनोहर संग्रह · संतों के प्रसंग एवं वाणी",
   description:
-    "संतों और भक्तों के जीवन के प्रेरणादायक मनोहर प्रसंग, संत परंपरा एवं आगामी शांत आध्यात्मिक संगीत।",
+    "संतों और भक्तों के जीवन के प्रेरणादायक मनोहर प्रसंग एवं संत परंपरा की पावन वाणी।",
 };
 
 export default async function ManoharPage() {
@@ -28,10 +28,10 @@ export default async function ManoharPage() {
           <span>संतों के प्रसंग, वाणी एवं आध्यात्मिक शांति</span>
         </p>
         <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>
-          मनोहर संग्रह एवं संगीत
+          मनोहर संग्रह
         </h1>
         <p className="text-sm max-w-xl mx-auto" style={{ color: "var(--ink-secondary)" }}>
-          संतों और भक्तों के जीवन से प्रमाणित, हृदयस्पर्शी प्रसंग, संत परंपरा के उपदेश और आने वाला शांत ध्यान संगीत।
+          संतों और भक्तों के जीवन से प्रमाणित, हृदयस्पर्शी प्रसंग एवं संत परंपरा के पावन उपदेश।
         </p>
       </header>
 

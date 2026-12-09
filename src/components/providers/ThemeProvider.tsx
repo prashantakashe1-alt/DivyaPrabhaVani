@@ -17,8 +17,9 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Phase 1: keep only warm Day (Pothi) view; Night mode reserved for future release
+    // Phase 1: keep only warm Day (Pothi) view and prevent browser auto-dark inversion
     document.documentElement.setAttribute("data-theme", "pothi");
+    document.documentElement.style.colorScheme = "light only";
     try {
       window.localStorage.removeItem("tirthvani-theme");
     } catch {

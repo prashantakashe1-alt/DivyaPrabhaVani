@@ -11,7 +11,7 @@ export function ShlokaExplorer() {
   const entry = DAILY_SHLOKAS[index] || DAILY_SHLOKAS[0];
 
   return (
-    <section className="space-y-4">
+    <section id="shloka-sangrah" className="space-y-4 scroll-mt-20">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>

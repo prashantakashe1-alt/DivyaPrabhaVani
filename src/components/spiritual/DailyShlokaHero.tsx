@@ -73,7 +73,7 @@ export function DailyShlokaHero() {
         — {entry.source}
       </p>
 
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
         <Link
           href={entry.featuredHref || "/arunodaya"}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-opacity hover:opacity-90"
@@ -85,6 +85,18 @@ export function DailyShlokaHero() {
           <BookOpen className="w-4 h-4" />
           <span>{entry.featuredLabel || "आज का पाठ आरंभ करें"}</span>
           <ArrowRight className="w-4 h-4" />
+        </Link>
+        <Link
+          href="/arunodaya#shloka-sangrah"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border transition-opacity hover:opacity-85"
+          style={{
+            borderColor: "var(--accent-brass)",
+            color: "var(--accent-kumkum)",
+            backgroundColor: "var(--bg-elevated)",
+          }}
+        >
+          <span>सभी {DAILY_SHLOKAS.length} मंत्र देखें</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
     </section>
