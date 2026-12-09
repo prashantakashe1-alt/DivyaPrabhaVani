@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AdminSessionBar } from "@/components/admin/AdminSessionBar";
 import { BackNavBar } from "@/components/layout/BackNavBar";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -118,6 +119,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <ThemeProvider>
           <LanguageProvider>
+            <AdminSessionBar />
             <SiteHeader />
             <main className="flex-1">
               <BackNavBar />

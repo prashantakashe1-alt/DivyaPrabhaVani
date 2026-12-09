@@ -495,11 +495,15 @@ export function AdminCmsWorkspace({
           <button
             type="button"
             onClick={handleLogout}
+            title={user.email ?? undefined}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border cursor-pointer"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>{user.email}</span>
+            <span>लॉगआउट</span>
+            {user.email ? (
+              <span className="hidden sm:inline opacity-75">• {user.email}</span>
+            ) : null}
           </button>
         </div>
       </header>
