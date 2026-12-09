@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import indiaMap from "@svg-maps/india";
 import { MapPin, Compass, RotateCcw } from "lucide-react";
@@ -116,6 +116,36 @@ export function TempleStateExplorer({ temples }: { temples: Temple[] }) {
   const [selectedCircuit, setSelectedCircuit] = useState<CircuitKey>("all");
   const [selectedState, setSelectedState] = useState<string>("all");
   const [hoveredStateHi, setHoveredStateHi] = useState<string | null>(null);
+
+  // Hydrate initial circuit/state from URL query params for deep-linking
+  // e.g. /temples?circuit=ashtavinayak or /temples?circuit=jyotirlinga or /temples?state=mh
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const circuitParam = params.get("circuit") as CircuitKey | null;
+    if (circuitParam && CIRCUITS.some((c) => c.id === circuitParam)) {
+      setSelectedCircuit(circuitParam);
+    }
+    const stateParam = params.get("state");
+    if (stateParam) {
+      const mapped = STATE_ID_TO_HI[stateParam.toLowerCase()] || stateParam;
+      setSelectedState(mapped);
+    }
+  }, []);
+
+  // Keep URL synced with active circuit & state for instant copy/share deep links
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (selectedCircuit !== "all") params.set("circuit", selectedCircuit);
+    if (selectedState !== "all") {
+      const code = Object.entries(STATE_ID_TO_HI).find(([, hi]) => hi === selectedState)?.[0];
+      params.set("state", code || selectedState);
+    }
+    const qs = params.toString();
+    const targetUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", targetUrl);
+  }, [selectedCircuit, selectedState]);
 
   // Filter first by Sacred Circuit
   const circuitTemples = useMemo(() => {

@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   BookOpen,
   Sparkles,
+  Link2,
 } from "lucide-react";
 import {
   getLocalizedText,
@@ -62,9 +63,10 @@ export function ReadingExperience({
 
   useEffect(() => {
     if (!autoScroll) return;
+    // +25% faster smooth auto-scroll (36ms interval vs previous 45ms) for web & mobile
     const timer = window.setInterval(() => {
       window.scrollBy({ top: 1, behavior: "auto" });
-    }, 45);
+    }, 36);
     return () => window.clearInterval(timer);
   }, [autoScroll]);
 
@@ -332,10 +334,19 @@ function BlockRenderer({
   switch (block.type) {
     case "verse_block": {
       const meaning = getLocalizedText(block.meaning, "hi");
+      const copyVerseLink = () => {
+        if (typeof window === "undefined") return;
+        const url = `${window.location.origin}${window.location.pathname}#${block.id}`;
+        window.history.replaceState(null, "", `#${block.id}`);
+        navigator.clipboard?.writeText(url).catch(() => {});
+      };
       return (
-        <section className="rounded-2xl p-5 sm:p-7 pothi-card space-y-4">
+        <section
+          id={block.id}
+          className="rounded-2xl p-5 sm:p-7 pothi-card space-y-4 scroll-mt-28"
+        >
           {block.label && (
-            <div className="flex items-center justify-center">
+            <div className="flex items-center justify-center gap-2">
               <span
                 className="text-xs px-3 py-0.5 rounded-full border tracking-wide"
                 style={{
@@ -346,6 +357,16 @@ function BlockRenderer({
               >
                 ॥ {block.label} ॥
               </span>
+              <button
+                type="button"
+                onClick={copyVerseLink}
+                title="इस पद का सीधा लिंक कॉपी करें"
+                aria-label={`${block.label} का सीधा लिंक कॉपी करें`}
+                className="p-1 rounded-full opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+                style={{ color: "var(--ink-muted)" }}
+              >
+                <Link2 className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
 
@@ -384,7 +405,7 @@ function BlockRenderer({
       const heading = getLocalizedText(block.heading, "hi");
       const body = getLocalizedText(block.body, "hi");
       return (
-        <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-2">
+        <section id={block.id} className="rounded-2xl p-5 sm:p-6 pothi-card space-y-2 scroll-mt-28">
           {heading && (
             <h2
               className="font-pothi text-xl flex items-center gap-2"

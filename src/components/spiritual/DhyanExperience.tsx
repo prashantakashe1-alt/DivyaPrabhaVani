@@ -60,6 +60,21 @@ function playSoftBell() {
 export function DhyanExperience() {
   const [activeTab, setActiveTab] = useState<TabId>("breathing");
 
+  // Support deep linking to specific meditation tabs: /dhyan?tab=breathing | timer | jaap
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const tabParam = new URLSearchParams(window.location.search).get("tab");
+    if (tabParam === "breathing" || tabParam === "timer" || tabParam === "jaap") {
+      setActiveTab(tabParam);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = activeTab === "breathing" ? window.location.pathname : `${window.location.pathname}?tab=${activeTab}`;
+    window.history.replaceState(null, "", url);
+  }, [activeTab]);
+
   // 1. Breathing Guide state (4-4-6)
   const [breathRunning, setBreathRunning] = useState(false);
   const [phaseIdx, setPhaseIdx] = useState(0);
