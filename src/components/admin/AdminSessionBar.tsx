@@ -62,7 +62,7 @@ export function AdminSessionBar() {
     try {
       await signOut(auth);
       setSession(null);
-      router.refresh();
+      router.push("/admin/logged-out");
     } finally {
       setSigningOut(false);
     }

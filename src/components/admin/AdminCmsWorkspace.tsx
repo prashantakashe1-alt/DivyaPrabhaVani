@@ -8,6 +8,7 @@ import {
   type User,
 } from "firebase/auth";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Eye,
@@ -81,6 +82,7 @@ export function AdminCmsWorkspace({
 }: {
   modules: SpiritualModule[];
 }) {
+  const router = useRouter();
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [userRole, setUserRole] = useState<"admin" | "editor" | "none">("none");
@@ -157,6 +159,7 @@ export function AdminCmsWorkspace({
   const handleLogout = async () => {
     const auth = getFirebaseAuth();
     if (auth) await signOut(auth);
+    router.replace("/admin/logged-out");
   };
 
   const allChecksPassed =
