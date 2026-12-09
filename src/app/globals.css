@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light only;
+  color-scheme: only light;
+  forced-color-adjust: none;
   /* Pothi (Day Manuscript) Theme — Warm Ivory, Sandalwood, Kumkum & Antique Brass */
   --bg-parchment: #faf6ee;
   --bg-surface: #f2e8d5;
@@ -15,10 +16,24 @@
   --border-subtle: #e3d5bc;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root,
+  html,
+  body {
+    color-scheme: only light;
+    forced-color-adjust: none;
+    background-color: #faf6ee !important;
+    color: #241b15 !important;
+  }
+}
+
 html {
-  color-scheme: light only;
+  color-scheme: only light;
+  forced-color-adjust: none;
   scroll-behavior: smooth;
   background-color: #faf6ee;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Increase all mobile UI, tabs, section titles & card names by 25% while keeping verse px (30px) unchanged */
@@ -29,9 +44,12 @@ html {
 }
 
 body {
-  color-scheme: light only;
+  color-scheme: only light;
+  forced-color-adjust: none;
   background-color: var(--bg-parchment);
   color: var(--ink-primary);
+  overflow-x: clip;
+  max-width: 100%;
   font-family: "Noto Sans Devanagari", "Nirmala UI", system-ui, -apple-system, sans-serif;
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;

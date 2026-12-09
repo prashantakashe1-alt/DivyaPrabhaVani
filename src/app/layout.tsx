@@ -93,9 +93,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#FAF6EE",
-  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -106,8 +106,8 @@ export default function RootLayout({
   return (
     <html lang="hi" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <meta name="color-scheme" content="light only" />
-        <meta name="supported-color-schemes" content="light" />
+        <meta name="color-scheme" content="only light" />
+        <meta name="supported-color-schemes" content="only light" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -116,7 +116,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap"
         />
       </head>
-      <body className="min-h-screen flex flex-col pb-24 lg:pb-0">
+      <body className="min-h-dvh w-full max-w-full flex flex-col pb-[76px] lg:pb-0">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(buildWebsiteAndOrgJsonLd()) }}

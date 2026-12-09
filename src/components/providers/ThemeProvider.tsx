@@ -19,7 +19,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Phase 1: keep only warm Day (Pothi) view and prevent browser auto-dark inversion
     document.documentElement.setAttribute("data-theme", "pothi");
-    document.documentElement.style.colorScheme = "light only";
+    document.documentElement.style.colorScheme = "only light";
     try {
       window.localStorage.removeItem("tirthvani-theme");
     } catch {

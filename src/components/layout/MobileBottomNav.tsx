@@ -21,8 +21,8 @@ const NAV_ITEMS: { href: string; key: UiKey; icon: typeof HomeTempleIcon }[] = [
 ];
 
 /**
- * Flush bottom navigation bar for mobile & tablet (<1024px) with rounded top corners,
- * solid Pothi surface (zero text bleed underneath), and kumkum-accented active icon pill.
+ * Flush bottom navigation bar for mobile & tablet (<1024px) constrained strictly to 100% viewport width,
+ * solid Pothi surface, rounded top corners, and kumkum-accented active icon pill.
  */
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -32,7 +32,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="मोबाइल व टैबलेट नेविगेशन"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-2xl border-t"
+      className="lg:hidden fixed bottom-0 left-0 right-0 w-full max-w-[100vw] overflow-hidden z-40 rounded-t-2xl border-t"
       style={{
         backgroundColor: "var(--bg-elevated)",
         borderColor: "rgba(198, 156, 77, 0.5)",
@@ -40,7 +40,7 @@ export function MobileBottomNav() {
         paddingBottom: "env(safe-area-inset-bottom)",
       }}
     >
-      <div className="grid grid-cols-5 max-w-md md:max-w-2xl mx-auto px-1.5 py-1.5 gap-0.5">
+      <div className="grid grid-cols-5 w-full max-w-[448px] md:max-w-[672px] mx-auto px-[4px] py-[6px] gap-0">
         {NAV_ITEMS.map((item) => {
           const active =
             item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
@@ -50,10 +50,10 @@ export function MobileBottomNav() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className="group flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-xl text-[11.5px] leading-tight text-center transition-transform duration-150 active:scale-95"
+              className="min-w-0 group flex flex-col items-center justify-center gap-[2px] py-[3px] px-[2px] rounded-xl text-[11px] sm:text-xs leading-tight text-center transition-transform duration-150 active:scale-95"
             >
               <span
-                className="w-11 sm:w-12 h-7 rounded-full flex items-center justify-center transition-all duration-200"
+                className="w-[42px] sm:w-12 h-[26px] rounded-full flex items-center justify-center transition-all duration-200"
                 style={
                   active
                     ? {
@@ -66,7 +66,7 @@ export function MobileBottomNav() {
                       }
                 }
               >
-                <Icon className="w-5 h-5" active={active} />
+                <Icon className="w-[19px] h-[19px] sm:w-5 sm:h-5" active={active} />
               </span>
               <span
                 className="truncate max-w-full transition-colors"

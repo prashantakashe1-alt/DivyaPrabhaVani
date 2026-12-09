@@ -213,7 +213,7 @@ export function ReadingExperience({
 
       {/* Reading Controls Bar */}
       <div
-        className="sticky top-16 z-30 mb-6 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 pothi-card shadow-xs"
+        className="sticky top-[56px] sm:top-16 z-30 mb-6 rounded-2xl px-3 sm:px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 pothi-card shadow-xs"
       >
         {/* View toggle: Pure Path (Default) vs With Meaning */}
         <div

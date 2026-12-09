@@ -23,21 +23,21 @@ export function SiteHeader() {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b"
+      className="sticky top-0 z-40 w-full max-w-full border-b"
       style={{
         backgroundColor: "var(--bg-parchment)",
         borderColor: "var(--border-subtle)",
       }}
     >
-      <div className="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 shrink-0">
+      <div className="max-w-5xl mx-auto w-full px-2.5 sm:px-4 h-[56px] sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 overflow-hidden">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
           {!isHome && !isAdmin && (
             <button
               type="button"
               onClick={handleBack}
               aria-label={t("backButton")}
               title={t("backButton")}
-              className="p-2 rounded-full border cursor-pointer shrink-0 transition-colors"
+              className="p-[6px] sm:p-2 rounded-full border cursor-pointer shrink-0 transition-colors"
               style={{
                 backgroundColor: "var(--bg-elevated)",
                 borderColor: "var(--border-subtle)",
@@ -47,9 +47,9 @@ export function SiteHeader() {
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
-          <Link href="/" className="flex items-center gap-2 group shrink-0">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group min-w-0">
             <span
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-base font-pothi border"
+              className="w-[30px] h-[30px] sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[14px] sm:text-base font-pothi border shrink-0"
               style={{
                 backgroundColor: "var(--accent-kumkum)",
                 color: "#FAF6EE",
@@ -59,15 +59,15 @@ export function SiteHeader() {
             >
               ॐ
             </span>
-            <div className="leading-tight">
+            <div className="leading-tight min-w-0">
               <span
-                className="block font-pothi text-base sm:text-xl tracking-wide whitespace-nowrap"
+                className="block font-pothi text-[15px] sm:text-xl tracking-normal sm:tracking-wide truncate"
                 style={{ color: "var(--ink-primary)" }}
               >
                 {t("brandName")}
               </span>
               <span
-                className="block text-[11px] sm:text-[12px] tracking-widest uppercase"
+                className="hidden sm:block text-[11px] sm:text-[12px] tracking-widest uppercase"
                 style={{ color: "var(--ink-muted)" }}
               >
                 DivyaPrabhaVani
@@ -98,22 +98,22 @@ export function SiteHeader() {
         </nav>
 
         {/* Right Controls: Language Dropdown + Search + Mobile Saved */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-[4px] sm:gap-1.5 shrink-0">
           <div
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-full border text-xs"
+            className="inline-flex items-center gap-[3px] sm:gap-1 px-[6px] sm:px-2 py-[4px] sm:py-1 rounded-full border text-[12px]"
             style={{
               backgroundColor: "var(--bg-elevated)",
               borderColor: "var(--border-subtle)",
               color: "var(--ink-primary)",
             }}
           >
-            <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+            <Globe className="w-[13px] h-[13px] sm:w-3.5 sm:h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
             <select
               value={locale}
               onChange={(e) => setLocale(e.target.value as UiLocale)}
               aria-label={t("languageLabel")}
               title={t("languageLabel")}
-              className="bg-transparent text-xs font-medium focus:outline-none cursor-pointer pr-0.5"
+              className="bg-transparent text-[12px] sm:text-xs font-medium focus:outline-none cursor-pointer pr-0.5"
               style={{ color: "var(--ink-primary)" }}
             >
               {UI_LOCALE_OPTIONS.map((opt) => (
@@ -126,7 +126,7 @@ export function SiteHeader() {
 
           <Link
             href="/library"
-            className="p-2 rounded-full border"
+            className="p-[6px] sm:p-2 rounded-full border shrink-0"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
             title={t("navSearchAll")}
             aria-label={t("navSearchAll")}
@@ -135,7 +135,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/saved"
-            className="lg:hidden p-2 rounded-full border"
+            className="lg:hidden p-[6px] sm:p-2 rounded-full border shrink-0"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
             title={t("navSaved")}
             aria-label={t("navSaved")}
