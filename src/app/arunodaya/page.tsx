@@ -4,6 +4,7 @@ import { Sunrise, ArrowRight } from "lucide-react";
 import { getPublishedContents } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { ShlokaExplorer } from "@/components/spiritual/ShlokaExplorer";
 
 export const metadata: Metadata = {
   title: "अरुणोदय पाठ · प्रातः पाठ एवं मंत्र",
@@ -123,6 +124,9 @@ export default async function ArunodayaPage() {
           ))}
         </div>
       </section>
+
+      {/* Browsable 31-Shloka Collection Subsection */}
+      <ShlokaExplorer />
 
       <Link
         href="/dhyan"

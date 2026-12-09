@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { DAILY_SHLOKAS } from "@/lib/seed/daily-shlokas";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 
@@ -10,7 +10,6 @@ import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 function getTodayIstShlokaIndex(): number {
   try {
     const now = new Date();
-    // Convert to IST (UTC + 5:30)
     const istMs = now.getTime() + (now.getTimezoneOffset() + 330) * 60_000;
     const istDate = new Date(istMs);
     const startOfYear = new Date(istDate.getFullYear(), 0, 1);
@@ -22,7 +21,7 @@ function getTodayIstShlokaIndex(): number {
 }
 
 export function DailyShlokaHero() {
-  // Prerenders entry 0 for static SEO HTML, then seamlessly syncs to today's IST shloka on mount
+  // Prerenders entry 0 for static SEO HTML, then silently auto-rotates daily (IST)
   const [index, setIndex] = useState<number>(0);
 
   useEffect(() => {
@@ -30,14 +29,6 @@ export function DailyShlokaHero() {
   }, []);
 
   const entry = DAILY_SHLOKAS[index] || DAILY_SHLOKAS[0];
-
-  const handlePrev = () => {
-    setIndex((i) => (i - 1 + DAILY_SHLOKAS.length) % DAILY_SHLOKAS.length);
-  };
-
-  const handleNext = () => {
-    setIndex((i) => (i + 1) % DAILY_SHLOKAS.length);
-  };
 
   return (
     <section
@@ -48,36 +39,12 @@ export function DailyShlokaHero() {
         borderColor: "var(--border-subtle)",
       }}
     >
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <button
-          type="button"
-          onClick={handlePrev}
-          className="p-1.5 rounded-full border cursor-pointer"
-          style={{ borderColor: "var(--border-subtle)", color: "var(--ink-muted)" }}
-          aria-label="पिछला श्लोक"
-          title="पिछला श्लोक"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-
-        <p
-          className="text-xs tracking-[0.18em] uppercase"
-          style={{ color: "var(--accent-brass)" }}
-        >
-          आज की प्रभा • श्लोक {index + 1}/{DAILY_SHLOKAS.length}
-        </p>
-
-        <button
-          type="button"
-          onClick={handleNext}
-          className="p-1.5 rounded-full border cursor-pointer"
-          style={{ borderColor: "var(--border-subtle)", color: "var(--ink-muted)" }}
-          aria-label="अगला श्लोक"
-          title="अगला श्लोक"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
+      <p
+        className="text-xs tracking-[0.2em] uppercase mb-3"
+        style={{ color: "var(--accent-brass)" }}
+      >
+        आज की प्रभा • तीर्थ प्रभा वाणी
+      </p>
 
       <p
         className="verse-text text-xl sm:text-2xl max-w-2xl mx-auto"
