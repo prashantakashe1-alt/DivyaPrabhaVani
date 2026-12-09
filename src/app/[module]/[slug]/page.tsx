@@ -5,6 +5,12 @@ import { getContentBySlug, getPublishedContents } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { ReadingExperience } from "@/components/spiritual/ReadingExperience";
 import { safeJsonLd } from "@/lib/security/sanitize";
+import { resolveMediaUrl } from "@/lib/firebase/media";
+import {
+  SITE_NAME_FULL,
+  absoluteUrl,
+  buildBreadcrumbJsonLd,
+} from "@/lib/seo/site-config";
 
 import { STARTER_CONTENTS } from "@/lib/seed/starter-data";
 
@@ -19,6 +25,7 @@ const RESERVED_TOP_ROUTES = new Set([
   "admin",
   "api",
   "arunodaya",
+  "contact",
   "dhyan",
   "disclaimer",
   "library",
@@ -44,16 +51,38 @@ export async function generateMetadata({
   const description =
     getLocalizedText(item.seo?.metaDescription, "hi") ||
     getLocalizedText(item.summary, "hi");
+  const canonicalPath = `/${moduleId}/${slug}`;
+  const heroUrl = resolveMediaUrl(item.heroImage);
+  const ogImage = heroUrl ? absoluteUrl(heroUrl) : absoluteUrl("/images/deities/shri-ganesh.jpg");
 
   return {
     title,
     description,
     keywords: item.seo?.keywords,
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
       title,
       description,
+      url: absoluteUrl(canonicalPath),
       type: "article",
       locale: "hi_IN",
+      siteName: SITE_NAME_FULL,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 675,
+          alt: getLocalizedText(item.title, "hi"),
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
     },
   };
 }
@@ -73,19 +102,47 @@ export default async function SpiritualContentPage({
     (c) => !(c.moduleId === item.moduleId && c.slug === item.slug)
   );
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: getLocalizedText(item.title, "hi"),
-    description: getLocalizedText(item.summary, "hi"),
-    inLanguage: "hi",
-    datePublished: item.publishedAt || item.createdAt,
-    dateModified: item.updatedAt,
-    publisher: {
-      "@type": "Organization",
-      name: "DivyaPrabhaVani (दिव्य प्रभा वाणी)",
+  const canonicalPath = `/${item.moduleId}/${item.slug}`;
+  const heroUrl = resolveMediaUrl(item.heroImage);
+  const parentSection =
+    item.moduleId === "manohar-prasang"
+      ? { name: "मनोहर संग्रह", path: "/manohar" }
+      : item.ritualSlot?.includes("sandhya") || item.moduleId === "aarti"
+        ? { name: "संध्या दीप", path: "/sandhya-deep" }
+        : { name: "अरुणोदय पाठ", path: "/arunodaya" };
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: getLocalizedText(item.title, "hi"),
+      alternativeHeadline: item.title.en,
+      description: getLocalizedText(item.summary, "hi"),
+      inLanguage: "hi-IN",
+      mainEntityOfPage: absoluteUrl(canonicalPath),
+      image: heroUrl ? absoluteUrl(heroUrl) : undefined,
+      keywords: item.seo?.keywords?.join(", "),
+      datePublished: item.publishedAt || item.createdAt,
+      dateModified: item.updatedAt,
+      author: {
+        "@type": "Organization",
+        name: SITE_NAME_FULL,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: SITE_NAME_FULL,
+        logo: {
+          "@type": "ImageObject",
+          url: absoluteUrl("/icon.svg"),
+        },
+      },
     },
-  };
+    buildBreadcrumbJsonLd([
+      { name: "मुख्य पृष्ठ", path: "/" },
+      parentSection,
+      { name: getLocalizedText(item.title, "hi"), path: canonicalPath },
+    ]),
+  ];
 
   return (
     <>

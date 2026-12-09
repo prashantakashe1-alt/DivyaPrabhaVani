@@ -5,10 +5,12 @@ import {
   getPublishedTemples,
 } from "@/lib/data/repository";
 
+import { SITE_URL } from "@/lib/seo/site-config";
+
 export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://divyaprabhavani.in";
+  const baseUrl = SITE_URL;
   const [contents, temples, saints] = await Promise.all([
     getPublishedContents(),
     getPublishedTemples(),

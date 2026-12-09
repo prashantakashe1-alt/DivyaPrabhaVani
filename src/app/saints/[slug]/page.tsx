@@ -4,6 +4,12 @@ import { notFound } from "next/navigation";
 import { getSaintBySlug } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { safeJsonLd } from "@/lib/security/sanitize";
+import {
+  SITE_NAME_FULL,
+  absoluteUrl,
+  buildBreadcrumbJsonLd,
+} from "@/lib/seo/site-config";
 
 import { STARTER_SAINTS } from "@/lib/seed/starter-data";
 
@@ -21,11 +27,30 @@ export async function generateMetadata({
   const { slug } = await params;
   const saint = await getSaintBySlug(slug);
   if (!saint) return {};
+  const title =
+    getLocalizedText(saint.seo?.metaTitle, "hi") || getLocalizedText(saint.name, "hi");
+  const description =
+    getLocalizedText(saint.seo?.metaDescription, "hi") ||
+    getLocalizedText(saint.summary, "hi");
+  const canonicalPath = `/saints/${slug}`;
   return {
-    title: getLocalizedText(saint.seo?.metaTitle, "hi") || getLocalizedText(saint.name, "hi"),
-    description:
-      getLocalizedText(saint.seo?.metaDescription, "hi") ||
-      getLocalizedText(saint.summary, "hi"),
+    title,
+    description,
+    keywords: saint.seo?.keywords,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description,
+      url: absoluteUrl(canonicalPath),
+      type: "article",
+      locale: "hi_IN",
+      siteName: SITE_NAME_FULL,
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
   };
 }
 
@@ -38,8 +63,31 @@ export default async function SaintDetailPage({
   const saint = await getSaintBySlug(slug);
   if (!saint) notFound();
 
+  const name = getLocalizedText(saint.name, "hi");
+  const canonicalPath = `/saints/${saint.slug}`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name,
+      alternateName: saint.name.en,
+      description: getLocalizedText(saint.summary, "hi"),
+      url: absoluteUrl(canonicalPath),
+      inLanguage: "hi-IN",
+    },
+    buildBreadcrumbJsonLd([
+      { name: "मुख्य पृष्ठ", path: "/" },
+      { name: "मनोहर संग्रह", path: "/manohar" },
+      { name, path: canonicalPath },
+    ]),
+  ];
+
   return (
     <article className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
       <Link href="/saints" className="text-xs hover:underline" style={{ color: "var(--accent-kumkum)" }}>
         ← संत एवं गुरु परंपरा
       </Link>

@@ -6,6 +6,11 @@ import { getTempleBySlug } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 import { isSafeHttpUrl, safeJsonLd } from "@/lib/security/sanitize";
+import {
+  SITE_NAME_FULL,
+  absoluteUrl,
+  buildBreadcrumbJsonLd,
+} from "@/lib/seo/site-config";
 
 import { STARTER_TEMPLES } from "@/lib/seed/starter-data";
 
@@ -28,7 +33,26 @@ export async function generateMetadata({
   const description =
     getLocalizedText(temple.seo?.metaDescription, "hi") ||
     getLocalizedText(temple.summary, "hi");
-  return { title, description, openGraph: { title, description, locale: "hi_IN" } };
+  const canonicalPath = `/temples/${slug}`;
+  return {
+    title,
+    description,
+    keywords: temple.seo?.keywords,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description,
+      url: absoluteUrl(canonicalPath),
+      type: "article",
+      locale: "hi_IN",
+      siteName: SITE_NAME_FULL,
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
+  };
 }
 
 export default async function TempleDetailPage({
@@ -41,18 +65,30 @@ export default async function TempleDetailPage({
   if (!temple) notFound();
 
   const name = getLocalizedText(temple.name, "hi");
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Place",
-    name,
-    description: getLocalizedText(temple.summary, "hi"),
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: temple.location.city,
-      addressRegion: temple.location.state,
-      addressCountry: "IN",
+  const canonicalPath = `/temples/${temple.slug}`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": ["HinduTemple", "TouristAttraction"],
+      name,
+      alternateName: temple.name.en,
+      description: getLocalizedText(temple.summary, "hi"),
+      url: absoluteUrl(canonicalPath),
+      inLanguage: "hi-IN",
+      touristType: "Pilgrims",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: temple.location.city,
+        addressRegion: temple.location.state,
+        addressCountry: "IN",
+      },
     },
-  };
+    buildBreadcrumbJsonLd([
+      { name: "मुख्य पृष्ठ", path: "/" },
+      { name: "तीर्थप्रभा", path: "/temples" },
+      { name, path: canonicalPath },
+    ]),
+  ];
 
   return (
     <article className="max-w-3xl mx-auto px-4 py-8 space-y-6">
