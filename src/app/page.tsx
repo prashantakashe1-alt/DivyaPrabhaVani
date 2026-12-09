@@ -13,6 +13,7 @@ import {
 } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { DailyShlokaHero } from "@/components/spiritual/DailyShlokaHero";
+import { HomeBannerCarousel } from "@/components/spiritual/HomeBannerCarousel";
 import { safeJsonLd } from "@/lib/security/sanitize";
 import { buildFaqJsonLd, buildItemListJsonLd } from "@/lib/seo/site-config";
 
@@ -135,25 +136,8 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(homeJsonLd) }}
       />
 
-      {/* Serene Top Arunodaya Panorama Banner (Above आज का मंत्र) */}
-      <figure className="rounded-3xl overflow-hidden pothi-card relative">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/deities/home-arunodaya-banner.jpg?v=2"
-          alt="स्वर्णिम अरुणोदय, भव्य भारतीय मंदिर शिखर, पावन नदी घाट एवं प्रज्वलित आरती थाल — दिव्य प्रभा वाणी"
-          className="w-full aspect-[16/9] max-h-72 sm:max-h-80 object-cover object-center block"
-        />
-        <span
-          className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
-          style={{
-            backgroundColor: "rgba(38, 24, 16, 0.58)",
-            color: "#FAF6EE",
-            border: "1px solid rgba(250, 246, 238, 0.25)",
-          }}
-        >
-          कलात्मक चित्रण
-        </span>
-      </figure>
+      {/* Serene Top Five-Scene Devotional Banner Carousel (Above आज का मंत्र) */}
+      <HomeBannerCarousel />
 
       {/* Daily Shloka / Sacred Hero — Auto-rotates daily across 31 authentic shlokas (IST) */}
       <DailyShlokaHero />
