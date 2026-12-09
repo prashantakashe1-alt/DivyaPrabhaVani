@@ -13,6 +13,65 @@ import {
 } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { DailyShlokaHero } from "@/components/spiritual/DailyShlokaHero";
+import { safeJsonLd } from "@/lib/security/sanitize";
+import { buildFaqJsonLd, buildItemListJsonLd } from "@/lib/seo/site-config";
+
+const PAVAN_DARSHAN_STRIP = [
+  {
+    href: "/stotra/ganapati-atharvashirsha",
+    title: "श्री गणेश",
+    subtitle: "गणपति अथर्वशीर्ष",
+    image: "/images/deities/shri-ganesh.jpg",
+  },
+  {
+    href: "/chalisa/hanuman-chalisa",
+    title: "श्री हनुमान",
+    subtitle: "हनुमान चालीसा",
+    image: "/images/deities/shri-hanuman.jpg",
+  },
+  {
+    href: "/chalisa/shiv-chalisa",
+    title: "भगवान शिव",
+    subtitle: "शिव चालीसा",
+    image: "/images/deities/bhagwan-shiv.jpg",
+  },
+  {
+    href: "/aarti/lakshmi-aarti",
+    title: "माँ महालक्ष्मी",
+    subtitle: "ॐ जय लक्ष्मी माता",
+    image: "/images/deities/maa-lakshmi.jpg",
+  },
+  {
+    href: "/chalisa/durga-chalisa",
+    title: "माँ दुर्गा",
+    subtitle: "दुर्गा चालीसा",
+    image: "/images/deities/maa-durga.jpg",
+  },
+  {
+    href: "/stotra/aditya-hridayam",
+    title: "श्री सूर्यदेव",
+    subtitle: "आदित्यहृदयम्",
+    image: "/images/deities/bhagwan-surya.jpg",
+  },
+];
+
+const HOME_FAQS = [
+  {
+    question: "दिव्य प्रभा वाणी (DivyaPrabhaVani) पर कौन-कौन से भक्ति पाठ उपलब्ध हैं?",
+    answer:
+      "दिव्य प्रभा वाणी पर संपूर्ण श्री हनुमान चालीसा, शिव चालीसा, दुर्गा चालीसा, श्री गणपति अथर्वशीर्ष, आदित्यहृदयम्, राम रक्षा स्तोत्र, १६ पारंपरिक आरतियाँ, वैदिक मंत्र, ४० पावन भारतीय मंदिरों का इतिहास (१२ ज्योतिर्लिंग एवं ८ अष्टविनायक सहित) और संतों के प्रेरक प्रसंग निःशुल्क व विज्ञापन-मुक्त उपलब्ध हैं।",
+  },
+  {
+    question: "क्या दिव्य प्रभा वाणी पर पाठ पढ़ने या जप माला उपयोग करने के लिए लॉगिन आवश्यक है?",
+    answer:
+      "नहीं। आप बिना किसी लॉगिन के मोबाइल और कंप्यूटर पर सभी चालीसा, आरती, मंत्र, ध्यान टाइमर और १०८ डिजिटल जप माला का उपयोग कर सकते हैं तथा अपने पसंदीदा पाठ 'मेरा पाठ-संग्रह' में सहेज सकते हैं।",
+  },
+  {
+    question: "क्या यह वेबसाइट मोबाइल पर बिना इंटरनेट (ऑफ़लाइन) भी चलती है?",
+    answer:
+      "जी हाँ, दिव्य प्रभा वाणी एक Progressive Web App (PWA) है। इसे मोबाइल की होम स्क्रीन पर इंस्टॉल किया जा सकता है और पहले खोले गए पाठ व ध्यान साधना उपकरण ऑफ़लाइन भी उपलब्ध रहते हैं।",
+  },
+];
 
 const FOUR_PILLARS = [
   {
@@ -54,10 +113,92 @@ export default async function HomePage() {
 
   const devotionalTexts = contents.filter((c) => c.moduleId !== "manohar-prasang");
 
+  const homeJsonLd = [
+    buildFaqJsonLd(HOME_FAQS),
+    buildItemListJsonLd(
+      "दिव्य प्रभा वाणी — प्रमुख भक्ति पाठ एवं विभाग",
+      PAVAN_DARSHAN_STRIP.map((d) => ({ name: `${d.title} — ${d.subtitle}`, path: d.href }))
+    ),
+  ];
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-10">
+    <div className="max-w-4xl mx-auto px-4 py-5 space-y-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(homeJsonLd) }}
+      />
+
+      {/* Serene Top Arunodaya Panorama Banner (Above आज का मंत्र) */}
+      <figure className="rounded-3xl overflow-hidden pothi-card relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/deities/home-arunodaya-banner.jpg"
+          alt="प्रातःकालीन स्वर्णिम अरुणोदय, पावन नदी, मंदिर शिखर एवं प्रज्वलित पीतल दीपक — दिव्य प्रभा वाणी"
+          className="w-full h-40 sm:h-52 object-cover object-bottom block"
+        />
+        <span
+          className="absolute bottom-2 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
+          style={{
+            backgroundColor: "rgba(38, 24, 16, 0.62)",
+            color: "#FAF6EE",
+            border: "1px solid rgba(250, 246, 238, 0.25)",
+          }}
+        >
+          कलात्मक चित्रण • Illustrative Artwork
+        </span>
+      </figure>
+
       {/* Daily Shloka / Sacred Hero — Auto-rotates daily across 31 authentic shlokas (IST) */}
       <DailyShlokaHero />
+
+      {/* Clickable Deity Darshan Strip (पावन दर्शन) */}
+      <section className="space-y-3" aria-label="पावन दर्शन">
+        <div className="flex items-end justify-between">
+          <div>
+            <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
+              पावन दर्शन
+            </h2>
+            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+              चित्र पर टैप करें और सीधा मूल पाठ पढ़ें
+            </p>
+          </div>
+          <Link
+            href="/library"
+            className="text-xs font-medium hover:underline"
+            style={{ color: "var(--accent-kumkum)" }}
+          >
+            सभी पाठ →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {PAVAN_DARSHAN_STRIP.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group rounded-2xl overflow-hidden pothi-card hover:shadow-sm transition-shadow flex flex-col"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.image}
+                  alt={`${item.title} — ${item.subtitle}`}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                />
+              </div>
+              <div className="px-3 py-2 text-center">
+                <p className="font-pothi text-base leading-tight" style={{ color: "var(--ink-primary)" }}>
+                  {item.title}
+                </p>
+                <p className="text-[11px] truncate mt-0.5" style={{ color: "var(--accent-brass)" }}>
+                  {item.subtitle}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Four Sacred Pillars */}
       <section className="space-y-4">

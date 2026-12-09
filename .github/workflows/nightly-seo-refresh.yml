@@ -1,0 +1,40 @@
+name: Nightly SEO Refresh & Freshness Pipeline (2:00 AM IST)
+
+on:
+  schedule:
+    # Runs every night at 2:00 AM IST (20:30 UTC)
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+jobs:
+  nightly-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build fresh daily static export & sitemap
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://divyaprabhavani.web.app' }}
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ secrets.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
+
+      - name: Run SEO Health Audit & IndexNow Notification
+        run: npx tsx scripts/seo-nightly-refresh.ts
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://divyaprabhavani.web.app' }}
+          SEO_PING_INDEXNOW: "true"
+
+      - name: Deploy fresh daily sitemap & pages to Firebase Hosting (when token is set)
+        if: ${{ secrets.FIREBASE_TOKEN != '' }}
+        run: npx -y firebase-tools deploy --only hosting --project tirthvani-app --non-interactive --token "${{ secrets.FIREBASE_TOKEN }}"

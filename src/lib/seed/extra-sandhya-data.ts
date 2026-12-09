@@ -1,4 +1,5 @@
 import type { ContentItem } from "@/lib/schemas/spiritual";
+import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 
 const NOW = "2026-12-09T02:20:00.000Z";
 
@@ -13,6 +14,7 @@ export const EXTRA_SANDHYA_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["vishnu-aarti"],
     deity: "माँ महालक्ष्मी",
+    heroImage: DEITY_ARTWORKS.lakshmi,
     ritualSlot: ["sandhya"],
     order: 10,
     status: "published",

@@ -4,7 +4,10 @@ import type { MediaAsset } from "@/lib/schemas/spiritual";
  * Approved Phase 2A Cohesive Traditional Indian Devotional Artworks
  * (Hand-painted Pahari/Kangra watercolor style matching DivyaPrabhaVani's Pothi theme).
  */
-export const DEITY_ARTWORKS: Record<"ganesh" | "hanuman" | "shiv" | "durga" | "surya", MediaAsset> = {
+export const DEITY_ARTWORKS: Record<
+  "ganesh" | "hanuman" | "shiv" | "durga" | "lakshmi" | "surya",
+  MediaAsset
+> = {
   ganesh: {
     publicPath: "/images/deities/shri-ganesh.jpg",
     alt: { hi: "श्री गणेश जी — कमल आसन पर विराजमान पारंपरिक भारतीय कलात्मक चित्रण" },
@@ -30,6 +33,13 @@ export const DEITY_ARTWORKS: Record<"ganesh" | "hanuman" | "shiv" | "durga" | "s
     publicPath: "/images/deities/maa-durga.jpg",
     alt: { hi: "माँ दुर्गा — सौम्य एवं करुणामयी मातृ-स्वरूप का पारंपरिक कलात्मक चित्रण" },
     caption: { hi: "माँ दुर्गा भवानी — पारंपरिक भारतीय कला-शैली" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+  lakshmi: {
+    publicPath: "/images/deities/maa-lakshmi.jpg",
+    alt: { hi: "माँ महालक्ष्मी — कमल आसन पर पद्मासन में विराजमान पारंपरिक कलात्मक चित्रण" },
+    caption: { hi: "माँ महालक्ष्मी — पारंपरिक भारतीय कला-शैली" },
     isAiGenerated: true,
     isRealPhoto: false,
   },
