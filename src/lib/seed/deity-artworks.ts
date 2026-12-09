@@ -9,21 +9,21 @@ export const DEITY_ARTWORKS: Record<
   MediaAsset
 > = {
   ganesh: {
-    publicPath: "/images/deities/shri-ganesh.jpg",
+    publicPath: "/images/deities/shri-ganesh.jpg?v=2",
     alt: { hi: "श्री गणेश जी — कमल आसन पर विराजमान पारंपरिक भारतीय कलात्मक चित्रण" },
     caption: { hi: "श्री गणेश वंदना — पारंपरिक भारतीय कला-शैली" },
     isAiGenerated: true,
     isRealPhoto: false,
   },
   hanuman: {
-    publicPath: "/images/deities/shri-hanuman.jpg",
+    publicPath: "/images/deities/shri-hanuman.jpg?v=2",
     alt: { hi: "श्री हनुमान जी — प्रातःकालीन ध्यान एवं भक्ति मुद्रा में कलात्मक चित्रण" },
     caption: { hi: "संकटमोचन श्री हनुमान — पारंपरिक भारतीय कला-शैली" },
     isAiGenerated: true,
     isRealPhoto: false,
   },
   shiv: {
-    publicPath: "/images/deities/bhagwan-shiv.jpg",
+    publicPath: "/images/deities/bhagwan-shiv.jpg?v=2",
     alt: { hi: "भगवान श्री शिव — हिमालय में शांत ध्यानस्थ मुद्रा का कलात्मक चित्रण" },
     caption: { hi: "देवाधिदेव महादेव — पारंपरिक भारतीय कला-शैली" },
     isAiGenerated: true,
@@ -37,7 +37,7 @@ export const DEITY_ARTWORKS: Record<
     isRealPhoto: false,
   },
   lakshmi: {
-    publicPath: "/images/deities/maa-lakshmi.jpg",
+    publicPath: "/images/deities/maa-lakshmi.jpg?v=2",
     alt: { hi: "माँ महालक्ष्मी — कमल आसन पर पद्मासन में विराजमान पारंपरिक कलात्मक चित्रण" },
     caption: { hi: "माँ महालक्ष्मी — पारंपरिक भारतीय कला-शैली" },
     isAiGenerated: true,
