@@ -21,12 +21,12 @@ import {
   Trash2,
   ArrowUp,
   ArrowDown,
-  LogOut,
   Lock,
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { getFirebaseAuth } from "@/lib/firebase/client";
+import { AdminProfileMenu } from "@/components/admin/AdminProfileMenu";
 import { getAllContentsForAdmin, saveContentItem } from "@/lib/data/repository";
 import type {
   ContentBlock,
@@ -447,7 +447,6 @@ export function AdminCmsWorkspace({
             दिव्य प्रभा वाणी — Admin CMS ({userRole.toUpperCase()})
           </h1>
           <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-            {user.email ? `खाता: ${user.email} • ` : ""}
             Draft → Mobile/Desktop Preview → Verification Checklist → Publish
           </p>
         </div>
@@ -496,19 +495,10 @@ export function AdminCmsWorkspace({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            title={user.email ? `लॉगआउट (${user.email})` : "लॉगआउट"}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold shadow-sm cursor-pointer transition-opacity hover:opacity-90"
-            style={{
-              backgroundColor: "#8B1E1E",
-              color: "#FAF6EE",
-            }}
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>लॉगआउट (Logout)</span>
-          </button>
+          <AdminProfileMenu
+            user={user}
+            role={userRole === "editor" ? "editor" : "admin"}
+          />
         </div>
       </header>
 
