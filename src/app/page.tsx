@@ -16,7 +16,13 @@ import { DailyShlokaHero } from "@/components/spiritual/DailyShlokaHero";
 import { safeJsonLd } from "@/lib/security/sanitize";
 import { buildFaqJsonLd, buildItemListJsonLd } from "@/lib/seo/site-config";
 
-const PAVAN_DARSHAN_STRIP = [
+const PAVAN_DARSHAN_STRIP: Array<{
+  href: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  isPortrait?: boolean;
+}> = [
   {
     href: "/stotra/ganapati-atharvashirsha",
     title: "श्री गणेश",
@@ -46,6 +52,7 @@ const PAVAN_DARSHAN_STRIP = [
     title: "माँ ज्येष्ठा गौरी",
     subtitle: "आरती करू लक्ष्मीला",
     image: "/images/deities/jyeshtha-gauri-original.jpg",
+    isPortrait: true,
   },
   {
     href: "/stotra/aditya-hridayam",
@@ -178,13 +185,20 @@ export default async function HomePage() {
               href={item.href}
               className="group rounded-2xl overflow-hidden pothi-card hover:shadow-sm transition-shadow flex flex-col"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
+              <div
+                className="relative aspect-[16/10] w-full overflow-hidden flex items-center justify-center"
+                style={{ backgroundColor: item.isPortrait ? "#FAF6EE" : "var(--bg-parchment)" }}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image}
                   alt={`${item.title} — ${item.subtitle}`}
                   loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  className={
+                    item.isPortrait
+                      ? "w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
+                      : "w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                  }
                 />
               </div>
               <div className="px-3 py-2 text-center">
