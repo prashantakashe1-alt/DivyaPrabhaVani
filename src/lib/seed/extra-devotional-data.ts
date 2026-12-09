@@ -891,7 +891,6 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     moduleId: "aarti",
     categoryIds: ["vishnu-aarti"],
     deity: "माँ अम्बे / माँ दुर्गा",
-    heroImage: DEITY_ARTWORKS.jyeshthaGauri,
     ritualSlot: ["sandhya"],
     order: 8,
     status: "published",

@@ -42,9 +42,9 @@ const PAVAN_DARSHAN_STRIP = [
     image: "/images/deities/maa-lakshmi.jpg",
   },
   {
-    href: "/aarti/ambe-aarti",
+    href: "/aarti/jyeshtha-gauri-aarti",
     title: "माँ ज्येष्ठा गौरी",
-    subtitle: "जय अम्बे गौरी",
+    subtitle: "आरती करू लक्ष्मीला",
     image: "/images/deities/jyeshtha-gauri-original.jpg",
   },
   {
