@@ -9,8 +9,8 @@ runConfig:
 
 env:
   - variable: NEXT_PUBLIC_SITE_NAME
-    value: TirthPrabhaVani
+    value: DivyaPrabhaVani
   - variable: NEXT_PUBLIC_SITE_NAME_HI
-    value: तीर्थ प्रभा वाणी
+    value: दिव्य प्रभा वाणी
   - variable: NEXT_PUBLIC_DEFAULT_LOCALE
     value: hi

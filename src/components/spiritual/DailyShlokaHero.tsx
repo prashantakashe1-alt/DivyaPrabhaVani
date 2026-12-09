@@ -43,7 +43,7 @@ export function DailyShlokaHero() {
         className="text-xs tracking-[0.2em] uppercase mb-3"
         style={{ color: "var(--accent-brass)" }}
       >
-        आज की प्रभा • तीर्थ प्रभा वाणी
+        आज की प्रभा • दिव्य प्रभा वाणी
       </p>
 
       <p

@@ -53,7 +53,7 @@ function makeTemple(input: {
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -65,7 +65,7 @@ function makeTemple(input: {
       sources: [{ title: input.sourceTitle, url: input.officialWebsite || "" }],
     },
     seo: {
-      metaTitle: { hi: `${input.nameHi}, ${input.state} — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी` },
+      metaTitle: { hi: `${input.nameHi}, ${input.state} — इतिहास एवं दर्शन | दिव्य प्रभा वाणी` },
       metaDescription: { hi: input.summaryHi },
       keywords: input.keywords,
     },

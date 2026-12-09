@@ -2,7 +2,7 @@ import { initAdmin } from "./firebase-admin";
 
 /**
  * Grants portable role-based custom claim ('admin' | 'editor') to a Firebase Auth user.
- * Usage: npm run admin:grant -- admin@tirthprabhavani.in admin
+ * Usage: npm run admin:grant -- admin@divyaprabhavani.in admin
  */
 async function grantRole() {
   const email = process.argv[2];

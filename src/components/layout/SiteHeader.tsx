@@ -42,13 +42,13 @@ export function SiteHeader() {
               className="block font-pothi text-lg sm:text-xl tracking-wide whitespace-nowrap"
               style={{ color: "var(--ink-primary)" }}
             >
-              तीर्थ प्रभा वाणी
+              दिव्य प्रभा वाणी
             </span>
             <span
               className="block text-[12px] tracking-widest uppercase"
               style={{ color: "var(--ink-muted)" }}
             >
-              TirthPrabhaVani
+              DivyaPrabhaVani
             </span>
           </div>
         </Link>

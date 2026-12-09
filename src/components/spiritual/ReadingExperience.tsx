@@ -94,7 +94,7 @@ export function ReadingExperience({
 
   const handleShare = async () => {
     const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-    const text = `${title} — तीर्थ प्रभा वाणी (TirthPrabhaVani) पर पढ़ें`;
+    const text = `${title} — दिव्य प्रभा वाणी (DivyaPrabhaVani) पर पढ़ें`;
     if (navigator.share) {
       try {
         await navigator.share({ title, text, url: shareUrl });
@@ -313,7 +313,7 @@ export function ReadingExperience({
           </span>
         </div>
         <p style={{ color: "var(--ink-muted)" }}>
-          यह मूल पाठ पारंपरिक शास्त्रीय परंपरा से लिया गया है और हिंदी भावार्थ तीर्थ प्रभा वाणी संपादकीय टीम द्वारा सत्यापित है। यदि किसी मात्रा या अर्थ में सुधार का सुझाव हो, तो कृपया हमें सूचित करें।
+          यह मूल पाठ पारंपरिक शास्त्रीय परंपरा से लिया गया है और हिंदी भावार्थ दिव्य प्रभा वाणी संपादकीय टीम द्वारा सत्यापित है। यदि किसी मात्रा या अर्थ में सुधार का सुझाव हो, तो कृपया हमें सूचित करें।
         </p>
       </footer>
     </article>

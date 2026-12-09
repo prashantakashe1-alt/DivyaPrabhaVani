@@ -320,7 +320,7 @@ export function AdminCmsWorkspace({
               <Lock className="w-5 h-5" />
             </span>
             <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-              तीर्थ प्रभा वाणी — संपादकीय लॉगिन
+              दिव्य प्रभा वाणी — संपादकीय लॉगिन
             </h1>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
               Authorized Admin / Editor Sign-In Only
@@ -340,7 +340,7 @@ export function AdminCmsWorkspace({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@tirthprabhavani.in"
+                placeholder="admin@divyaprabhavani.in"
                 className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
                 style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-parchment)" }}
               />
@@ -441,7 +441,7 @@ export function AdminCmsWorkspace({
       <header className="rounded-2xl p-4 pothi-card flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-            तीर्थ प्रभा वाणी — Admin CMS ({userRole.toUpperCase()})
+            दिव्य प्रभा वाणी — Admin CMS ({userRole.toUpperCase()})
           </h1>
           <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
             Draft → Mobile/Desktop Preview → Verification Checklist → Publish

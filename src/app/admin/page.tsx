@@ -3,7 +3,7 @@ import { getAllModules } from "@/lib/data/repository";
 import { AdminCmsWorkspace } from "@/components/admin/AdminCmsWorkspace";
 
 export const metadata: Metadata = {
-  title: "Admin Login — TirthPrabhaVani",
+  title: "Admin Login — DivyaPrabhaVani",
   robots: { index: false, follow: false },
 };
 

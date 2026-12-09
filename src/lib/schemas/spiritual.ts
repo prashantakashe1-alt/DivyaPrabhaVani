@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * TirthPrabhaVani (तीर्थ प्रभा वाणी) — Canonical Zod Schemas
+ * DivyaPrabhaVani (दिव्य प्रभा वाणी) — Canonical Zod Schemas
  *
  * Design principles:
  * 1. Hindi-first today (hi required), multilingual-ready (mr, en, sa optional)

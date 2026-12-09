@@ -14,7 +14,7 @@ export function SiteFooter() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="font-pothi text-lg" style={{ color: "var(--ink-primary)" }}>
-              तीर्थ प्रभा वाणी (TirthPrabhaVani)
+              दिव्य प्रभा वाणी (DivyaPrabhaVani)
             </p>
             <p className="text-xs mt-0.5 font-medium" style={{ color: "var(--accent-kumkum)" }}>
               (आध्यात्मिक शांति और ज्ञान से भरे पवित्र मंत्र एवं भजन)
@@ -51,7 +51,7 @@ export function SiteFooter() {
           <p>
             सभी शास्त्रीय मूल पाठ लोक-सुलभ (Public Domain) हैं। हिंदी भावार्थ एवं संकलन मानव-सत्यापित हैं।
           </p>
-          <p>© {new Date().getFullYear()} तीर्थ प्रभा वाणी (TirthPrabhaVani)</p>
+          <p>© {new Date().getFullYear()} दिव्य प्रभा वाणी (DivyaPrabhaVani)</p>
         </div>
       </div>
     </footer>

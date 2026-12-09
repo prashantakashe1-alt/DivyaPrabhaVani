@@ -21,7 +21,7 @@ const JAAP_MANTRAS = [
   "ॐ भूर्भुवः स्वः (गायत्री)",
 ];
 
-const JAAP_STORAGE_KEY = "tirthprabhavani-jaap-state";
+const JAAP_STORAGE_KEY = "divyaprabhavani-jaap-state";
 
 /** Synthesizes a soft, warm temple singing-bowl chime using Web Audio API (0 KB, works offline) */
 function playSoftBell() {

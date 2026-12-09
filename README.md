@@ -1,4 +1,4 @@
-# तीर्थ प्रभा वाणी — TirthPrabhaVani
+# दिव्य प्रभा वाणी — DivyaPrabhaVani
 
 > **शुद्ध हिंदी भक्ति पाठ, स्तोत्र, आरती, पावन तीर्थ इतिहास एवं संत परंपरा का शांत, मोबाइल-प्रथम डिजिटल मंच।**  
 > A mobile-first, SEO-friendly Progressive Web App (PWA) and portable Firebase CMS for Indian spirituality and heritage.
@@ -142,7 +142,7 @@ Open `http://localhost:3000` (Public PWA) and `http://localhost:3000/admin` (Adm
 
 ## Migrating to a New Firebase Account (Zero-Glitch Portability)
 
-If you ever want to transfer TirthPrabhaVani to a new Firebase Console login:
+If you ever want to transfer DivyaPrabhaVani to a new Firebase Console login:
 1. Export all content from the old project:
    ```bash
    npm run db:export
@@ -165,9 +165,9 @@ If you ever want to transfer TirthPrabhaVani to a new Firebase Console login:
 
 1. Push this repository to **GitHub**.
 2. Connect the GitHub repo to **Firebase App Hosting** (or **Vercel**) and add the `.env` variables in the hosting dashboard.
-3. Register your domain (e.g., `tirthprabhavani.in`) via Cloudflare, GoDaddy, Namecheap, or BigRock.
+3. Register your domain (e.g., `divyaprabhavani.in`) via Cloudflare, GoDaddy, Namecheap, or BigRock.
 4. Add the custom domain in App Hosting / Vercel and paste the provided `A` / `CNAME` / `TXT` DNS records into your domain registrar — HTTPS activates automatically.
-5. Verify the domain in **Google Search Console** and submit `https://tirthprabhavani.in/sitemap.xml`.
+5. Verify the domain in **Google Search Console** and submit `https://divyaprabhavani.in/sitemap.xml`.
 
 ---
 

@@ -10,7 +10,7 @@ import {
 
 async function seed() {
   const { db } = initAdmin();
-  console.log("Seeding TirthPrabhaVani starter data into Firestore...");
+  console.log("Seeding DivyaPrabhaVani starter data into Firestore...");
 
   for (const mod of STARTER_MODULES) {
     await db.collection("modules").doc(mod.id).set(mod, { merge: true });

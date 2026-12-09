@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // =============================================================================
-// TirthPrabhaVani (तीर्थ प्रभा वाणी) — Cloud Firestore Security Rules (Prototype)
+// DivyaPrabhaVani (दिव्य प्रभा वाणी) — Cloud Firestore Security Rules (Prototype)
 // =============================================================================
 //
 // Assumed Data Model (matches src/lib/schemas/spiritual.ts)

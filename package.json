@@ -1,8 +1,8 @@
 {
-  "name": "tirthprabhavani",
+  "name": "divyaprabhavani",
   "version": "0.1.0",
   "private": true,
-  "description": "TirthPrabhaVani (तीर्थ प्रभा वाणी) — Mobile-first Spiritual Progressive Web App & Portable Firebase CMS",
+  "description": "DivyaPrabhaVani (दिव्य प्रभा वाणी) — Mobile-first Spiritual Progressive Web App & Portable Firebase CMS",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",

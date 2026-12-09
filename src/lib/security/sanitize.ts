@@ -1,5 +1,5 @@
 /**
- * Security utilities for TirthPrabhaVani (तीर्थ प्रभा वाणी)
+ * Security utilities for DivyaPrabhaVani (दिव्य प्रभा वाणी)
  */
 
 /** Safely serializes JSON-LD for inline <script type="application/ld+json">, preventing </script> breakout XSS */

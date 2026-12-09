@@ -67,7 +67,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -79,7 +79,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "महात्मा बसवेश्वर वचन साहित्य परंपरा" }],
     },
     seo: {
-      metaTitle: { hi: "महात्मा बसवेश्वर — कायकवे कैलास और अनुभव मंडप प्रसंग | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "महात्मा बसवेश्वर — कायकवे कैलास और अनुभव मंडप प्रसंग | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "जगद्गुरु बसवेश्वर महाराज का 'कायकवे कैलास' प्रसंग, दया धर्म वचन और हिंदी भावार्थ।" },
       keywords: ["बसवेश्वर प्रसंग", "कायकवे कैलास", "अनुभव मंडप", "मनोहर प्रसंग"],
     },
@@ -147,7 +147,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -159,7 +159,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "श्री ज्ञानेश्वरी — पसायदान (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संत ज्ञानेश्वर महाराज — पसायदान प्रसंग और हिंदी अर्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संत ज्ञानेश्वर महाराज — पसायदान प्रसंग और हिंदी अर्थ | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "संत ज्ञानेश्वर महाराज के विश्व-कल्याणकारी पसायदान का पावन प्रसंग और सरल हिंदी भावार्थ।" },
       keywords: ["संत ज्ञानेश्वर", "पसायदान हिंदी अर्थ", "मनोहर प्रसंग"],
     },
@@ -228,7 +228,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -240,7 +240,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "कबीर ग्रंथावली (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संत कबीर दास — ढाई आखर प्रेम का प्रसंग और साखी अर्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संत कबीर दास — ढाई आखर प्रेम का प्रसंग और साखी अर्थ | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "संत कबीर दास के प्रसिद्ध दोहे और काशी का प्रेरणादायक प्रसंग सरल हिंदी भावार्थ के साथ।" },
       keywords: ["संत कबीर दोहे", "ढाई आखर प्रेम का", "मनोहर प्रसंग"],
     },
@@ -299,7 +299,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -311,7 +311,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "मीराबाई पदावली (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संत मीराबाई — पायो जी मैंने राम रतन धन पायो प्रसंग | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संत मीराबाई — पायो जी मैंने राम रतन धन पायो प्रसंग | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "संत मीराबाई का अनन्य भक्ति प्रसंग और प्रसिद्ध पद 'पायो जी मैंने राम रतन धन पायो' का हिंदी अर्थ।" },
       keywords: ["संत मीराबाई", "पायो जी मैंने राम रतन धन पायो", "मनोहर प्रसंग"],
     },
@@ -370,7 +370,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -382,7 +382,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "संत रविदास वाणी परंपरा (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संत रविदास — मन चंगा तो कठौती में गंगा प्रसंग एवं पद | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संत रविदास — मन चंगा तो कठौती में गंगा प्रसंग एवं पद | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "संत रविदास महाराज का प्रसिद्ध प्रसंग और 'प्रभु जी तुम चंदन हम पानी' का सरल हिंदी अर्थ।" },
       keywords: ["संत रविदास प्रसंग", "मन चंगा तो कठौती में गंगा", "मनोहर प्रसंग"],
     },
@@ -441,7 +441,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -453,7 +453,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "श्रीरामचरितमानस — बालकांड (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "गोस्वामी तुलसीदास — सीय राम मय सब जग जानी प्रसंग | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "गोस्वामी तुलसीदास — सीय राम मय सब जग जानी प्रसंग | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "गोस्वामी तुलसीदास द्वारा लोकभाषा में श्रीरामचरितमानस की रचना का प्रेरणादायक प्रसंग।" },
       keywords: ["गोस्वामी तुलसीदास प्रसंग", "रामचरितमानस", "मनोहर प्रसंग"],
     },
@@ -512,7 +512,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -524,7 +524,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "मनीषा पंचकम् — आदि गुरु शंकराचार्य (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "आदि गुरु शंकराचार्य — मनीषा पंचकम् और काशी प्रसंग | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "आदि गुरु शंकराचार्य — मनीषा पंचकम् और काशी प्रसंग | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "आदि गुरु शंकराचार्य का प्रसिद्ध काशी प्रसंग, मनीषा पंचकम् का संदेश और चार मठों की स्थापना।" },
       keywords: ["आदि शंकराचार्य प्रसंग", "मनीषा पंचकम्", "अद्वैत दर्शन", "मनोहर प्रसंग"],
     },
@@ -583,7 +583,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -595,7 +595,7 @@ export const EXTRA_MANOHAR_PRASANG: ContentItem[] = [
       sources: [{ title: "श्री रामकृष्ण कथामृत एवं कठोपनिषद १.३.१४" }],
     },
     seo: {
-      metaTitle: { hi: "स्वामी विवेकानंद एवं श्री रामकृष्ण परमहंस — जीव ही शिव है प्रसंग | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "स्वामी विवेकानंद एवं श्री रामकृष्ण परमहंस — जीव ही शिव है प्रसंग | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "दक्षिणेश्वर का प्रसिद्ध प्रसंग जिसमें श्री रामकृष्ण परमहंस ने स्वामी विवेकानंद को शिव-भाव से जीव-सेवा का मंत्र दिया।" },
       keywords: ["स्वामी विवेकानंद प्रसंग", "रामकृष्ण परमहंस", "जीव ही शिव है", "मनोहर प्रसंग"],
     },

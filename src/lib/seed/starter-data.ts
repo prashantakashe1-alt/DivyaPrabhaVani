@@ -496,7 +496,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -508,11 +508,11 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पारंपरिक अवधी पाठ — गोस्वामी तुलसीदास (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संपूर्ण श्री हनुमान चालीसा हिंदी में — ४० चौपाइयाँ एवं भावार्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संपूर्ण श्री हनुमान चालीसा हिंदी में — ४० चौपाइयाँ एवं भावार्थ | दिव्य प्रभा वाणी" },
       metaDescription: {
         hi: "संपूर्ण श्री हनुमान चालीसा (दोनों दोहे, सभी ४० चौपाइयाँ और समापन दोहा) शुद्ध हिंदी पाठ, सरल भावार्थ और रात्रि पठन मोड के साथ।",
       },
-      keywords: ["हनुमान चालीसा", "संपूर्ण हनुमान चालीसा", "Hanuman Chalisa Hindi", "तीर्थ प्रभा वाणी"],
+      keywords: ["हनुमान चालीसा", "संपूर्ण हनुमान चालीसा", "Hanuman Chalisa Hindi", "दिव्य प्रभा वाणी"],
     },
     createdAt: NOW,
     updatedAt: NOW,
@@ -703,7 +703,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -715,7 +715,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "अथर्ववेदीय श्रीगणपत्यथर्वशीर्षोपनिषत् (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संपूर्ण श्री गणपति अथर्वशीर्ष — संस्कृत पाठ, फलश्रुति एवं हिंदी अर्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संपूर्ण श्री गणपति अथर्वशीर्ष — संस्कृत पाठ, फलश्रुति एवं हिंदी अर्थ | दिव्य प्रभा वाणी" },
       metaDescription: {
         hi: "संपूर्ण श्री गणपति अथर्वशीर्ष का शुद्ध संस्कृत पाठ (शांति पाठ, १० मुख्य मंत्र एवं फलश्रुति) और सरल हिंदी भावार्थ पढ़ें।",
       },
@@ -809,7 +809,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -821,7 +821,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पारंपरिक हिंदी आरती संग्रह (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "संपूर्ण श्री गणेश आरती (जय गणेश देवा) — हिंदी पाठ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संपूर्ण श्री गणेश आरती (जय गणेश देवा) — हिंदी पाठ | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "जय गणेश देवा आरती का संपूर्ण शुद्ध हिंदी पाठ एवं सरल भावार्थ।" },
       keywords: ["गणेश आरती", "जय गणेश देवा", "Aarti Hindi"],
     },
@@ -933,7 +933,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -945,7 +945,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पारंपरिक श्री हनुमान आरती (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "आरती कीजै हनुमान लला की — संपूर्ण हिंदी पाठ एवं भावार्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "आरती कीजै हनुमान लला की — संपूर्ण हिंदी पाठ एवं भावार्थ | दिव्य प्रभा वाणी" },
       metaDescription: {
         hi: "संपूर्ण श्री हनुमान आरती (आरती कीजै हनुमान लला की) शुद्ध हिंदी पाठ, केवल पाठ मोड और सरल भावार्थ के साथ पढ़ें।",
       },
@@ -1073,7 +1073,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1085,9 +1085,9 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पंडित श्रद्धाराम फिल्लौरी रचित पारंपरिक आरती (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "ॐ जय जगदीश हरे — संपूर्ण आरती हिंदी में व भावार्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "ॐ जय जगदीश हरे — संपूर्ण आरती हिंदी में व भावार्थ | दिव्य प्रभा वाणी" },
       metaDescription: {
-        hi: "संपूर्ण 'ॐ जय जगदीश हरे' आरती (सभी ८ पद) शुद्ध हिंदी पाठ और सरल भावार्थ के साथ तीर्थ प्रभा वाणी पर पढ़ें।",
+        hi: "संपूर्ण 'ॐ जय जगदीश हरे' आरती (सभी ८ पद) शुद्ध हिंदी पाठ और सरल भावार्थ के साथ दिव्य प्रभा वाणी पर पढ़ें।",
       },
       keywords: ["ॐ जय जगदीश हरे", "Om Jai Jagdish Hare Hindi", "विष्णु आरती"],
     },
@@ -1157,7 +1157,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1169,7 +1169,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "समर्थ रामदास स्वामी विरचित पारंपरिक आरती (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "सुखकर्ता दुःखहर्ता (श्री गणपति आरती) — मूल पाठ व हिंदी अर्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "सुखकर्ता दुःखहर्ता (श्री गणपति आरती) — मूल पाठ व हिंदी अर्थ | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "समर्थ रामदास स्वामी विरचित 'सुखकर्ता दुःखहर्ता' श्री गणपति आरती का शुद्ध पाठ एवं सरल हिंदी भावार्थ।" },
       keywords: ["सुखकर्ता दुःखहर्ता", "गणपति आरती", "Sukhkarta Dukhharta Hindi"],
     },
@@ -1239,7 +1239,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1251,7 +1251,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पारंपरिक हिंदी गणेश आरती (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "शेंदूर लाल चढ़ायो (श्री गणेश हिंदी आरती) — शुद्ध पाठ व अर्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "शेंदूर लाल चढ़ायो (श्री गणेश हिंदी आरती) — शुद्ध पाठ व अर्थ | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "पारंपरिक हिंदी श्री गणेश आरती 'शेंदूर लाल चढ़ायो' शुद्ध पाठ एवं सरल भावार्थ के साथ।" },
       keywords: ["शेंदूर लाल चढ़ायो", "गणेश हिंदी आरती", "Shendur Lal Chadhayo"],
     },
@@ -1329,7 +1329,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1341,7 +1341,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "महात्मा बसवेश्वर भक्ति परंपरा एवं वचन साहित्य" }],
     },
     seo: {
-      metaTitle: { hi: "जगद्गुरु श्री बसवेश्वर महाराज आरती — शुद्ध पाठ व हिंदी भावार्थ | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "जगद्गुरु श्री बसवेश्वर महाराज आरती — शुद्ध पाठ व हिंदी भावार्थ | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "महात्मा बसवेश्वर महाराज (बसवण्णा) की पावन आरती, 'कायकवे कैलास' संदेश और सरल हिंदी भावार्थ।" },
       keywords: ["बसवेश्वर महाराज आरती", "Basaveshwar Aarti", "बसवण्णा आरती"],
     },
@@ -1401,7 +1401,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1413,7 +1413,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "ऋग्वेद ३.६२.१० (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "श्री गायत्री मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ एवं जप विधि | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री गायत्री मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ एवं जप विधि | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "ऋग्वेद ३.६२.१० का पावन गायत्री मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ और प्रातः जप विधि।" },
       keywords: ["गायत्री मंत्र", "Gayatri Mantra Hindi", "वैदिक मंत्र"],
     },
@@ -1478,7 +1478,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1490,7 +1490,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "ऋग्वेद ७.५९.१२ (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "श्री महामृत्युंजय मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ व विधि | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री महामृत्युंजय मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ व विधि | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "ऋग्वेद ७.५९.१२ का पावन महामृत्युंजय मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ और जप विधि।" },
       keywords: ["महामृत्युंजय मंत्र", "Mahamrityunjaya Mantra Hindi", "शिव मंत्र"],
     },
@@ -1554,7 +1554,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1566,7 +1566,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "गणपति अथर्वशीर्ष एवं पारंपरिक गणेश वंदना (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "श्री गणेश मंत्र — वक्रतुण्ड महाकाय एवं ॐ गं गणपतये नमः | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री गणेश मंत्र — वक्रतुण्ड महाकाय एवं ॐ गं गणपतये नमः | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "श्री गणेश वंदना एवं बीज मंत्र का शुद्ध संस्कृत पाठ, हिंदी भावार्थ और प्रातः जप विधि।" },
       keywords: ["गणेश मंत्र", "वक्रतुण्ड महाकाय", "Ganesh Mantra Hindi"],
     },
@@ -1630,7 +1630,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1642,7 +1642,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "नवग्रह स्तोत्र — सूर्य स्तुति (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "श्री सूर्य मंत्र — ॐ घृणिः सूर्याय नमः एवं सूर्य स्तुति | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री सूर्य मंत्र — ॐ घृणिः सूर्याय नमः एवं सूर्य स्तुति | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "प्रातः सूर्य अर्घ्य और सूर्य वंदना मंत्र का शुद्ध संस्कृत पाठ व सरल हिंदी भावार्थ।" },
       keywords: ["सूर्य मंत्र", "Surya Mantra Hindi", "अरुणोदय पाठ"],
     },
@@ -1697,7 +1697,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1709,7 +1709,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "पारंपरिक कुबेर उपासना मंत्र (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "श्री कुबेर मंत्र — शुद्ध संस्कृत पाठ, हिंदी भावार्थ व जप विधि | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री कुबेर मंत्र — शुद्ध संस्कृत पाठ, हिंदी भावार्थ व जप विधि | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "पारंपरिक श्री कुबेर मंत्र का शुद्ध संस्कृत पाठ, सरल हिंदी अर्थ और संध्या जप विधि।" },
       keywords: ["कुबेर मंत्र", "Kuber Mantra Hindi", "संध्या मंत्र"],
     },
@@ -1774,7 +1774,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1786,7 +1786,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "श्री महालक्ष्म्यष्टकम् एवं पारंपरिक लक्ष्मी मंत्र (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "श्री महालक्ष्मी मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ व विधि | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री महालक्ष्मी मंत्र — शुद्ध संस्कृत पाठ, हिंदी अर्थ व विधि | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "माँ महालक्ष्मी की पावन स्तुति एवं मंत्र का शुद्ध संस्कृत पाठ और सरल हिंदी भावार्थ।" },
       keywords: ["महालक्ष्मी मंत्र", "लक्ष्मी मंत्र हिंदी", "Mahalakshmi Mantra Hindi"],
     },
@@ -1861,7 +1861,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1873,7 +1873,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "बृहदारण्यक उपनिषद एवं शुक्ल यजुर्वेद (Public Domain)" }],
     },
     seo: {
-      metaTitle: { hi: "वैदिक शांति मंत्र — असतो मा सद्गमय, सर्वे भवन्तु सुखिनः व द्यौः शान्तिः | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "वैदिक शांति मंत्र — असतो मा सद्गमय, सर्वे भवन्तु सुखिनः व द्यौः शान्तिः | दिव्य प्रभा वाणी" },
       metaDescription: {
         hi: "संध्या के समय जपे जाने वाले तीन पावन वैदिक शांति मंत्रों का शुद्ध संस्कृत पाठ व सरल हिंदी भावार्थ।",
       },
@@ -1946,7 +1946,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -1958,7 +1958,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "श्री तुकाराम महाराज गाथा परंपरा" }],
     },
     seo: {
-      metaTitle: { hi: "संत तुकाराम महाराज — सच्चे साधु की पहचान (मनोहर प्रसंग) | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संत तुकाराम महाराज — सच्चे साधु की पहचान (मनोहर प्रसंग) | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "संत तुकाराम महाराज के प्रसिद्ध अभंग 'जे का रंजले गांजले' का प्रेरणादायक प्रसंग और भावार्थ।" },
       keywords: ["संत तुकाराम प्रसंग", "मनोहर प्रसंग", "वारकरी संत"],
     },
@@ -2018,7 +2018,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2030,7 +2030,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
       sources: [{ title: "श्री गजानन महाराज संस्थान, शेगांव परंपरा" }],
     },
     seo: {
-      metaTitle: { hi: "श्री संत गजानन महाराज — अन्न सम्मान एवं सेवा प्रसंग | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री संत गजानन महाराज — अन्न सम्मान एवं सेवा प्रसंग | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "शेगांव के श्री संत गजानन महाराज के जीवन का पावन प्रसंग और 'गण गण गणात बोते' का अर्थ।" },
       keywords: ["गजानन महाराज प्रसंग", "गण गण गणात बोते", "मनोहर प्रसंग"],
     },
@@ -2094,7 +2094,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2114,7 +2114,7 @@ export const STARTER_TEMPLES: Temple[] = [
       ],
     },
     seo: {
-      metaTitle: { hi: "श्री त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर, नाशिक — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर, नाशिक — इतिहास एवं दर्शन | दिव्य प्रभा वाणी" },
       metaDescription: {
         hi: "त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर का प्रमाणित इतिहास, पौराणिक मान्यता, स्थापत्य और दर्शन जानकारी हिंदी में।",
       },
@@ -2173,7 +2173,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2190,7 +2190,7 @@ export const STARTER_TEMPLES: Temple[] = [
       ],
     },
     seo: {
-      metaTitle: { hi: "श्री संत गजानन महाराज मंदिर, शेगांव — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री संत गजानन महाराज मंदिर, शेगांव — इतिहास एवं दर्शन | दिव्य प्रभा वाणी" },
       metaDescription: {
         hi: "शेगांव स्थित श्री गजानन महाराज समाधि मंदिर का इतिहास, मान्यताएँ और दर्शन जानकारी हिंदी में।",
       },
@@ -2249,7 +2249,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2266,7 +2266,7 @@ export const STARTER_TEMPLES: Temple[] = [
       ],
     },
     seo: {
-      metaTitle: { hi: "श्री केदारनाथ ज्योतिर्लिंग मंदिर, उत्तराखंड — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री केदारनाथ ज्योतिर्लिंग मंदिर, उत्तराखंड — इतिहास एवं दर्शन | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "उत्तराखंड स्थित श्री केदारनाथ मंदिर का प्रमाणित इतिहास, पौराणिक मान्यता और यात्रा जानकारी।" },
       keywords: ["केदारनाथ मंदिर", "Kedarnath Temple Hindi", "चारधाम उत्तराखंड"],
     },
@@ -2313,7 +2313,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2327,7 +2327,7 @@ export const STARTER_TEMPLES: Temple[] = [
       ],
     },
     seo: {
-      metaTitle: { hi: "श्री काशी विश्वनाथ मंदिर, वाराणसी — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री काशी विश्वनाथ मंदिर, वाराणसी — इतिहास एवं दर्शन | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "वाराणसी स्थित श्री काशी विश्वनाथ ज्योतिर्लिंग का प्रमाणित इतिहास, मान्यताएँ और दर्शन जानकारी।" },
       keywords: ["काशी विश्वनाथ मंदिर", "Kashi Vishwanath Hindi", "वाराणसी तीर्थ"],
     },
@@ -2373,7 +2373,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2385,7 +2385,7 @@ export const STARTER_TEMPLES: Temple[] = [
       sources: [{ title: "श्री सोमनाथ ट्रस्ट (आधिकारिक वेबसाइट)", url: "https://somnath.org/" }],
     },
     seo: {
-      metaTitle: { hi: "श्री सोमनाथ ज्योतिर्लिंग मंदिर, गुजरात — इतिहास एवं दर्शन | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री सोमनाथ ज्योतिर्लिंग मंदिर, गुजरात — इतिहास एवं दर्शन | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "गुजरात के प्रथम ज्योतिर्लिंग श्री सोमनाथ मंदिर का प्रमाणित इतिहास, स्थापत्य और दर्शन जानकारी।" },
       keywords: ["सोमनाथ मंदिर", "Somnath Temple Hindi", "गुजरात तीर्थ"],
     },
@@ -2431,7 +2431,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2443,7 +2443,7 @@ export const STARTER_TEMPLES: Temple[] = [
       sources: [{ title: "तमिलनाडु HR&CE आधिकारिक मंदिर पोर्टल", url: "https://rameswaramramanathar.hrce.tn.gov.in/" }],
     },
     seo: {
-      metaTitle: { hi: "श्री रामनाथस्वामी मंदिर, रामेश्वरम (तमिलनाडु) — इतिहास व दर्शन | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री रामनाथस्वामी मंदिर, रामेश्वरम (तमिलनाडु) — इतिहास व दर्शन | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "तमिलनाडु स्थित श्री रामेश्वरम ज्योतिर्लिंग का प्रमाणित इतिहास, स्थापत्य और दर्शन जानकारी हिंदी में।" },
       keywords: ["रामेश्वरम मंदिर", "Rameswaram Temple Hindi", "तमिलनाडु तीर्थ"],
     },
@@ -2489,7 +2489,7 @@ export const STARTER_TEMPLES: Temple[] = [
     },
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2501,7 +2501,7 @@ export const STARTER_TEMPLES: Temple[] = [
       sources: [{ title: "कर्नाटक पर्यटन एवं कुडलसंगम विकास बोर्ड अभिलेख", url: "https://karnatakatourism.org/" }],
     },
     seo: {
-      metaTitle: { hi: "श्री कुडलसंगम, कर्नाटक — जगद्गुरु बसवेश्वर तीर्थ इतिहास | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "श्री कुडलसंगम, कर्नाटक — जगद्गुरु बसवेश्वर तीर्थ इतिहास | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "कर्नाटक के कुडलसंगम स्थित संगमनाथ मंदिर और महात्मा बसवेश्वर ऐक्य स्थल का इतिहास व दर्शन जानकारी।" },
       keywords: ["कुडलसंगम", "बसवेश्वर तीर्थ", "Kudalasangama Karnataka Hindi"],
     },
@@ -2537,7 +2537,7 @@ export const STARTER_SAINTS: Saint[] = [
     ],
     verification: {
       isVerified: true,
-      verifiedBy: "TirthPrabhaVani Editorial",
+      verifiedBy: "DivyaPrabhaVani Editorial",
       verifiedAt: NOW,
       checklist: {
         versesChecked: true,
@@ -2549,7 +2549,7 @@ export const STARTER_SAINTS: Saint[] = [
       sources: [{ title: "श्री तुकाराम महाराज गाथा (पारंपरिक संस्करण)" }],
     },
     seo: {
-      metaTitle: { hi: "संत तुकाराम महाराज — जीवन परिचय एवं उपदेश | तीर्थ प्रभा वाणी" },
+      metaTitle: { hi: "संत तुकाराम महाराज — जीवन परिचय एवं उपदेश | दिव्य प्रभा वाणी" },
       metaDescription: { hi: "जगद्गुरु संत तुकाराम महाराज का संक्षिप्त जीवन परिचय और प्रमुख शिक्षाएँ हिंदी में।" },
       keywords: ["संत तुकाराम महाराज", "वारकरी संत", "अभंग"],
     },
