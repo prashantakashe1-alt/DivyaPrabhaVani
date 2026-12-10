@@ -72,7 +72,13 @@ export function buildWebsiteAndOrgJsonLd() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME_FULL,
-      alternateName: [SITE_NAME_HI, SITE_NAME_EN],
+      alternateName: [
+        SITE_NAME_HI,
+        SITE_NAME_EN,
+        "Divya Prabha Vani",
+        "divyaprabhavani",
+        "divyaprabhavani.com",
+      ],
       url: `${SITE_URL}/`,
       inLanguage: "hi-IN",
       description:
@@ -87,6 +93,12 @@ export function buildWebsiteAndOrgJsonLd() {
       "@context": "https://schema.org",
       "@type": "Organization",
       name: SITE_NAME_FULL,
+      alternateName: [
+        SITE_NAME_HI,
+        SITE_NAME_EN,
+        "Divya Prabha Vani",
+        "divyaprabhavani",
+      ],
       url: `${SITE_URL}/`,
       email: SITE_CONTACT_EMAIL,
       logo: `${SITE_URL}/icon.svg`,
