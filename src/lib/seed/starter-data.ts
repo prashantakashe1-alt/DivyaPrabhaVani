@@ -9,6 +9,7 @@ import type {
 import { EXTRA_MANOHAR_PRASANG } from "@/lib/seed/manohar-prasang-data";
 import { EXTRA_DEVOTIONAL_CONTENTS } from "@/lib/seed/extra-devotional-data";
 import { EXTRA_SANDHYA_CONTENTS } from "@/lib/seed/extra-sandhya-data";
+import { VISHNU_SAHASRANAMA_FULL } from "@/lib/seed/vishnu-sahasranama-data";
 import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 import { EXTRA_PAN_INDIA_TEMPLES } from "@/lib/seed/extra-temples-data";
 import { MORE_PAN_INDIA_TEMPLES } from "@/lib/seed/more-temples-data";
@@ -2072,6 +2073,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     updatedAt: NOW,
     publishedAt: NOW,
   },
+  VISHNU_SAHASRANAMA_FULL,
   ...EXTRA_DEVOTIONAL_CONTENTS,
   ...EXTRA_SANDHYA_CONTENTS,
   ...EXTRA_MANOHAR_PRASANG,

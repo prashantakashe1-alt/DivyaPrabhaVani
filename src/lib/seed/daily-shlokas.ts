@@ -343,8 +343,8 @@ export const DAILY_SHLOKAS: DailyShlokaEntry[] = [
     reflection:
       "बाहर चाहे जितनी व्यस्तता हो, भीतर भगवान विष्णु के शांत स्वरूप का स्मरण मन को स्थिर रखता है।",
     source: "श्री विष्णु सहस्रनाम ध्यानम्",
-    featuredHref: "/stotra/vishnu-sahasranama-sankshipta",
-    featuredLabel: "विष्णु सहस्रनाम पाठ पढ़ें",
+    featuredHref: "/stotra/vishnu-sahasranama",
+    featuredLabel: "संपूर्ण विष्णु सहस्रनाम पढ़ें",
   },
   {
     id: 30,
