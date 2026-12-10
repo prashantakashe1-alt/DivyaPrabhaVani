@@ -74,7 +74,7 @@ const HOME_FAQS = [
   {
     question: "दिव्य प्रभा वाणी (DivyaPrabhaVani) क्या है और इसके ६ प्रमुख स्तंभ कौन-से हैं?",
     answer:
-      "दिव्य प्रभा वाणी (divyaprabhavani.com) हिंदी, मराठी और अंग्रेज़ी में उपलब्ध एक शांत, विज्ञापन-मुक्त आध्यात्मिक मंच है। इसके ६ प्रमुख स्तंभ हैं: (१) अरुणोदय पाठ — चालीसा, स्तोत्र, मंत्र व ३१ दैनिक श्लोक, (२) संध्या दीप — १६ पारंपरिक आरतियाँ व संध्या प्रार्थना, (३) तीर्थप्रभा — ४० पावन भारतीय मंदिरों का इतिहास (१२ ज्योतिर्लिंग एवं ८ अष्टविनायक), (४) मनोहर संग्रह — संतों के प्रेरक प्रसंग, (५) ध्यान एवं श्वास साधना — श्वास अभ्यास, ध्यान टाइमर व १०८ जप माला, तथा (६) बाल संस्कार — बाल श्लोक, सद्गुण, नीति-कथाएँ, पर्व और प्रश्नोत्तरी खेल।",
+      "दिव्य प्रभा वाणी (divyaprabhavani.com) हिंदी, मराठी और अंग्रेज़ी में उपलब्ध एक शांत, विज्ञापन-मुक्त आध्यात्मिक मंच है। इसके ६ प्रमुख स्तंभ हैं: (१) अरुणोदय पाठ — चालीसा, स्तोत्र, मंत्र व दैनिक श्लोक संग्रह, (२) संध्या दीप — पारंपरिक आरतियाँ व संध्या प्रार्थना, (३) तीर्थप्रभा — भारत के पावन मंदिरों का इतिहास (१२ ज्योतिर्लिंग एवं ८ अष्टविनायक सहित), (४) मनोहर संग्रह — संतों के प्रेरक प्रसंग, (५) ध्यान एवं श्वास साधना — श्वास अभ्यास, ध्यान टाइमर व १०८ जप माला, तथा (६) बाल संस्कार — बाल श्लोक, सद्गुण, नीति-कथाएँ, पर्व और प्रश्नोत्तरी खेल।",
   },
   {
     question: "क्या दिव्य प्रभा वाणी पर पाठ पढ़ने या जप माला उपयोग करने के लिए लॉगिन आवश्यक है?",
@@ -286,10 +286,10 @@ export default async function HomePage() {
                 श्लोक • सद्गुण • नीति-कथाएँ • पर्व • क्विज़
               </p>
               <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-                बाल संस्कार (४० पाठ + क्विज़)
+                बाल संस्कार एवं प्रश्नोत्तरी
               </h3>
               <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                बच्चों के लिए १० श्लोक, अच्छी आदतें, कथाएँ, पर्व और रोचक प्रश्नोत्तरी खेल।
+                बच्चों के लिए दैनिक बाल श्लोक, अच्छी आदतें, कथाएँ, पर्व और प्रश्नोत्तरी खेल।
               </p>
             </div>
             <ArrowRight className="w-5 h-5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
@@ -386,7 +386,7 @@ export default async function HomePage() {
       <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-3" aria-label="दिव्य प्रभा वाणी के बारे में">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] uppercase tracking-wider font-medium" style={{ color: "var(--accent-brass)" }}>
+            <p className="text-[11px] tracking-wider font-medium" style={{ color: "var(--accent-brass)" }}>
               About DivyaPrabhaVani · divyaprabhavani.com
             </p>
             <h2 className="font-pothi text-xl sm:text-2xl" style={{ color: "var(--ink-primary)" }}>
@@ -404,9 +404,9 @@ export default async function HomePage() {
 
         <p className="text-xs sm:text-sm leading-relaxed text-justify" style={{ color: "var(--ink-secondary)" }}>
           <strong>दिव्य प्रभा वाणी (DivyaPrabhaVani)</strong> हिंदी, मराठी और अंग्रेज़ी भाषा में बिना लॉगिन व विज्ञापन के चलने वाला एक शांत आध्यात्मिक मंच है। इसके ६ प्रमुख स्तंभ हैं —{" "}
-          <Link href="/arunodaya" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>अरुणोदय पाठ</Link> (चालीसा, स्तोत्र, मंत्र व ३१ दैनिक श्लोक),{" "}
-          <Link href="/sandhya-deep" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>संध्या दीप</Link> (१६ पारंपरिक आरतियाँ व संध्या प्रार्थना),{" "}
-          <Link href="/temples" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>तीर्थप्रभा</Link> (४० भारतीय मंदिर — १२ ज्योतिर्लिंग व ८ अष्टविनायक),{" "}
+          <Link href="/arunodaya" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>अरुणोदय पाठ</Link> (चालीसा, स्तोत्र, मंत्र व दैनिक श्लोक),{" "}
+          <Link href="/sandhya-deep" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>संध्या दीप</Link> (पारंपरिक आरतियाँ व संध्या प्रार्थना),{" "}
+          <Link href="/temples" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>तीर्थप्रभा</Link> (भारत के प्रमुख मंदिर — १२ ज्योतिर्लिंग व ८ अष्टविनायक सहित),{" "}
           <Link href="/manohar" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>मनोहर संग्रह</Link> (संतों के प्रेरक प्रसंग),{" "}
           <Link href="/dhyan" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>ध्यान एवं श्वास साधना</Link> (श्वास अभ्यास, ध्यान टाइमर व १०८ जप माला) तथा{" "}
           <Link href="/bal-sanskar" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>बाल संस्कार</Link> (बाल श्लोक, सद्गुण, नीति-कथाएँ, पर्व व प्रश्नोत्तरी खेल)।

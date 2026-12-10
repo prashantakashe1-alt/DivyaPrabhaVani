@@ -42,7 +42,7 @@ export function DailyShlokaHero() {
       }}
     >
       <p
-        className="text-xs tracking-[0.2em] uppercase mb-3"
+        className="text-xs tracking-[0.2em] mb-3"
         style={{ color: "var(--accent-brass)" }}
       >
         {t("todayMantraHeader")}
