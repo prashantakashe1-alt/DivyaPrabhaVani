@@ -258,7 +258,7 @@ export function BalSanskarExplorer() {
                           </div>
                         )}
 
-                        <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                        <p className="text-sm leading-relaxed text-justify" style={{ color: "var(--ink-secondary)" }}>
                           {item.summary}
                         </p>
 
@@ -267,11 +267,11 @@ export function BalSanskarExplorer() {
                             className="pt-3 border-t space-y-2.5 text-sm"
                             style={{ borderColor: "var(--border-subtle)" }}
                           >
-                            <p className="leading-relaxed" style={{ color: "var(--ink-primary)" }}>
+                            <p className="leading-relaxed text-justify" style={{ color: "var(--ink-primary)" }}>
                               {item.body}
                             </p>
                             <div
-                              className="rounded-xl p-3 sandal-surface text-xs sm:text-sm"
+                              className="rounded-xl p-3 sandal-surface text-xs sm:text-sm text-justify"
                               style={{ color: "var(--ink-primary)" }}
                             >
                               <span className="font-semibold" style={{ color: "var(--accent-kumkum)" }}>

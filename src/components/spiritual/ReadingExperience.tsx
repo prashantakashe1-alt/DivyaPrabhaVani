@@ -422,7 +422,7 @@ function BlockRenderer({
 
           {showMeaning && meaning && (
             <div
-              className="pt-4 border-t text-lg sm:text-xl leading-relaxed"
+              className="pt-4 border-t text-lg sm:text-xl leading-relaxed text-justify"
               style={{
                 borderColor: "var(--border-subtle)",
                 color: "var(--ink-secondary)",
@@ -455,7 +455,7 @@ function BlockRenderer({
               {heading}
             </h2>
           )}
-          <p className="text-lg leading-relaxed whitespace-pre-line" style={{ color: "var(--ink-secondary)" }}>
+          <p className="text-lg leading-relaxed whitespace-pre-line text-justify" style={{ color: "var(--ink-secondary)" }}>
             {body}
           </p>
         </section>
@@ -522,7 +522,7 @@ function BlockRenderer({
             <Sparkles className="w-4 h-4" style={{ color: "var(--accent-brass)" }} />
             {getLocalizedText(block.title, "hi")}
           </h3>
-          <p className="text-sm sm:text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+          <p className="text-sm sm:text-base leading-relaxed text-justify" style={{ color: "var(--ink-secondary)" }}>
             {getLocalizedText(block.body, "hi")}
           </p>
         </aside>
