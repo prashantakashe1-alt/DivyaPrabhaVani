@@ -44,6 +44,9 @@ export function SiteFooter() {
             <Link href="/library" className="hover:underline">
               {t("navSearchAll")}
             </Link>
+            <Link href="/about" className="hover:underline">
+              {t("navAbout")}
+            </Link>
             <Link href="/contact" className="hover:underline">
               {t("navContact")}
             </Link>
