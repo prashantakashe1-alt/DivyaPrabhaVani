@@ -66,6 +66,7 @@ export default async function TempleDetailPage({
 
   const name = getLocalizedText(temple.name, "hi");
   const canonicalPath = `/temples/${temple.slug}`;
+  const heroPhotoUrl = temple.heroImage?.externalUrl || temple.heroImage?.publicPath;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -74,6 +75,7 @@ export default async function TempleDetailPage({
       alternateName: temple.name.en,
       description: getLocalizedText(temple.summary, "hi"),
       url: absoluteUrl(canonicalPath),
+      ...(heroPhotoUrl ? { image: heroPhotoUrl } : {}),
       inLanguage: "hi-IN",
       touristType: "Pilgrims",
       address: {
@@ -117,6 +119,46 @@ export default async function TempleDetailPage({
       </header>
 
       <OrnamentDivider symbol="❖" />
+
+      {/* Authentic Temple Photograph (Wikimedia Commons CC/PD or Devotee Real Photo) */}
+      {heroPhotoUrl && (
+        <figure className="rounded-2xl overflow-hidden pothi-card border">
+          <div className="relative aspect-[16/10] w-full overflow-hidden" style={{ backgroundColor: "var(--bg-surface)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={heroPhotoUrl}
+              alt={temple.heroImage?.alt?.hi || `${name} — वास्तविक मंदिर दर्शन`}
+              className="w-full h-full object-cover"
+            />
+            <span
+              className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-sm"
+              style={{
+                backgroundColor: "rgba(250, 246, 238, 0.9)",
+                color: "var(--accent-kumkum)",
+                border: "1px solid var(--border-subtle)",
+              }}
+            >
+              {temple.heroImage?.isRealPhoto ? "वास्तविक छायाचित्र" : "पावन दर्शन"}
+            </span>
+          </div>
+          {(temple.heroImage?.credit || temple.heroImage?.license) && (
+            <figcaption
+              className="px-4 py-2.5 text-[11px] flex flex-wrap items-center justify-between gap-2 border-t"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--ink-muted)",
+              }}
+            >
+              <span>{temple.heroImage?.alt?.hi || name}</span>
+              <span>
+                साभार: {temple.heroImage?.credit || "Wikimedia Commons"}
+                {temple.heroImage?.license ? ` · ${temple.heroImage.license}` : ""} · Wikimedia Commons
+              </span>
+            </figcaption>
+          )}
+        </figure>
+      )}
 
       {/* Documented History — Clearly Separated */}
       <section className="rounded-2xl p-5 sm:p-6 pothi-card space-y-2">

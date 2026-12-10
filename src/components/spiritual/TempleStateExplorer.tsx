@@ -368,26 +368,59 @@ export function TempleStateExplorer({ temples }: { temples: Temple[] }) {
 
       {/* Temple Cards Grid */}
       <div className="grid gap-4 sm:grid-cols-2">
-        {visibleTemples.map((temple) => (
-          <Link
-            key={temple.id}
-            href={`/temples/${temple.slug}`}
-            className="rounded-2xl p-5 pothi-card hover:shadow-sm transition-shadow space-y-2.5"
-          >
-            <div className="flex items-center gap-1.5 text-xs" style={{ color: "var(--accent-brass)" }}>
-              <MapPin className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {temple.location.city}, {temple.location.state}
-              </span>
-            </div>
-            <h4 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-              {getLocalizedText(temple.name, "hi")}
-            </h4>
-            <p className="text-xs sm:text-sm line-clamp-3" style={{ color: "var(--ink-secondary)" }}>
-              {getLocalizedText(temple.summary, "hi")}
-            </p>
-          </Link>
-        ))}
+        {visibleTemples.map((temple) => {
+          const thumbUrl = temple.heroImage?.externalUrl || temple.heroImage?.publicPath;
+          return (
+            <Link
+              key={temple.id}
+              href={`/temples/${temple.slug}`}
+              className="group rounded-2xl overflow-hidden pothi-card hover:shadow-sm transition-shadow flex flex-col"
+            >
+              {thumbUrl && (
+                <div
+                  className="relative aspect-[16/10] w-full overflow-hidden border-b"
+                  style={{
+                    backgroundColor: "var(--bg-surface)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={thumbUrl}
+                    alt={temple.heroImage?.alt?.hi || getLocalizedText(temple.name, "hi")}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                  {temple.heroImage?.isRealPhoto && (
+                    <span
+                      className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-medium"
+                      style={{
+                        backgroundColor: "rgba(250, 246, 238, 0.9)",
+                        color: "var(--accent-kumkum)",
+                      }}
+                    >
+                      वास्तविक छायाचित्र
+                    </span>
+                  )}
+                </div>
+              )}
+              <div className="p-4 sm:p-5 space-y-2 flex-1">
+                <div className="flex items-center gap-1.5 text-xs" style={{ color: "var(--accent-brass)" }}>
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {temple.location.city}, {temple.location.state}
+                  </span>
+                </div>
+                <h4 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+                  {getLocalizedText(temple.name, "hi")}
+                </h4>
+                <p className="text-xs sm:text-sm line-clamp-3" style={{ color: "var(--ink-secondary)" }}>
+                  {getLocalizedText(temple.summary, "hi")}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

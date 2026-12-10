@@ -25,6 +25,7 @@ import {
   STARTER_SAINTS,
   STARTER_TEMPLES,
 } from "@/lib/seed/starter-data";
+import { enrichTempleWithVerifiedPhoto } from "@/lib/seed/temple-wikimedia-photos";
 
 /**
  * DivyaPrabhaVani Data Repository
@@ -125,19 +126,24 @@ export async function getContentBySlug(
 }
 
 export async function getPublishedTemples(): Promise<Temple[]> {
+  const starter = STARTER_TEMPLES.filter((t) => t.status === "published").map(
+    enrichTempleWithVerifiedPhoto
+  );
   try {
     const db = getDb();
-    if (!db) return STARTER_TEMPLES.filter((t) => t.status === "published");
+    if (!db) return starter;
     const q = query(
       collection(db, "temples"),
       where("status", "==", "published"),
       orderBy("order", "asc")
     );
     const snap = await getDocs(q);
-    if (snap.empty) return STARTER_TEMPLES.filter((t) => t.status === "published");
-    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Temple, "id">) }));
+    if (snap.empty) return starter;
+    return snap.docs.map((d) =>
+      enrichTempleWithVerifiedPhoto({ id: d.id, ...(d.data() as Omit<Temple, "id">) })
+    );
   } catch {
-    return STARTER_TEMPLES.filter((t) => t.status === "published");
+    return starter;
   }
 }
 
@@ -148,16 +154,18 @@ export async function getTempleBySlug(slug: string, allowDraft = false): Promise
       const snap = await getDoc(doc(db, "temples", slug));
       if (snap.exists()) {
         const data = { id: snap.id, ...(snap.data() as Omit<Temple, "id">) };
-        if (allowDraft || data.status === "published") return data;
+        if (allowDraft || data.status === "published") {
+          return enrichTempleWithVerifiedPhoto(data);
+        }
       }
     }
   } catch {
     // Fall through
   }
-  return (
-    STARTER_TEMPLES.find((t) => t.slug === slug && (allowDraft || t.status === "published")) ??
-    null
+  const found = STARTER_TEMPLES.find(
+    (t) => t.slug === slug && (allowDraft || t.status === "published")
   );
+  return found ? enrichTempleWithVerifiedPhoto(found) : null;
 }
 
 export async function getPublishedSaints(): Promise<Saint[]> {

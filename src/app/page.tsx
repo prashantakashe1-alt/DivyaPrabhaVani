@@ -153,24 +153,30 @@ export default async function HomePage() {
           className="rounded-xl px-3 py-2.5 sandal-surface border flex items-center justify-between gap-2 transition-shadow hover:shadow-sm"
           style={{ borderColor: "var(--accent-brass)" }}
         >
-          <span className="inline-flex items-center gap-1.5 min-w-0">
-            <Sparkles className="w-4 h-4 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
-            <span className="font-pothi text-sm truncate" style={{ color: "var(--ink-primary)" }}>
-              बाल संस्कार व क्विज़
+          <div className="min-w-0 leading-tight">
+            <span className="inline-flex items-center gap-1 font-pothi text-[14px]" style={{ color: "var(--ink-primary)" }}>
+              <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+              <span>बाल संस्कार</span>
             </span>
-          </span>
+            <p className="text-[11px] mt-0.5" style={{ color: "var(--accent-kumkum)" }}>
+              श्लोक • कथा • क्विज़
+            </p>
+          </div>
           <ArrowRight className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
         </Link>
         <Link
           href="/dhyan"
           className="rounded-xl px-3 py-2.5 pothi-card flex items-center justify-between gap-2 transition-shadow hover:shadow-sm"
         >
-          <span className="inline-flex items-center gap-1.5 min-w-0">
-            <span className="text-sm leading-none shrink-0" aria-hidden="true">ॐ</span>
-            <span className="font-pothi text-sm truncate" style={{ color: "var(--ink-primary)" }}>
-              ध्यान व १०८ जप
+          <div className="min-w-0 leading-tight">
+            <span className="inline-flex items-center gap-1 font-pothi text-[14px]" style={{ color: "var(--ink-primary)" }}>
+              <span className="text-xs leading-none shrink-0" style={{ color: "var(--accent-kumkum)" }} aria-hidden="true">ॐ</span>
+              <span>ध्यान साधना</span>
             </span>
-          </span>
+            <p className="text-[11px] mt-0.5" style={{ color: "var(--accent-brass)" }}>
+              श्वास • १०८ जप माला
+            </p>
+          </div>
           <ArrowRight className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
         </Link>
       </div>
