@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/sandhya-deep`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/temples`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/manohar`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/bal-sanskar`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/dhyan`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/library`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/saints`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.8 },

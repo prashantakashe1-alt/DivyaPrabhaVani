@@ -13,6 +13,7 @@ const DESKTOP_NAV: { href: string; key: UiKey }[] = [
   { href: "/sandhya-deep", key: "navSandhya" },
   { href: "/temples", key: "navTemples" },
   { href: "/manohar", key: "navManohar" },
+  { href: "/bal-sanskar", key: "navBalSanskar" },
   { href: "/saved", key: "navSaved" },
 ];
 
@@ -77,7 +78,7 @@ export function SiteHeader() {
         </div>
 
         {/* Desktop Navigation (1024px+): keeps tablets (768px-1023px) spacious */}
-        <nav className="hidden lg:flex items-center gap-3.5 text-sm">
+        <nav className="hidden lg:flex items-center gap-2.5 xl:gap-3.5 text-[13px] xl:text-sm">
           {DESKTOP_NAV.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
