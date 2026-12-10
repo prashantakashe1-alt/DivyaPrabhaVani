@@ -13,6 +13,10 @@ const SLIDE_INTERVAL_MS = 5500;
 
 export const HOME_BANNER_SLIDES: BannerSlide[] = [
   {
+    src: "/images/deities/home-temple-pothi-banner.jpg?v=1",
+    alt: "पावन मंदिर प्रांगण, कमल सरोवर एवं प्रातःकालीन सूर्यप्रकाश में पोथी पाठ करते साधक — दिव्य प्रभा वाणी",
+  },
+  {
     src: "/images/deities/home-arunodaya-banner.jpg?v=2",
     alt: "स्वर्णिम अरुणोदय, भव्य भारतीय मंदिर शिखर, पावन नदी घाट एवं प्रज्वलित आरती थाल — दिव्य प्रभा वाणी",
   },
@@ -39,7 +43,7 @@ interface HomeBannerCarouselProps {
 }
 
 /**
- * Calm, non-clickable 5-scene devotional hero carousel for Home Page.
+ * Calm, non-clickable 6-scene devotional hero carousel for Home Page.
  * Auto-crossfades gently every 5.5s with swipe, arrows, and dot controls.
  */
 export function HomeBannerCarousel({
