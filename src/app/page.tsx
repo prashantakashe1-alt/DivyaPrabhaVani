@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import {
   SunriseVedicIcon,
   DiyaLampIcon,
@@ -145,6 +145,35 @@ export default async function HomePage() {
 
       {/* Serene Top Five-Scene Devotional Banner Carousel (Above आज का मंत्र) */}
       <HomeBannerCarousel />
+
+      {/* Mobile/Tablet First-Screen Quick Access for Pillars Not in Bottom Bar */}
+      <div className="lg:hidden grid grid-cols-2 gap-2.5" aria-label="त्वरित आध्यात्मिक प्रवेश">
+        <Link
+          href="/bal-sanskar"
+          className="rounded-xl px-3 py-2.5 sandal-surface border flex items-center justify-between gap-2 transition-shadow hover:shadow-sm"
+          style={{ borderColor: "var(--accent-brass)" }}
+        >
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <Sparkles className="w-4 h-4 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+            <span className="font-pothi text-sm truncate" style={{ color: "var(--ink-primary)" }}>
+              बाल संस्कार व क्विज़
+            </span>
+          </span>
+          <ArrowRight className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+        </Link>
+        <Link
+          href="/dhyan"
+          className="rounded-xl px-3 py-2.5 pothi-card flex items-center justify-between gap-2 transition-shadow hover:shadow-sm"
+        >
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <span className="text-sm leading-none shrink-0" aria-hidden="true">ॐ</span>
+            <span className="font-pothi text-sm truncate" style={{ color: "var(--ink-primary)" }}>
+              ध्यान व १०८ जप
+            </span>
+          </span>
+          <ArrowRight className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+        </Link>
+      </div>
 
       {/* Daily Shloka / Sacred Hero — Auto-rotates daily across 31 authentic shlokas (IST) */}
       <DailyShlokaHero />

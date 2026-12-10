@@ -41,6 +41,12 @@ export function SiteFooter() {
             <Link href="/manohar" className="hover:underline">
               {t("navManohar")}
             </Link>
+            <Link href="/dhyan" className="hover:underline">
+              {t("navDhyan")}
+            </Link>
+            <Link href="/bal-sanskar" className="hover:underline">
+              {t("navBalSanskar")}
+            </Link>
             <Link href="/library" className="hover:underline">
               {t("navSearchAll")}
             </Link>
