@@ -283,13 +283,13 @@ export default async function HomePage() {
           >
             <div className="space-y-1">
               <p className="text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-brass)" }}>
-                श्लोक • सद्गुण • नीति-कथाएँ • हमारे पर्व
+                श्लोक • सद्गुण • नीति-कथाएँ • पर्व • क्विज़
               </p>
               <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-                बाल संस्कार (४० पाठ)
+                बाल संस्कार (४० पाठ + क्विज़)
               </h3>
               <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                बच्चों के लिए १० दैनिक बाल श्लोक, १० अच्छी आदतें, १० कथाएँ व १० पर्व।
+                बच्चों के लिए १० श्लोक, अच्छी आदतें, कथाएँ, पर्व और रोचक प्रश्नोत्तरी खेल।
               </p>
             </div>
             <ArrowRight className="w-5 h-5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
