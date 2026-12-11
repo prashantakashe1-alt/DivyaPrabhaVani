@@ -1,6 +1,6 @@
 // DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v63)
-const STATIC_CACHE = "divyaprabhavani-static-v87";
-const PAGE_CACHE = "divyaprabhavani-pages-v87";
+const STATIC_CACHE = "divyaprabhavani-static-v88";
+const PAGE_CACHE = "divyaprabhavani-pages-v88";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -67,11 +67,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-First for HTML & /images/ — ALWAYS resolves to a valid Response (never undefined)
+  // Network-First for HTML, RSC .txt & /images/ — revalidate with server so stale max-age caches never stick
   event.respondWith(
     (async () => {
       try {
-        const res = await fetch(req);
+        const isPageOrRsc =
+          req.mode === "navigate" ||
+          url.pathname.endsWith(".txt") ||
+          !url.pathname.includes(".");
+        const res = await fetch(
+          req,
+          isPageOrRsc ? { cache: "no-cache" } : undefined
+        );
         if (res && res.ok && res.type !== "opaque") {
           const clone = res.clone();
           caches.open(PAGE_CACHE).then((cache) => cache.put(req, clone)).catch(() => {});
