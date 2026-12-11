@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { SITE_INSTAGRAM_URL } from "@/lib/seo/site-config";
+import { InstagramIcon } from "@/components/spiritual/SpiritualIcons";
 
 export function SiteFooter() {
   const { t } = useLanguage();
@@ -59,6 +61,17 @@ export function SiteFooter() {
             <Link href="/disclaimer" className="hover:underline">
               {t("navDisclaimer")}
             </Link>
+            <a
+              href={SITE_INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium hover:underline"
+              style={{ color: "var(--accent-kumkum)" }}
+              aria-label="Instagram @divyaprabhavani"
+            >
+              <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>Instagram</span>
+            </a>
           </div>
         </div>
 

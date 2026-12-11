@@ -13,6 +13,8 @@ export const SITE_NAME_HI = "दिव्य प्रभा वाणी";
 export const SITE_NAME_EN = "DivyaPrabhaVani";
 export const SITE_NAME_FULL = "दिव्य प्रभा वाणी (DivyaPrabhaVani)";
 export const SITE_CONTACT_EMAIL = "divyaprabhavani@gmail.com";
+export const SITE_INSTAGRAM_URL = "https://www.instagram.com/divyaprabhavani/";
+export const SITE_SOCIAL_SAME_AS: string[] = [SITE_INSTAGRAM_URL];
 
 export function absoluteUrl(path: string): string {
   if (!path || path === "/") return `${SITE_URL}/`;
@@ -102,6 +104,7 @@ export function buildWebsiteAndOrgJsonLd() {
       url: `${SITE_URL}/`,
       email: SITE_CONTACT_EMAIL,
       logo: `${SITE_URL}/icon.svg`,
+      sameAs: SITE_SOCIAL_SAME_AS,
     },
   ];
 }

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Mail, Copy, Check, Sparkles, BookOpen, Landmark, MessageSquareHeart } from "lucide-react";
+import { SITE_INSTAGRAM_URL } from "@/lib/seo/site-config";
+import { InstagramIcon } from "@/components/spiritual/SpiritualIcons";
 
 const CONTACT_EMAIL = "divyaprabhavani@gmail.com";
 
@@ -99,6 +101,20 @@ export function ContactCard() {
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             <span>{copied ? "ईमेल कॉपी हो गया ✓" : "ईमेल कॉपी करें"}</span>
           </button>
+          <a
+            href={SITE_INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm border transition-opacity hover:opacity-90"
+            style={{
+              backgroundColor: "var(--bg-elevated)",
+              borderColor: "var(--border-subtle)",
+              color: "var(--accent-kumkum)",
+            }}
+          >
+            <InstagramIcon className="w-4 h-4 shrink-0" />
+            <span>Instagram: @divyaprabhavani</span>
+          </a>
         </div>
       </section>
 
