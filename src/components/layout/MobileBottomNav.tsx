@@ -8,10 +8,8 @@ import {
   X,
   Sparkles,
   Bookmark,
-  Search,
   Info,
   Mail,
-  ShieldCheck,
   Users,
   ChevronRight,
 } from "lucide-react";
@@ -37,11 +35,9 @@ const MORE_ROUTES = [
   "/bal-sanskar",
   "/dhyan",
   "/saved",
-  "/library",
   "/saints",
   "/about",
   "/contact",
-  "/disclaimer",
 ];
 
 /**
@@ -203,12 +199,6 @@ export function MobileBottomNav() {
                   icon: Bookmark,
                 },
                 {
-                  href: "/library",
-                  label: t("navSearchAll"),
-                  sub: "चालीसा, स्तोत्र, आरती, मंत्र व मंदिर खोज",
-                  icon: Search,
-                },
-                {
                   href: "/saints",
                   label: t("navSaints"),
                   sub: "भारत के पूज्य संतों का जीवन-परिचय एवं वाणी",
@@ -225,12 +215,6 @@ export function MobileBottomNav() {
                   label: t("navContact"),
                   sub: "नया पाठ जोड़ें या सुधार सुझाव भेजें",
                   icon: Mail,
-                },
-                {
-                  href: "/disclaimer",
-                  label: t("navDisclaimer"),
-                  sub: "शास्त्रीय स्रोत, कॉपीराइट व मीडिया नीति",
-                  icon: ShieldCheck,
                 },
               ].map((entry) => {
                 const EntryIcon = entry.icon;
