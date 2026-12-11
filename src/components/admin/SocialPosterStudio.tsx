@@ -1209,16 +1209,18 @@ export function SocialPosterStudio() {
 
         {/* Dual Canvases Side-by-Side */}
         <div className="grid gap-5 lg:grid-cols-2 items-start">
-          {/* Instagram 1080x1080 */}
+          {/* Instagram 1080x1350 (4:5 Portrait) */}
           <div className="rounded-2xl p-4 pothi-card space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <InstagramIcon className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
                 <div>
                   <h3 className="font-pothi text-base leading-tight" style={{ color: "var(--ink-primary)" }}>
-                    Instagram Post (1080×1080)
+                    Instagram Post (1080×1350)
                   </h3>
-                  <p className="text-[11px]" style={{ color: "var(--ink-muted)" }}>1:1 Square</p>
+                  <p className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                    4:5 Portrait • ग्रिड-सुरक्षित व बड़े अक्षर
+                  </p>
                 </div>
               </div>
               <div className="flex gap-1.5">
