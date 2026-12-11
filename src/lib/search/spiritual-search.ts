@@ -259,12 +259,13 @@ const DEVANAGARI_MATRAS: Record<string, string> = {
  * match Hindi-only titles, subtitles, cities, and verses seamlessly.
  */
 export function transliterateDevanagari(input: string): string {
+  const sanitized = input.replace(/[\u200C\u200D]/g, "");
   let out = "";
-  for (let i = 0; i < input.length; i++) {
-    const ch = input[i];
+  for (let i = 0; i < sanitized.length; i++) {
+    const ch = sanitized[i];
     if (DEVANAGARI_CONSONANTS[ch]) {
       out += DEVANAGARI_CONSONANTS[ch];
-      const next = input[i + 1];
+      const next = sanitized[i + 1];
       if (next && DEVANAGARI_MATRAS[next] !== undefined) {
         out += DEVANAGARI_MATRAS[next];
         i++;

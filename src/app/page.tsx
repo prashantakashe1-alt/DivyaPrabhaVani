@@ -318,7 +318,7 @@ export default async function HomePage() {
           >
             <div className="space-y-1">
               <p className="text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-brass)" }}>
-                श्लोक • सद्गुण • नीति-कथाएँ • पर्व • क्विज़
+                श्लोक • सद्‌गुण • नीति-कथाएँ • पर्व • क्विज़
               </p>
               <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
                 बाल संस्कार एवं प्रश्नोत्तरी
@@ -444,7 +444,7 @@ export default async function HomePage() {
           <Link href="/temples" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>तीर्थप्रभा</Link> (भारत के प्रमुख मंदिर — १२ ज्योतिर्लिंग व ८ अष्टविनायक सहित),{" "}
           <Link href="/manohar" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>मनोहर संग्रह</Link> (संतों के प्रेरक प्रसंग),{" "}
           <Link href="/dhyan" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>ध्यान एवं श्वास साधना</Link> (श्वास अभ्यास, ध्यान टाइमर व १०८ जप माला) तथा{" "}
-          <Link href="/bal-sanskar" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>बाल संस्कार</Link> (बाल श्लोक, सद्गुण, नीति-कथाएँ, पर्व व प्रश्नोत्तरी खेल)।
+          <Link href="/bal-sanskar" className="underline underline-offset-2" style={{ color: "var(--ink-primary)" }}>बाल संस्कार</Link> (बाल श्लोक, सद्‌गुण, नीति-कथाएँ, पर्व व प्रश्नोत्तरी खेल)।
         </p>
       </section>
     </div>

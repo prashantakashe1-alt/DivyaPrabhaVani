@@ -27,17 +27,18 @@ export function BalSanskarExplorer() {
   });
   const [expandAll, setExpandAll] = useState(false);
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.replace(/[\u200C\u200D]/g, "").trim().toLowerCase();
 
   const filteredBySub = useMemo(() => {
+    const clean = (s?: string) => (s ?? "").replace(/[\u200C\u200D]/g, "").toLowerCase();
     const matches = (item: BalSanskarItem) => {
       if (!normalizedQuery) return true;
       return (
-        item.title.toLowerCase().includes(normalizedQuery) ||
-        item.summary.toLowerCase().includes(normalizedQuery) ||
-        item.body.toLowerCase().includes(normalizedQuery) ||
-        item.practiceOrLesson.toLowerCase().includes(normalizedQuery) ||
-        (item.sanskrit?.toLowerCase().includes(normalizedQuery) ?? false)
+        clean(item.title).includes(normalizedQuery) ||
+        clean(item.summary).includes(normalizedQuery) ||
+        clean(item.body).includes(normalizedQuery) ||
+        clean(item.practiceOrLesson).includes(normalizedQuery) ||
+        clean(item.sanskrit).includes(normalizedQuery)
       );
     };
 
