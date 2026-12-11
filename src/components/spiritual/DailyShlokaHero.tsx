@@ -97,7 +97,7 @@ export function DailyShlokaHero() {
           }}
         >
           <BookOpen className="w-4 h-4" />
-          <span>सभी {DAILY_SHLOKAS.length} मंत्र देखें</span>
+          <span>सभी मंत्र देखें</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
