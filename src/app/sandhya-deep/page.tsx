@@ -36,6 +36,13 @@ export default async function SandhyaDeepPage() {
         <p className="text-sm max-w-xl mx-auto" style={{ color: "var(--ink-secondary)" }}>
           संध्या बेला के शांत मनन हेतु दैनिक आरतियाँ तथा शांति एवं सद्-समृद्धि के पावन मंत्र।
         </p>
+        <p className="text-xs max-w-xl mx-auto pt-1 leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+          (नोट: यह विभाजन केवल पठन-सुविधा के लिए है — आप अपनी श्रद्धा व सुविधा से किसी भी समय प्रातः या साँझ की कोई भी आरती, मंत्र या पाठ पढ़ सकते हैं।{" "}
+          <Link href="/arunodaya" className="underline underline-offset-2 font-medium" style={{ color: "var(--accent-kumkum)" }}>
+            अरुणोदय के स्तोत्र व चालीसा देखें →
+          </Link>
+          )
+        </p>
       </header>
 
       <OrnamentDivider symbol="❖" />
