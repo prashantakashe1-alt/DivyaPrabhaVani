@@ -531,6 +531,19 @@ export function AdminCmsWorkspace({
             </button>
           </div>
 
+          <Link
+            href="/admin/social-studio"
+            className="px-3 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-colors hover:opacity-90"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--accent-gold)",
+              color: "var(--accent-kumkum)",
+            }}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            सोशल मीडिया स्टूडियो
+          </Link>
+
           <AdminProfileMenu
             user={user}
             role={userRole === "editor" ? "editor" : "admin"}

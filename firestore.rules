@@ -102,7 +102,14 @@ rules_version = '2';
 //      durationSec, isLoopable, aiDisclosure, tags, createdAt (immutable),
 //      updatedAt?, publishedAt?
 //
-// 8. users/{uid} (Strictly Owner-Only — No Role/Permission Fields Allowed)
+// 8. social_posters/{posterId} (Strictly Admin/Editor Only — No Public Access)
+//    - id?, url?, title (required, 1..300), sectionLabel?, verseText?,
+//      meaningText?, captionHi?, captionMr?, dayBadge?, showDayBadge?,
+//      showQr?, showPhoto?, status ('ready'|'scheduled'|'published'),
+//      scheduledDate?, createdAt? (immutable once set), updatedAt?,
+//      publishedAt?, createdBy? (immutable once set)
+//
+// 9. users/{uid} (Strictly Owner-Only — No Role/Permission Fields Allowed)
 //    - uid (immutable), displayName?, preferredLocale?, fontSize?, theme?,
 //      dailyReminderEnabled?, dailyReminderTime?, createdAt (immutable), updatedAt?
 //    - Subcollections (Strictly Owner-Only):
@@ -547,6 +554,40 @@ service cloud.firestore {
         isOptionalString(data, 'publishedAt', 50);
     }
 
+    function isValidSocialPoster(data) {
+      return data is map &&
+        data.keys().size() <= 25 &&
+        hasOnlyAllowedFields([
+          'id', 'url', 'title', 'sectionLabel', 'verseText', 'meaningText',
+          'captionHi', 'captionMr', 'dayBadge',
+          'showDayBadge', 'showQr', 'showPhoto',
+          'status', 'scheduledDate',
+          'createdAt', 'updatedAt', 'publishedAt', 'createdBy'
+        ]) &&
+        hasRequiredFields(['title', 'status']) &&
+        isOptionalString(data, 'id', 120) &&
+        isOptionalString(data, 'url', 2048) &&
+        isNonEmptyString(data.title, 300) &&
+        isOptionalString(data, 'sectionLabel', 200) &&
+        isOptionalString(data, 'verseText', 4000) &&
+        isOptionalString(data, 'meaningText', 4000) &&
+        isOptionalString(data, 'captionHi', 5000) &&
+        isOptionalString(data, 'captionMr', 5000) &&
+        isOptionalString(data, 'dayBadge', 100) &&
+        (!('showDayBadge' in data) || data.showDayBadge is bool) &&
+        (!('showQr' in data) || data.showQr is bool) &&
+        (!('showPhoto' in data) || data.showPhoto is bool) &&
+        data.status in ['ready', 'scheduled', 'published'] &&
+        (!('scheduledDate' in data) || data.scheduledDate == '' || isValidDateId(data.scheduledDate) || isValidTimestampOrIso(data.scheduledDate)) &&
+        (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
+        (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt)) &&
+        (!('publishedAt' in data) || isValidTimestampOrIso(data.publishedAt)) &&
+        (!('createdBy' in data) || (
+          ('email' in request.auth.token && data.createdBy == request.auth.token.email) ||
+          (data.createdBy is string && data.createdBy.size() <= 200)
+        ));
+    }
+
     // User Personal Data Validators (Zero Privilege Escalation Surface)
 
     function isValidUserProfile(data, uid) {
@@ -655,10 +696,11 @@ service cloud.firestore {
         (isAdmin() || canEditorUpdateCms(resource.data, request.resource.data));
       allow delete: if isAdmin();
 
-      // 3a. Content Subsections: Publicly readable ONLY if parent content is published
+      // 3a. Content Subsections: A published parent exposes published and legacy statusless sections only.
       match /sections/{sectionId} {
         allow read: if isEditorOrAdmin() ||
-          (exists(/databases/$(database)/documents/contents/$(contentId)) &&
+          ((!('status' in resource.data) || resource.data.status == 'published') &&
+            exists(/databases/$(database)/documents/contents/$(contentId)) &&
             get(/databases/$(database)/documents/contents/$(contentId)).data.status == 'published');
         allow create: if exists(/databases/$(database)/documents/contents/$(contentId)) &&
           isValidContentSection(request.resource.data) &&
@@ -730,6 +772,18 @@ service cloud.firestore {
         areImmutableFieldsUnchanged(['id', 'createdAt']) &&
         (isAdmin() || canEditorUpdateCms(resource.data, request.resource.data));
       allow delete: if isAdmin();
+    }
+
+    // 8. Social Posters (Admin Social Media Poster Studio — Strictly Admin/Editor Only)
+    match /social_posters/{posterId} {
+      allow read: if isEditorOrAdmin();
+      allow create: if isEditorOrAdmin() && isValidSocialPoster(request.resource.data);
+      allow update: if isEditorOrAdmin() &&
+        isValidSocialPoster(request.resource.data) &&
+        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+        (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt)) &&
+        (!('createdBy' in resource.data) || ('createdBy' in request.resource.data && request.resource.data.createdBy == resource.data.createdBy));
+      allow delete: if isEditorOrAdmin();
     }
 
     // =========================================================================

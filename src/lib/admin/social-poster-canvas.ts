@@ -1,0 +1,682 @@
+import QRCode from "qrcode";
+import type { PosterSectionKind } from "@/lib/admin/social-poster-resolver";
+
+export type PosterFormat = "instagram" | "facebook";
+
+export interface PosterRenderConfig {
+  canonicalUrl: string;
+  sectionKind: PosterSectionKind;
+  sectionLabel: string;
+  title: string;
+  subtitle: string;
+  verseText: string;
+  meaningText: string;
+  showDayBadge: boolean;
+  dayBadgeText: string;
+  showQr: boolean;
+  showPhoto: boolean;
+  optionalPhotoUrl?: string;
+  optionalPhotoCredit?: string;
+}
+
+const PALETTE = {
+  ivory: "#FAF6EE",
+  sandal: "#F2E8D5",
+  elevated: "#FFFDF8",
+  inkPrimary: "#241B15",
+  inkSecondary: "#5C4B3C",
+  inkMuted: "#7A6856",
+  kumkum: "#8E281B",
+  kumkumDeep: "#6D1B11",
+  kumkumSoft: "#F7E6E1",
+  brass: "#B28228",
+  goldLight: "#F2D18A",
+  borderSubtle: "#E3D5BC",
+};
+
+const FONT_SERIF = '"Tiro Devanagari Hindi", "Kokila", Georgia, serif';
+const FONT_SANS = '"Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif';
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapTextLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number
+): string[] {
+  const paragraphs = (text || "").replace(/\r\n/g, "\n").split("\n");
+  const lines: string[] = [];
+
+  for (const para of paragraphs) {
+    const trimmed = para.trim();
+    if (!trimmed) {
+      if (lines.length > 0 && lines[lines.length - 1] !== "") {
+        lines.push("");
+      }
+      continue;
+    }
+    const words = trimmed.split(/\s+/);
+    let current = "";
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+        if (lines.length >= maxLines) break;
+      }
+    }
+    if (current && lines.length < maxLines) {
+      lines.push(current);
+    }
+    if (lines.length >= maxLines) break;
+  }
+
+  while (lines.length > 0 && lines[lines.length - 1] === "") {
+    lines.pop();
+  }
+  return lines.slice(0, maxLines);
+}
+
+/** Draws the official DivyaPrabhaVani Kumkum-Gold Om + Diya Medallion directly on Canvas */
+function drawBrandMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
+  ctx.save();
+  // Outer Kumkum circle
+  const grad = ctx.createRadialGradient(cx, cy - radius * 0.1, radius * 0.1, cx, cy, radius);
+  grad.addColorStop(0, "#A83222");
+  grad.addColorStop(1, PALETTE.kumkumDeep);
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Gold ring
+  ctx.lineWidth = Math.max(2, radius * 0.08);
+  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.stroke();
+
+  // Inner Om symbol
+  ctx.fillStyle = "#FFF5D6";
+  ctx.font = `700 ${Math.round(radius * 0.92)}px ${FONT_SERIF}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("ॐ", cx, cy - radius * 0.14);
+
+  // Small diya arc below Om
+  ctx.beginPath();
+  ctx.moveTo(cx - radius * 0.42, cy + radius * 0.42);
+  ctx.quadraticCurveTo(cx, cy + radius * 0.68, cx + radius * 0.42, cy + radius * 0.42);
+  ctx.quadraticCurveTo(cx, cy + radius * 0.5, cx - radius * 0.42, cy + radius * 0.42);
+  ctx.fillStyle = PALETTE.goldLight;
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Draws crisp matching vector section badge icon on Canvas */
+function drawSectionSymbol(
+  ctx: CanvasRenderingContext2D,
+  kind: PosterSectionKind,
+  cx: number,
+  cy: number,
+  r: number
+) {
+  ctx.save();
+  ctx.strokeStyle = PALETTE.kumkum;
+  ctx.fillStyle = PALETTE.kumkum;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (kind === "arunodaya") {
+    ctx.beginPath();
+    ctx.arc(cx, cy + r * 0.15, r * 0.48, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.85, cy + r * 0.25);
+    ctx.lineTo(cx + r * 0.85, cy + r * 0.25);
+    ctx.moveTo(cx, cy - r * 0.72);
+    ctx.lineTo(cx, cy - r * 0.48);
+    ctx.stroke();
+  } else if (kind === "sandhya") {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r * 0.78);
+    ctx.quadraticCurveTo(cx + r * 0.35, cy - r * 0.25, cx, cy);
+    ctx.quadraticCurveTo(cx - r * 0.35, cy - r * 0.25, cx, cy - r * 0.78);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.72, cy + r * 0.22);
+    ctx.quadraticCurveTo(cx, cy + r * 0.8, cx + r * 0.72, cy + r * 0.22);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (kind === "temples") {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r * 0.75);
+    ctx.lineTo(cx + r * 0.45, cy + r * 0.05);
+    ctx.lineTo(cx - r * 0.45, cy + r * 0.05);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.strokeRect(cx - r * 0.55, cy + r * 0.05, r * 1.1, r * 0.58);
+  } else if (kind === "dhyan") {
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.1, r * 0.65, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.1, r * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "bal-sanskar") {
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.72, cy - r * 0.15);
+    ctx.lineTo(cx, cy + r * 0.05);
+    ctx.lineTo(cx + r * 0.72, cy - r * 0.15);
+    ctx.lineTo(cx + r * 0.72, cy + r * 0.55);
+    ctx.lineTo(cx, cy + r * 0.75);
+    ctx.lineTo(cx - r * 0.72, cy + r * 0.55);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.58, r * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Manohar lotus or home
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - r * 0.12, r * 0.26, r * 0.62, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.65, cy + r * 0.48);
+    ctx.quadraticCurveTo(cx, cy + r * 0.72, cx + r * 0.65, cy + r * 0.48);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+async function loadImageSafe(url: string): Promise<{ img: HTMLImageElement | null; corsBlocked: boolean }> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve({ img, corsBlocked: false });
+    img.onerror = () => resolve({ img: null, corsBlocked: true });
+    img.src = url;
+  });
+}
+
+async function buildQrCanvas(url: string, size: number): Promise<HTMLCanvasElement | null> {
+  try {
+    const qrCanvas = document.createElement("canvas");
+    await QRCode.toCanvas(qrCanvas, url, {
+      width: size,
+      margin: 1,
+      color: {
+        dark: PALETTE.inkPrimary,
+        light: "#FFFFFF",
+      },
+    });
+    return qrCanvas;
+  } catch {
+    return null;
+  }
+}
+
+export async function renderSocialPosterToCanvas(
+  canvas: HTMLCanvasElement,
+  config: PosterRenderConfig,
+  format: PosterFormat
+): Promise<{ photoApplied: boolean; photoCorsBlocked: boolean }> {
+  if (typeof document !== "undefined" && "fonts" in document) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // continue
+    }
+  }
+
+  const isIg = format === "instagram";
+  const W = isIg ? 1080 : 1200;
+  const H = isIg ? 1080 : 630;
+  canvas.width = W;
+  canvas.height = H;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { photoApplied: false, photoCorsBlocked: false };
+
+  // 1. Pothi Warm Ivory + Subtle Radial Sandalwood Gradient Background
+  const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.5, W * 0.72);
+  bgGrad.addColorStop(0, "#FFFDF9");
+  bgGrad.addColorStop(0.65, PALETTE.ivory);
+  bgGrad.addColorStop(1, PALETTE.sandal);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Ornate Antique Brass Double Frame
+  const pad = isIg ? 24 : 18;
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 3;
+  drawRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 22);
+  ctx.stroke();
+
+  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.lineWidth = 1.5;
+  drawRoundedRect(ctx, pad + 8, pad + 8, W - (pad + 8) * 2, H - (pad + 8) * 2, 16);
+  ctx.stroke();
+
+  // 3. Bottom CTA Bar (Always crisp Kumkum & Gold Footer)
+  const ctaH = isIg ? 74 : 56;
+  const innerX = pad + 16;
+  const innerW = W - innerX * 2;
+  const ctaY = H - pad - 10 - ctaH;
+
+  ctx.save();
+  drawRoundedRect(ctx, innerX, ctaY, innerW, ctaH, 12);
+  ctx.fillStyle = PALETTE.kumkum;
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#FAF6EE";
+  ctx.font = `600 ${isIg ? 25 : 21}px ${FONT_SANS}`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText("🌐  divyaprabhavani.com", innerX + 24, ctaY + ctaH / 2);
+
+  ctx.fillStyle = PALETTE.goldLight;
+  ctx.font = `500 ${isIg ? 19 : 17}px ${FONT_SANS}`;
+  ctx.textAlign = "right";
+  ctx.fillText("निःशुल्क • बिना लॉगिन • हिंदी | मराठी | English", innerX + innerW - 24, ctaY + ctaH / 2);
+  ctx.restore();
+
+  // 4. Top Brand Header Strip
+  const topY = pad + (isIg ? 28 : 18);
+  const medR = isIg ? 34 : 25;
+  drawBrandMedallion(ctx, innerX + medR + 8, topY + medR, medR);
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = PALETTE.inkPrimary;
+  ctx.font = `700 ${isIg ? 34 : 26}px ${FONT_SERIF}`;
+  ctx.fillText("दिव्य प्रभा वाणी", innerX + medR * 2 + 22, topY + (isIg ? 33 : 24));
+
+  ctx.fillStyle = PALETTE.inkMuted;
+  ctx.font = `600 ${isIg ? 18 : 14}px ${FONT_SANS}`;
+  ctx.fillText("DivyaPrabhaVani", innerX + medR * 2 + 22, topY + (isIg ? 59 : 44));
+
+  // Right Ad-Free Clean Badge
+  const adFreeText = "निर्मल व विज्ञापन-मुक्त मंच";
+  ctx.font = `600 ${isIg ? 17 : 14}px ${FONT_SANS}`;
+  const pillW = ctx.measureText(adFreeText).width + 28;
+  const pillH = isIg ? 36 : 30;
+  const pillX = innerX + innerW - pillW - 6;
+  const pillY = topY + (medR - pillH / 2);
+  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+  ctx.fillStyle = PALETTE.kumkumSoft;
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.borderSubtle;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = PALETTE.kumkum;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(adFreeText, pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+  // Thin divider under Brand Strip
+  const headerBottomY = topY + medR * 2 + (isIg ? 18 : 12);
+  ctx.beginPath();
+  ctx.moveTo(innerX + 10, headerBottomY);
+  ctx.lineTo(innerX + innerW - 10, headerBottomY);
+  ctx.strokeStyle = PALETTE.borderSubtle;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Optional external/local photo + QR preloading
+  let photoImg: HTMLImageElement | null = null;
+  let photoCorsBlocked = false;
+  if (config.showPhoto && config.optionalPhotoUrl) {
+    const loaded = await loadImageSafe(config.optionalPhotoUrl);
+    photoImg = loaded.img;
+    photoCorsBlocked = loaded.corsBlocked;
+  }
+  const qrSize = isIg ? 94 : 104;
+  const qrCanvas = config.showQr ? await buildQrCanvas(config.canonicalUrl, qrSize) : null;
+
+  // 5. Layout Calculation (Content-First!)
+  if (isIg) {
+    // --- INSTAGRAM SQUARE 1080x1080 ---
+    const metaRowY = headerBottomY + 26;
+    drawSectionSymbol(ctx, config.sectionKind, innerX + 26, metaRowY, 13);
+    ctx.fillStyle = PALETTE.brass;
+    ctx.font = `700 22px ${FONT_SANS}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(config.sectionLabel, innerX + 48, metaRowY);
+
+    if (config.showDayBadge && config.dayBadgeText.trim()) {
+      ctx.font = `600 18px ${FONT_SANS}`;
+      const badgeTxt = `✦ ${config.dayBadgeText.trim()}`;
+      const bW = ctx.measureText(badgeTxt).width + 24;
+      const bX = innerX + innerW - bW - 8;
+      drawRoundedRect(ctx, bX, metaRowY - 16, bW, 32, 16);
+      ctx.fillStyle = PALETTE.sandal;
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.brass;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.kumkum;
+      ctx.textAlign = "center";
+      ctx.fillText(badgeTxt, bX + bW / 2, metaRowY + 1);
+    }
+
+    // Main Title (Centered Pothi Heading)
+    let titleFontSize = 44;
+    ctx.font = `700 ${titleFontSize}px ${FONT_SERIF}`;
+    let titleLines = wrapTextLines(ctx, config.title, innerW - 40, 2);
+    if (titleLines.length > 1) {
+      titleFontSize = 36;
+      ctx.font = `700 ${titleFontSize}px ${FONT_SERIF}`;
+      titleLines = wrapTextLines(ctx, config.title, innerW - 40, 2);
+    }
+
+    let cursorY = metaRowY + 46;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = PALETTE.inkPrimary;
+    for (const line of titleLines) {
+      ctx.fillText(line, W / 2, cursorY);
+      cursorY += titleFontSize * 1.25;
+    }
+
+    if (config.subtitle.trim()) {
+      ctx.fillStyle = PALETTE.inkMuted;
+      ctx.font = `500 20px ${FONT_SANS}`;
+      const subLines = wrapTextLines(ctx, config.subtitle, innerW - 80, 1);
+      if (subLines[0]) {
+        ctx.fillText(subLines[0], W / 2, cursorY - 6);
+        cursorY += 24;
+      }
+    }
+
+    // Reserve optional bottom strip ONLY if photo or QR is enabled
+    const hasBottomExtras = Boolean((config.showPhoto && photoImg) || qrCanvas);
+    const extrasH = hasBottomExtras ? 116 : 0;
+    const cardTop = cursorY + 8;
+    const cardBottom = ctaY - 18 - extrasH;
+    const cardH = Math.max(280, cardBottom - cardTop);
+    const cardX = innerX + 16;
+    const cardW = innerW - 32;
+
+    // Content-First Card Box
+    drawRoundedRect(ctx, cardX, cardTop, cardW, cardH, 20);
+    ctx.fillStyle = PALETTE.elevated;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.borderSubtle;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Accent bar inside top edge of content card
+    drawRoundedRect(ctx, cardX + 28, cardTop + 14, cardW - 56, 4, 2);
+    ctx.fillStyle = PALETTE.brass;
+    ctx.fill();
+
+    // Auto-fit Verse Text
+    const textMaxW = cardW - 72;
+    let verseFont = 34;
+    let verseLines: string[] = [];
+    for (const sz of [36, 32, 28, 25]) {
+      ctx.font = `600 ${sz}px ${FONT_SERIF}`;
+      verseLines = wrapTextLines(ctx, config.verseText, textMaxW, 8);
+      if (verseLines.length <= 6 || sz === 25) {
+        verseFont = sz;
+        break;
+      }
+    }
+
+    ctx.font = `500 21px ${FONT_SANS}`;
+    const meaningLines = config.meaningText.trim()
+      ? wrapTextLines(ctx, `❖ भावार्थ / सार: ${config.meaningText}`, textMaxW, 4)
+      : [];
+
+    const verseLineH = verseFont * 1.52;
+    const meaningLineH = 30;
+    const totalVerseH = verseLines.length * verseLineH;
+    const totalMeaningH = meaningLines.length > 0 ? 22 + meaningLines.length * meaningLineH : 0;
+    let textY = cardTop + Math.max(48, (cardH - (totalVerseH + totalMeaningH)) / 2) + verseFont * 0.65;
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = PALETTE.kumkum;
+    ctx.font = `600 ${verseFont}px ${FONT_SERIF}`;
+    for (const vl of verseLines) {
+      if (vl === "") {
+        textY += verseLineH * 0.45;
+      } else {
+        ctx.fillText(vl, W / 2, textY);
+        textY += verseLineH;
+      }
+    }
+
+    if (meaningLines.length > 0) {
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 90, textY + 4);
+      ctx.lineTo(W / 2 + 90, textY + 4);
+      ctx.strokeStyle = PALETTE.borderSubtle;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      textY += 32;
+      ctx.fillStyle = PALETTE.inkSecondary;
+      ctx.font = `400 21px ${FONT_SANS}`;
+      for (const ml of meaningLines) {
+        ctx.fillText(ml, W / 2, textY);
+        textY += meaningLineH;
+      }
+    }
+
+    // Bottom Optional Zone (Thumbnail Photo & QR Code)
+    if (hasBottomExtras) {
+      const extrasY = ctaY - 14 - 102;
+      if (config.showPhoto && photoImg) {
+        const thumbW = 148;
+        const thumbH = 92;
+        ctx.save();
+        drawRoundedRect(ctx, cardX, extrasY + 4, thumbW, thumbH, 12);
+        ctx.clip();
+        const scale = Math.max(thumbW / photoImg.width, thumbH / photoImg.height);
+        const dw = photoImg.width * scale;
+        const dh = photoImg.height * scale;
+        ctx.drawImage(photoImg, cardX + (thumbW - dw) / 2, extrasY + 4 + (thumbH - dh) / 2, dw, dh);
+        ctx.restore();
+
+        drawRoundedRect(ctx, cardX, extrasY + 4, thumbW, thumbH, 12);
+        ctx.strokeStyle = PALETTE.brass;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        if (config.optionalPhotoCredit) {
+          ctx.fillStyle = PALETTE.inkMuted;
+          ctx.font = `500 14px ${FONT_SANS}`;
+          ctx.textAlign = "left";
+          const creditLines = wrapTextLines(ctx, config.optionalPhotoCredit, 380, 2);
+          creditLines.forEach((cl, idx) => {
+            ctx.fillText(cl, cardX + thumbW + 14, extrasY + 42 + idx * 20);
+          });
+        }
+      }
+
+      if (qrCanvas) {
+        const qX = cardX + cardW - qrSize - 4;
+        const qY = extrasY;
+        drawRoundedRect(ctx, qX - 6, qY - 4, qrSize + 12, qrSize + 24, 10);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.strokeStyle = PALETTE.borderSubtle;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.drawImage(qrCanvas, qX, qY);
+        ctx.fillStyle = PALETTE.inkMuted;
+        ctx.font = `600 12px ${FONT_SANS}`;
+        ctx.textAlign = "center";
+        ctx.fillText("स्कैन कर पढ़ें", qX + qrSize / 2, qY + qrSize + 13);
+      }
+    }
+
+    return { photoApplied: Boolean(photoImg), photoCorsBlocked };
+  }
+
+  // --- FACEBOOK LANDSCAPE 1200x630 ---
+  const hasRightCol = Boolean((config.showPhoto && photoImg) || qrCanvas);
+  const contentTop = headerBottomY + 18;
+  const contentBottom = ctaY - 14;
+  const rightColW = hasRightCol ? 200 : 0;
+  const leftAreaW = innerW - 24 - (hasRightCol ? rightColW + 18 : 0);
+  const leftX = innerX + 12;
+
+  // Section + Day Badge row
+  drawSectionSymbol(ctx, config.sectionKind, leftX + 14, contentTop + 12, 11);
+  ctx.fillStyle = PALETTE.brass;
+  ctx.font = `700 18px ${FONT_SANS}`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(config.sectionLabel, leftX + 34, contentTop + 12);
+
+  if (config.showDayBadge && config.dayBadgeText.trim()) {
+    ctx.font = `600 15px ${FONT_SANS}`;
+    const badgeTxt = `✦ ${config.dayBadgeText.trim()}`;
+    const bW = ctx.measureText(badgeTxt).width + 20;
+    const bX = leftX + leftAreaW - bW;
+    drawRoundedRect(ctx, bX, contentTop - 2, bW, 28, 14);
+    ctx.fillStyle = PALETTE.sandal;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brass;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.kumkum;
+    ctx.textAlign = "center";
+    ctx.fillText(badgeTxt, bX + bW / 2, contentTop + 13);
+  }
+
+  // Title
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = PALETTE.inkPrimary;
+  ctx.font = `700 32px ${FONT_SERIF}`;
+  const fbTitle = wrapTextLines(ctx, config.title, leftAreaW, 1)[0] || config.title;
+  ctx.fillText(fbTitle, leftX + 4, contentTop + 56);
+
+  // Content Card Box
+  const fbCardTop = contentTop + 72;
+  const fbCardH = contentBottom - fbCardTop;
+  drawRoundedRect(ctx, leftX, fbCardTop, leftAreaW, fbCardH, 16);
+  ctx.fillStyle = PALETTE.elevated;
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.borderSubtle;
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  const fbTextW = leftAreaW - 48;
+  let fbVerseFont = 26;
+  let fbVerseLines: string[] = [];
+  for (const sz of [28, 25, 22]) {
+    ctx.font = `600 ${sz}px ${FONT_SERIF}`;
+    fbVerseLines = wrapTextLines(ctx, config.verseText, fbTextW, 5);
+    if (fbVerseLines.length <= 4 || sz === 22) {
+      fbVerseFont = sz;
+      break;
+    }
+  }
+  ctx.font = `400 18px ${FONT_SANS}`;
+  const fbMeaningLines = config.meaningText.trim()
+    ? wrapTextLines(ctx, `❖ ${config.meaningText}`, fbTextW, 3)
+    : [];
+
+  let fbY = fbCardTop + 40;
+  ctx.fillStyle = PALETTE.kumkum;
+  ctx.font = `600 ${fbVerseFont}px ${FONT_SERIF}`;
+  for (const vl of fbVerseLines) {
+    if (vl === "") {
+      fbY += fbVerseFont * 0.4;
+    } else {
+      ctx.fillText(vl, leftX + 24, fbY);
+      fbY += fbVerseFont * 1.44;
+    }
+  }
+
+  if (fbMeaningLines.length > 0 && fbY < fbCardTop + fbCardH - 22) {
+    fbY += 6;
+    ctx.fillStyle = PALETTE.inkSecondary;
+    ctx.font = `400 18px ${FONT_SANS}`;
+    for (const ml of fbMeaningLines) {
+      if (fbY > fbCardTop + fbCardH - 12) break;
+      ctx.fillText(ml, leftX + 24, fbY);
+      fbY += 25;
+    }
+  }
+
+  // Right Column (Optional QR & Optional Small Photo)
+  if (hasRightCol) {
+    const rX = innerX + innerW - rightColW - 4;
+    let rY = fbCardTop;
+    if (config.showPhoto && photoImg) {
+      const pW = rightColW;
+      const pH = 122;
+      ctx.save();
+      drawRoundedRect(ctx, rX, rY, pW, pH, 14);
+      ctx.clip();
+      const scale = Math.max(pW / photoImg.width, pH / photoImg.height);
+      const dw = photoImg.width * scale;
+      const dh = photoImg.height * scale;
+      ctx.drawImage(photoImg, rX + (pW - dw) / 2, rY + (pH - dh) / 2, dw, dh);
+      ctx.restore();
+      drawRoundedRect(ctx, rX, rY, pW, pH, 14);
+      ctx.strokeStyle = PALETTE.brass;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (config.optionalPhotoCredit) {
+        ctx.fillStyle = PALETTE.inkMuted;
+        ctx.font = `500 11px ${FONT_SANS}`;
+        ctx.textAlign = "center";
+        const cLines = wrapTextLines(ctx, config.optionalPhotoCredit, pW - 8, 2);
+        cLines.forEach((cl, idx) => ctx.fillText(cl, rX + pW / 2, rY + pH + 14 + idx * 14));
+      }
+      rY += pH + 34;
+    }
+
+    if (qrCanvas) {
+      const qBoxSize = 112;
+      const qBoxX = rX + (rightColW - qBoxSize) / 2;
+      const qBoxY = Math.min(rY, contentBottom - qBoxSize - 26);
+      drawRoundedRect(ctx, qBoxX - 8, qBoxY - 6, qBoxSize + 16, qBoxSize + 30, 12);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.borderSubtle;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.drawImage(qrCanvas, qBoxX + 4, qBoxY, qBoxSize - 8, qBoxSize - 8);
+      ctx.fillStyle = PALETTE.inkMuted;
+      ctx.font = `600 12px ${FONT_SANS}`;
+      ctx.textAlign = "center";
+      ctx.fillText("स्कैन कर पढ़ें", rX + rightColW / 2, qBoxY + qBoxSize + 14);
+    }
+  }
+
+  return { photoApplied: Boolean(photoImg), photoCorsBlocked };
+}
