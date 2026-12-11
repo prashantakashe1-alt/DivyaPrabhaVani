@@ -133,9 +133,9 @@ export const TEMPLE_WIKIMEDIA_PHOTOS: Record<string, VerifiedTemplePhoto> = {
     "license": "CC BY-SA 3.0"
   },
   "meenakshi-madurai": {
-    "externalUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Madurai_Meenakshi_Amman_Koil_Temple_Tower.JPG/1280px-Madurai_Meenakshi_Amman_Koil_Temple_Tower.JPG",
-    "commonsPage": "https://commons.wikimedia.org/wiki/File:Madurai_Meenakshi_Amman_Koil_Temple_Tower.JPG",
-    "credit": "Rahuljeswin",
+    "externalUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Meenakshi_Amman_West_Tower.jpg/1280px-Meenakshi_Amman_West_Tower.jpg",
+    "commonsPage": "https://commons.wikimedia.org/wiki/File:Meenakshi_Amman_West_Tower.jpg",
+    "credit": "KennyOMG",
     "license": "CC BY-SA 4.0"
   },
   "brihadeeswarar-thanjavur": {
