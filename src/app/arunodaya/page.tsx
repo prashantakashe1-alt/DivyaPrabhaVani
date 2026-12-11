@@ -38,11 +38,7 @@ export default async function ArunodayaPage() {
           दिन की पावन शुरुआत के लिए प्रातःकालीन स्तोत्र, चालीसा और चुनिंदा वैदिक मंत्र।
         </p>
         <p className="text-xs max-w-xl mx-auto pt-1 leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-          (नोट: यह विभाजन केवल पठन-सुविधा के लिए है — आप अपनी श्रद्धा व सुविधा से किसी भी समय प्रातः या साँझ की कोई भी आरती, मंत्र या पाठ पढ़ सकते हैं।{" "}
-          <Link href="/sandhya-deep" className="underline underline-offset-2 font-medium" style={{ color: "var(--accent-kumkum)" }}>
-            संध्या दीप की आरतियाँ देखें →
-          </Link>
-          )
+          (नोट: यह विभाजन केवल पठन-सुविधा के लिए है — आप अपनी श्रद्धा व सुविधा से किसी भी समय प्रातः या साँझ की कोई भी आरती, मंत्र या पाठ पढ़ सकते हैं।)
         </p>
       </header>
 
