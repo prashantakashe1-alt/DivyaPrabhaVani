@@ -105,8 +105,11 @@ rules_version = '2';
 // 8. social_posters/{posterId} (Strictly Admin/Editor Only — No Public Access)
 //    - id?, url?, title (required, 1..300), sectionLabel?, verseText?,
 //      meaningText?, captionHi?, captionMr?, dayBadge?, showDayBadge?,
-//      showQr?, showPhoto?, status ('ready'|'scheduled'|'published'),
-//      scheduledDate?, createdAt? (immutable once set), updatedAt?,
+//      showQr?, showPhoto?, themeId?, verseId?, partLabel?,
+//      status ('draft'|'ready'|'approved'|'scheduled'|'published'|'failed'),
+//      scheduledDate?, scheduledSlot? ('morning'|'evening'|''),
+//      approvedAt?, approvedBy?, igImageUrl?, fbImageUrl?, fbPostId?,
+//      igPostId?, autoPostError?, createdAt? (immutable once set), updatedAt?,
 //      publishedAt?, createdBy? (immutable once set)
 //
 // 9. users/{uid} (Strictly Owner-Only — No Role/Permission Fields Allowed)
@@ -556,13 +559,16 @@ service cloud.firestore {
 
     function isValidSocialPoster(data) {
       return data is map &&
-        data.keys().size() <= 25 &&
+        data.keys().size() <= 35 &&
         hasOnlyAllowedFields([
           'id', 'url', 'title', 'sectionLabel', 'verseText', 'meaningText',
           'captionHi', 'captionMr', 'dayBadge',
           'showDayBadge', 'showQr', 'showPhoto',
           'status', 'scheduledDate',
-          'createdAt', 'updatedAt', 'publishedAt', 'createdBy'
+          'createdAt', 'updatedAt', 'publishedAt', 'createdBy',
+          'themeId', 'verseId', 'partLabel', 'scheduledSlot',
+          'approvedAt', 'approvedBy', 'igImageUrl', 'fbImageUrl',
+          'fbPostId', 'igPostId', 'autoPostError'
         ]) &&
         hasRequiredFields(['title', 'status']) &&
         isOptionalString(data, 'id', 120) &&
@@ -577,8 +583,19 @@ service cloud.firestore {
         (!('showDayBadge' in data) || data.showDayBadge is bool) &&
         (!('showQr' in data) || data.showQr is bool) &&
         (!('showPhoto' in data) || data.showPhoto is bool) &&
-        data.status in ['ready', 'scheduled', 'published'] &&
+        (!('themeId' in data) || data.themeId in ['pothi-cream', 'chandan-gold', 'sandhya-kumkum']) &&
+        isOptionalString(data, 'verseId', 160) &&
+        isOptionalString(data, 'partLabel', 160) &&
+        data.status in ['draft', 'ready', 'approved', 'scheduled', 'published', 'failed'] &&
         (!('scheduledDate' in data) || data.scheduledDate == '' || isValidDateId(data.scheduledDate) || isValidTimestampOrIso(data.scheduledDate)) &&
+        (!('scheduledSlot' in data) || data.scheduledSlot in ['morning', 'evening', '']) &&
+        (!('approvedAt' in data) || data.approvedAt == '' || isValidTimestampOrIso(data.approvedAt)) &&
+        isOptionalString(data, 'approvedBy', 200) &&
+        isOptionalString(data, 'igImageUrl', 2048) &&
+        isOptionalString(data, 'fbImageUrl', 2048) &&
+        isOptionalString(data, 'fbPostId', 200) &&
+        isOptionalString(data, 'igPostId', 200) &&
+        isOptionalString(data, 'autoPostError', 1000) &&
         (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
         (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt)) &&
         (!('publishedAt' in data) || isValidTimestampOrIso(data.publishedAt)) &&

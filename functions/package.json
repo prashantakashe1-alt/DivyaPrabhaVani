@@ -1,0 +1,21 @@
+{
+  "name": "divyaprabhavani-functions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scheduled Meta (Facebook Page + Instagram) Auto-Publisher for DivyaPrabhaVani Social Studio",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.1.0",
+    "firebase-functions": "^6.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

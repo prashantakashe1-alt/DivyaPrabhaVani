@@ -9,6 +9,7 @@ import { enrichTempleWithVerifiedPhoto } from "@/lib/seed/temple-wikimedia-photo
 import { BAL_SANSKAR_ITEMS } from "@/lib/seed/bal-sanskar-data";
 import { DAILY_SHLOKAS } from "@/lib/seed/daily-shlokas";
 import { SITE_URL } from "@/lib/seo/site-config";
+import type { PosterThemeId } from "@/lib/admin/social-poster-canvas";
 
 export type PosterSectionKind =
   | "arunodaya"
@@ -22,8 +23,25 @@ export type PosterSectionKind =
 export interface PosterVerseChoice {
   id: string;
   label: string;
+  partLabel?: string;
   verseText: string;
   meaningText: string;
+}
+
+export type ScheduleSlotPeriod = "morning" | "evening";
+
+export interface WeeklySlotItem {
+  slotKey: string; // YYYY-MM-DD_morning or YYYY-MM-DD_evening
+  dateIso: string; // YYYY-MM-DD
+  dayOfWeek: number; // 0=Sun..6=Sat
+  dayNameHi: string;
+  slotPeriod: ScheduleSlotPeriod;
+  slotLabelHi: string;
+  recommendedPath: string;
+  recommendedTheme: PosterThemeId;
+  recommendedDayBadge: string;
+  preferredVerseChoiceId?: string;
+  source: ResolvedPosterSource;
 }
 
 export interface ResolvedPosterSource {
@@ -149,7 +167,67 @@ function detectSectionKind(item: ContentItem): PosterSectionKind {
   return "arunodaya";
 }
 
-function buildCaptions(
+function splitLongTextForSeries(
+  text: string,
+  maxLinesPerChunk = 5,
+  maxCharsPerChunk = 270
+): string[] {
+  const normalized = (text || "").replace(/\r\n/g, "\n").trim();
+  if (!normalized) return [];
+
+  const rawLines = normalized
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  // If short enough as a single card, keep as one chunk
+  if (rawLines.length <= maxLinesPerChunk && normalized.length <= maxCharsPerChunk) {
+    return [rawLines.join("\n")];
+  }
+
+  // Group into balanced stanzas/chunks (2 or 4 lines preferred for devotional readability)
+  const chunks: string[] = [];
+  let bucket: string[] = [];
+  let bucketChars = 0;
+
+  const flush = () => {
+    if (bucket.length > 0) {
+      chunks.push(bucket.join("\n"));
+      bucket = [];
+      bucketChars = 0;
+    }
+  };
+
+  for (const line of rawLines) {
+    if (line.length > maxCharsPerChunk) {
+      flush();
+      const sentences = line.split(/(?<=[।॥?!.])\s+/).filter(Boolean);
+      let sBucket = "";
+      for (const s of sentences) {
+        if ((sBucket + " " + s).trim().length <= maxCharsPerChunk) {
+          sBucket = (sBucket + " " + s).trim();
+        } else {
+          if (sBucket) chunks.push(sBucket);
+          sBucket = s.length > maxCharsPerChunk ? `${s.slice(0, maxCharsPerChunk - 1).trimEnd()}…` : s;
+        }
+      }
+      if (sBucket) chunks.push(sBucket);
+      continue;
+    }
+
+    const nextChars = bucketChars + line.length + 1;
+    if (bucket.length >= maxLinesPerChunk || nextChars > maxCharsPerChunk) {
+      flush();
+    }
+    bucket.push(line);
+    bucketChars += line.length + 1;
+  }
+  flush();
+
+  return chunks.length > 0 ? chunks : [shortenForPoster(normalized, maxLinesPerChunk, maxCharsPerChunk)];
+}
+
+export function buildPosterCaptions(
   sectionLabel: string,
   title: string,
   canonicalUrl: string,
@@ -181,6 +259,16 @@ function buildCaptions(
   return { captionHi, captionMr };
 }
 
+function buildCaptions(
+  sectionLabel: string,
+  title: string,
+  canonicalUrl: string,
+  excerpt: string,
+  meaning: string
+): { captionHi: string; captionMr: string } {
+  return buildPosterCaptions(sectionLabel, title, canonicalUrl, excerpt, meaning);
+}
+
 function resolveContentItem(item: ContentItem, pathname: string): ResolvedPosterSource {
   const sectionKind = detectSectionKind(item);
   const sectionLabel = SECTION_LABELS[sectionKind];
@@ -191,31 +279,37 @@ function resolveContentItem(item: ContentItem, pathname: string): ResolvedPoster
   const verseChoices: PosterVerseChoice[] = [];
   for (const block of item.blocks) {
     if (block.type === "verse_block") {
-      const verseText = shortenForPoster(block.originalText, 6, 320);
+      const baseLabel = block.label || `पद ${verseChoices.length + 1}`;
       const meaningText = shortenForPoster(
         getLocalizedText(block.meaning, "hi") || getLocalizedText(item.summary, "hi"),
         3,
         210
       );
-      if (verseText) {
+      const chunks = splitLongTextForSeries(block.originalText, 5, 270);
+      chunks.forEach((chunk, idx) => {
+        const partLabel = chunks.length > 1 ? `भाग ${idx + 1}/${chunks.length}` : undefined;
         verseChoices.push({
-          id: block.id,
-          label: block.label || `पद ${verseChoices.length + 1}`,
-          verseText,
+          id: chunks.length > 1 ? `${block.id}::part-${idx + 1}` : block.id,
+          label: partLabel ? `${baseLabel} (${partLabel})` : baseLabel,
+          partLabel,
+          verseText: chunk,
           meaningText,
         });
-      }
+      });
     } else if (block.type === "rich_text") {
-      const verseText = shortenForPoster(getLocalizedText(block.body, "hi"), 5, 290);
+      const baseHeading = getLocalizedText(block.heading, "hi") || `अंश ${verseChoices.length + 1}`;
       const meaningText = shortenForPoster(getLocalizedText(item.summary, "hi"), 3, 200);
-      if (verseText) {
+      const chunks = splitLongTextForSeries(getLocalizedText(block.body, "hi"), 5, 260);
+      chunks.forEach((chunk, idx) => {
+        const partLabel = chunks.length > 1 ? `भाग ${idx + 1}/${chunks.length}` : undefined;
         verseChoices.push({
-          id: block.id,
-          label: getLocalizedText(block.heading, "hi") || `अंश ${verseChoices.length + 1}`,
-          verseText,
+          id: chunks.length > 1 ? `${block.id}::part-${idx + 1}` : block.id,
+          label: partLabel ? `${baseHeading} (${partLabel})` : baseHeading,
+          partLabel,
+          verseText: chunk,
           meaningText,
         });
-      }
+      });
     }
   }
 
@@ -621,4 +715,210 @@ export function listSelectableSitePages(liveContents: ContentItem[] = STARTER_CO
   }
 
   return options;
+}
+
+const DAY_NAMES_HI = [
+  "रविवार",
+  "सोमवार",
+  "मंगलवार",
+  "बुधवार",
+  "गुरुवार",
+  "शुक्रवार",
+  "शनिवार",
+];
+
+interface DayPlanTemplate {
+  morningPaths: string[];
+  eveningPaths: string[];
+  morningBadge: string;
+  eveningBadge: string;
+  morningTheme: PosterThemeId;
+  eveningTheme: PosterThemeId;
+}
+
+const WEEKLY_ROTATION_PLAN: Record<number, DayPlanTemplate> = {
+  // 1: Monday (Somvar - Shiv Ji)
+  1: {
+    morningPaths: ["/chalisa/shiv-chalisa", "/mantra/mahamrityunjaya-mantra", "/temples/trimbakeshwar"],
+    eveningPaths: ["/aarti/shiv-aarti", "/aarti/om-jai-jagdish-hare"],
+    morningBadge: "सोमवार प्रातः • हर हर महादेव",
+    eveningBadge: "सोमवार संध्या आरती",
+    morningTheme: "pothi-cream",
+    eveningTheme: "sandhya-kumkum",
+  },
+  // 2: Tuesday (Mangalvar - Hanuman Ji)
+  2: {
+    morningPaths: ["/chalisa/hanuman-chalisa", "/stotra/bajrang-baan", "/stotra/sankat-mochan-hanumanashtak"],
+    eveningPaths: ["/aarti/hanuman-aarti", "/aarti/ramayan-aarti"],
+    morningBadge: "मंगलवार प्रातः • श्री हनुमान स्मरण",
+    eveningBadge: "मंगलवार संध्या आरती",
+    morningTheme: "pothi-cream",
+    eveningTheme: "sandhya-kumkum",
+  },
+  // 3: Wednesday (Budhvar - Ganesh Ji)
+  3: {
+    morningPaths: ["/stotra/ganapati-atharvashirsha", "/mantra/ganesh-mantra"],
+    eveningPaths: ["/aarti/ganesh-aarti", "/aarti/sukhkarta-dukhharta"],
+    morningBadge: "बुधवार प्रातः • श्री गणेश वंदना",
+    eveningBadge: "बुधवार संध्या आरती",
+    morningTheme: "chandan-gold",
+    eveningTheme: "sandhya-kumkum",
+  },
+  // 4: Thursday (Guruvar - Vishnu / Dattatreya / Saints)
+  4: {
+    morningPaths: ["/stotra/vishnu-sahasranama-sankshipta", "/stotra/bhagavad-gita-adhyay-12", "/saints/sant-tukaram-maharaj"],
+    eveningPaths: ["/aarti/datta-aarti", "/aarti/gajanan-maharaj-aarti", "/aarti/saibaba-aarti"],
+    morningBadge: "गुरुवार प्रातः • गुरु व हरि स्मरण",
+    eveningBadge: "गुरुवार संध्या आरती",
+    morningTheme: "chandan-gold",
+    eveningTheme: "sandhya-kumkum",
+  },
+  // 5: Friday (Shukravar - Devi / Lakshmi / Durga)
+  5: {
+    morningPaths: ["/chalisa/durga-chalisa", "/mantra/mahalakshmi-mantra", "/temples/kamakhya-guwahati"],
+    eveningPaths: ["/aarti/lakshmi-aarti", "/aarti/ambe-aarti"],
+    morningBadge: "शुक्रवार प्रातः • माँ शक्ति वंदना",
+    eveningBadge: "शुक्रवार संध्या आरती",
+    morningTheme: "pothi-cream",
+    eveningTheme: "sandhya-kumkum",
+  },
+  // 6: Saturday (Shanivar - Maruti / Vitthal / Gita)
+  6: {
+    morningPaths: ["/stotra/maruti-stotra", "/stotra/bhagavad-gita-adhyay-15", "/temples/vitthal-rukmini-pandharpur"],
+    eveningPaths: ["/aarti/shani-dev-aarti", "/aarti/yei-ho-vitthale-aarti"],
+    morningBadge: "शनिवार प्रातः • मारुती व साधना",
+    eveningBadge: "शनिवार संध्या आरती",
+    morningTheme: "pothi-cream",
+    eveningTheme: "sandhya-kumkum",
+  },
+  // 0: Sunday (Ravivar - Surya / Aditya Hridaya / Bal Sanskar)
+  0: {
+    morningPaths: ["/stotra/aditya-hridayam", "/mantra/gayatri-mantra", "/bal-sanskar"],
+    eveningPaths: ["/aarti/sandhya-deep-tulsi-prarthana", "/aarti/ghalin-lotangan"],
+    morningBadge: "रविवार प्रातः • सूर्य व संस्कार",
+    eveningBadge: "रविवार संध्या वंदना",
+    morningTheme: "chandan-gold",
+    eveningTheme: "sandhya-kumkum",
+  },
+};
+
+export function getTodayIstDateIso(): string {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  return formatter.format(new Date());
+}
+
+function addDaysIso(baseIso: string, addDays: number): string {
+  const [y, m, d] = baseIso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+  dt.setUTCDate(dt.getUTCDate() + addDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+function getMondayOfWeekIso(anchorIso: string): string {
+  const [y, m, d] = anchorIso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+  const dow = dt.getUTCDay(); // 0=Sun..6=Sat
+  const offsetToMon = dow === 0 ? -6 : 1 - dow;
+  dt.setUTCDate(dt.getUTCDate() + offsetToMon);
+  return dt.toISOString().slice(0, 10);
+}
+
+export function buildWeeklyAutoSchedule(
+  mode: "monday-sunday" | "next-7-days",
+  usedPairs: Array<{ url: string; verseId?: string; verseText?: string }>,
+  liveContents: ContentItem[] = STARTER_CONTENTS
+): WeeklySlotItem[] {
+  const todayIso = getTodayIstDateIso();
+  const startIso = mode === "monday-sunday" ? getMondayOfWeekIso(todayIso) : todayIso;
+  const usedKeys = new Set(
+    usedPairs.map((p) => `${cleanUrlToPathname(p.url)}::${p.verseId || p.verseText?.slice(0, 40) || ""}`)
+  );
+
+  const items: WeeklySlotItem[] = [];
+  for (let offset = 0; offset < 7; offset += 1) {
+    const dateIso = addDaysIso(startIso, offset);
+    const [y, m, d] = dateIso.split("-").map(Number);
+    const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1)).getUTCDay();
+    const dayNameHi = DAY_NAMES_HI[dayOfWeek] || "दैनिक";
+    const plan = WEEKLY_ROTATION_PLAN[dayOfWeek] ?? WEEKLY_ROTATION_PLAN[1];
+
+    const slotDefs: Array<{
+      slotPeriod: ScheduleSlotPeriod;
+      slotLabelHi: string;
+      paths: string[];
+      badge: string;
+      theme: PosterThemeId;
+    }> = [
+      {
+        slotPeriod: "morning",
+        slotLabelHi: "प्रातः ६:३० (अरुणोदय)",
+        paths: plan.morningPaths,
+        badge: plan.morningBadge,
+        theme: plan.morningTheme,
+      },
+      {
+        slotPeriod: "evening",
+        slotLabelHi: "साँझ ६:३० (संध्या दीप)",
+        paths: plan.eveningPaths,
+        badge: plan.eveningBadge,
+        theme: plan.eveningTheme,
+      },
+    ];
+
+    for (const def of slotDefs) {
+      let chosenSource: ResolvedPosterSource | null = null;
+      let chosenPath = def.paths[0] || "/";
+      let chosenVerseId: string | undefined;
+
+      for (const candidatePath of def.paths) {
+        const resolved = resolvePageForPoster(candidatePath, liveContents);
+        if (!resolved) continue;
+        // Prefer the first unused verse part in this series
+        const unusedChoice = resolved.verseChoices.find((vc) => {
+          const k1 = `${cleanUrlToPathname(candidatePath)}::${vc.id}`;
+          const k2 = `${cleanUrlToPathname(candidatePath)}::${vc.verseText.slice(0, 40)}`;
+          return !usedKeys.has(k1) && !usedKeys.has(k2);
+        });
+        if (unusedChoice) {
+          chosenSource = resolved;
+          chosenPath = candidatePath;
+          chosenVerseId = unusedChoice.id;
+          usedKeys.add(`${cleanUrlToPathname(candidatePath)}::${unusedChoice.id}`);
+          break;
+        }
+        if (!chosenSource) {
+          chosenSource = resolved;
+          chosenPath = candidatePath;
+          chosenVerseId = resolved.verseChoices[0]?.id;
+        }
+      }
+
+      if (!chosenSource) {
+        chosenSource = resolvePageForPoster("/", liveContents)!;
+        chosenPath = "/";
+        chosenVerseId = chosenSource.verseChoices[0]?.id;
+      }
+
+      items.push({
+        slotKey: `${dateIso}_${def.slotPeriod}`,
+        dateIso,
+        dayOfWeek,
+        dayNameHi,
+        slotPeriod: def.slotPeriod,
+        slotLabelHi: def.slotLabelHi,
+        recommendedPath: chosenPath,
+        recommendedTheme: def.theme,
+        recommendedDayBadge: def.badge,
+        preferredVerseChoiceId: chosenVerseId,
+        source: chosenSource,
+      });
+    }
+  }
+
+  return items;
 }

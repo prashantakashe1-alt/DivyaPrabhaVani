@@ -19,6 +19,7 @@ firebase-adminsdk*.json
 
 # Firebase local cache & exports
 .firebase/
+functions/lib/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log

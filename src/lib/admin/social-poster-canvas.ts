@@ -2,6 +2,43 @@ import QRCode from "qrcode";
 import type { PosterSectionKind } from "@/lib/admin/social-poster-resolver";
 
 export type PosterFormat = "instagram" | "facebook";
+export type PosterThemeId = "pothi-cream" | "chandan-gold" | "sandhya-kumkum";
+
+export interface PosterThemeMeta {
+  id: PosterThemeId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  swatchBg: string;
+  swatchAccent: string;
+}
+
+export const POSTER_THEMES: PosterThemeMeta[] = [
+  {
+    id: "pothi-cream",
+    label: "थीम १: शास्त्रीय पोथी क्रीम",
+    shortLabel: "पोथी क्रीम",
+    description: "प्रातःकाल व शास्त्र पाठ के लिए हल्का पार्चमेंट रूप",
+    swatchBg: "#FAF6EE",
+    swatchAccent: "#8E281B",
+  },
+  {
+    id: "chandan-gold",
+    label: "थीम २: चंदन-स्वर्ण प्रभा",
+    shortLabel: "चंदन-स्वर्ण",
+    description: "शुभ पर्व, मंत्र व बाल संस्कार के लिए उज्ज्वल केसरिया-स्वर्ण रूप",
+    swatchBg: "#F5E5C5",
+    swatchAccent: "#B28228",
+  },
+  {
+    id: "sandhya-kumkum",
+    label: "थीम ३: संध्या कुमकुम दीप",
+    shortLabel: "संध्या कुमकुम",
+    description: "संध्या आरती व मंदिर दर्शन के लिए भव्य कुमकुम-स्वर्ण रूप",
+    swatchBg: "#6D1B11",
+    swatchAccent: "#F2D18A",
+  },
+];
 
 export interface PosterRenderConfig {
   canonicalUrl: string;
@@ -11,6 +48,7 @@ export interface PosterRenderConfig {
   subtitle: string;
   verseText: string;
   meaningText: string;
+  themeId?: PosterThemeId;
   showDayBadge: boolean;
   dayBadgeText: string;
   showQr: boolean;
@@ -19,20 +57,143 @@ export interface PosterRenderConfig {
   optionalPhotoCredit?: string;
 }
 
-const PALETTE = {
-  ivory: "#FAF6EE",
-  sandal: "#F2E8D5",
-  elevated: "#FFFDF8",
-  inkPrimary: "#241B15",
-  inkSecondary: "#5C4B3C",
-  inkMuted: "#7A6856",
-  kumkum: "#8E281B",
-  kumkumDeep: "#6D1B11",
-  kumkumSoft: "#F7E6E1",
-  brass: "#B28228",
-  goldLight: "#F2D18A",
-  borderSubtle: "#E3D5BC",
+interface ThemePalette {
+  bgCenter: string;
+  bgMid: string;
+  bgEdge: string;
+  outerBorder: string;
+  innerBorder: string;
+  divider: string;
+  headerTitle: string;
+  headerSubtitle: string;
+  adFreeBg: string;
+  adFreeBorder: string;
+  adFreeText: string;
+  sectionText: string;
+  sectionIcon: string;
+  dayBadgeBg: string;
+  dayBadgeBorder: string;
+  dayBadgeText: string;
+  mainTitle: string;
+  mainSubtitle: string;
+  cardBg: string;
+  cardBorder: string;
+  cardAccentBar: string;
+  verseText: string;
+  meaningText: string;
+  creditText: string;
+  ctaBg: string;
+  ctaBorder: string;
+  ctaUrlText: string;
+  ctaTagText: string;
+  qrInk: string;
+}
+
+const THEME_PALETTES: Record<PosterThemeId, ThemePalette> = {
+  "pothi-cream": {
+    bgCenter: "#FFFDF9",
+    bgMid: "#FAF6EE",
+    bgEdge: "#F2E8D5",
+    outerBorder: "#B28228",
+    innerBorder: "#F2D18A",
+    divider: "#E3D5BC",
+    headerTitle: "#241B15",
+    headerSubtitle: "#7A6856",
+    adFreeBg: "#F7E6E1",
+    adFreeBorder: "#E3D5BC",
+    adFreeText: "#8E281B",
+    sectionText: "#B28228",
+    sectionIcon: "#8E281B",
+    dayBadgeBg: "#F2E8D5",
+    dayBadgeBorder: "#B28228",
+    dayBadgeText: "#8E281B",
+    mainTitle: "#241B15",
+    mainSubtitle: "#7A6856",
+    cardBg: "#FFFDF8",
+    cardBorder: "#E3D5BC",
+    cardAccentBar: "#B28228",
+    verseText: "#8E281B",
+    meaningText: "#5C4B3C",
+    creditText: "#7A6856",
+    ctaBg: "#8E281B",
+    ctaBorder: "#F2D18A",
+    ctaUrlText: "#FAF6EE",
+    ctaTagText: "#F2D18A",
+    qrInk: "#241B15",
+  },
+  "chandan-gold": {
+    bgCenter: "#FFF9EE",
+    bgMid: "#F6E7C8",
+    bgEdge: "#EAD09E",
+    outerBorder: "#9A6712",
+    innerBorder: "#D9A944",
+    divider: "#D9BE87",
+    headerTitle: "#3B1B0D",
+    headerSubtitle: "#6E5236",
+    adFreeBg: "#FFFDF8",
+    adFreeBorder: "#C8922A",
+    adFreeText: "#7A2416",
+    sectionText: "#8A540E",
+    sectionIcon: "#8E281B",
+    dayBadgeBg: "#FFF5DF",
+    dayBadgeBorder: "#B28228",
+    dayBadgeText: "#7A2416",
+    mainTitle: "#3B1B0D",
+    mainSubtitle: "#6E5236",
+    cardBg: "#FFFDF9",
+    cardBorder: "#D6B77A",
+    cardAccentBar: "#C88A1E",
+    verseText: "#7A2416",
+    meaningText: "#4D3B2A",
+    creditText: "#6E5236",
+    ctaBg: "#6D1B11",
+    ctaBorder: "#F2D18A",
+    ctaUrlText: "#FFF8EC",
+    ctaTagText: "#F6D992",
+    qrInk: "#241B15",
+  },
+  "sandhya-kumkum": {
+    bgCenter: "#852216",
+    bgMid: "#6D1B11",
+    bgEdge: "#4A0E08",
+    outerBorder: "#E6BF6B",
+    innerBorder: "#C59332",
+    divider: "rgba(242, 209, 138, 0.35)",
+    headerTitle: "#FFF6E3",
+    headerSubtitle: "#F2D18A",
+    adFreeBg: "rgba(255, 248, 232, 0.14)",
+    adFreeBorder: "#F2D18A",
+    adFreeText: "#FFF5D6",
+    sectionText: "#F2D18A",
+    sectionIcon: "#F2D18A",
+    dayBadgeBg: "rgba(255, 248, 232, 0.14)",
+    dayBadgeBorder: "#F2D18A",
+    dayBadgeText: "#FFF5D6",
+    mainTitle: "#FFFDF8",
+    mainSubtitle: "#F5DFB0",
+    cardBg: "#FFFDF8",
+    cardBorder: "#E6BF6B",
+    cardAccentBar: "#8E281B",
+    verseText: "#8E281B",
+    meaningText: "#4D3D30",
+    creditText: "#F5DFB0",
+    ctaBg: "#3B0A05",
+    ctaBorder: "#E6BF6B",
+    ctaUrlText: "#FFF8EC",
+    ctaTagText: "#F2D18A",
+    qrInk: "#241B15",
+  },
 };
+
+export function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  mimeType: "image/png" | "image/jpeg" = "image/png",
+  quality = 0.94
+): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+  });
+}
 
 const FONT_SERIF = '"Tiro Devanagari Hindi", "Kokila", Georgia, serif';
 const FONT_SANS = '"Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif';
@@ -105,7 +266,7 @@ function drawBrandMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: numbe
   // Outer Kumkum circle
   const grad = ctx.createRadialGradient(cx, cy - radius * 0.1, radius * 0.1, cx, cy, radius);
   grad.addColorStop(0, "#A83222");
-  grad.addColorStop(1, PALETTE.kumkumDeep);
+  grad.addColorStop(1, "#6D1B11");
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fillStyle = grad;
@@ -113,7 +274,7 @@ function drawBrandMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: numbe
 
   // Gold ring
   ctx.lineWidth = Math.max(2, radius * 0.08);
-  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.strokeStyle = "#F2D18A";
   ctx.stroke();
 
   // Inner Om symbol
@@ -128,7 +289,7 @@ function drawBrandMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: numbe
   ctx.moveTo(cx - radius * 0.42, cy + radius * 0.42);
   ctx.quadraticCurveTo(cx, cy + radius * 0.68, cx + radius * 0.42, cy + radius * 0.42);
   ctx.quadraticCurveTo(cx, cy + radius * 0.5, cx - radius * 0.42, cy + radius * 0.42);
-  ctx.fillStyle = PALETTE.goldLight;
+  ctx.fillStyle = "#F2D18A";
   ctx.fill();
   ctx.restore();
 }
@@ -139,11 +300,12 @@ function drawSectionSymbol(
   kind: PosterSectionKind,
   cx: number,
   cy: number,
-  r: number
+  r: number,
+  color: string
 ) {
   ctx.save();
-  ctx.strokeStyle = PALETTE.kumkum;
-  ctx.fillStyle = PALETTE.kumkum;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
   ctx.lineWidth = 2.2;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -220,14 +382,14 @@ async function loadImageSafe(url: string): Promise<{ img: HTMLImageElement | nul
   });
 }
 
-async function buildQrCanvas(url: string, size: number): Promise<HTMLCanvasElement | null> {
+async function buildQrCanvas(url: string, size: number, qrInk: string): Promise<HTMLCanvasElement | null> {
   try {
     const qrCanvas = document.createElement("canvas");
     await QRCode.toCanvas(qrCanvas, url, {
       width: size,
       margin: 1,
       color: {
-        dark: PALETTE.inkPrimary,
+        dark: qrInk,
         light: "#FFFFFF",
       },
     });
@@ -250,6 +412,7 @@ export async function renderSocialPosterToCanvas(
     }
   }
 
+  const theme = THEME_PALETTES[config.themeId ?? "pothi-cream"] ?? THEME_PALETTES["pothi-cream"];
   const isIg = format === "instagram";
   const W = isIg ? 1080 : 1200;
   const H = isIg ? 1080 : 630;
@@ -259,27 +422,27 @@ export async function renderSocialPosterToCanvas(
   const ctx = canvas.getContext("2d");
   if (!ctx) return { photoApplied: false, photoCorsBlocked: false };
 
-  // 1. Pothi Warm Ivory + Subtle Radial Sandalwood Gradient Background
+  // 1. Theme Radial Background
   const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.5, W * 0.72);
-  bgGrad.addColorStop(0, "#FFFDF9");
-  bgGrad.addColorStop(0.65, PALETTE.ivory);
-  bgGrad.addColorStop(1, PALETTE.sandal);
+  bgGrad.addColorStop(0, theme.bgCenter);
+  bgGrad.addColorStop(0.65, theme.bgMid);
+  bgGrad.addColorStop(1, theme.bgEdge);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Ornate Antique Brass Double Frame
+  // 2. Ornate Antique Brass / Gold Double Frame
   const pad = isIg ? 24 : 18;
-  ctx.strokeStyle = PALETTE.brass;
+  ctx.strokeStyle = theme.outerBorder;
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 22);
   ctx.stroke();
 
-  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.strokeStyle = theme.innerBorder;
   ctx.lineWidth = 1.5;
   drawRoundedRect(ctx, pad + 8, pad + 8, W - (pad + 8) * 2, H - (pad + 8) * 2, 16);
   ctx.stroke();
 
-  // 3. Bottom CTA Bar (Always crisp Kumkum & Gold Footer)
+  // 3. Bottom CTA Bar
   const ctaH = isIg ? 74 : 56;
   const innerX = pad + 16;
   const innerW = W - innerX * 2;
@@ -287,19 +450,19 @@ export async function renderSocialPosterToCanvas(
 
   ctx.save();
   drawRoundedRect(ctx, innerX, ctaY, innerW, ctaH, 12);
-  ctx.fillStyle = PALETTE.kumkum;
+  ctx.fillStyle = theme.ctaBg;
   ctx.fill();
-  ctx.strokeStyle = PALETTE.goldLight;
+  ctx.strokeStyle = theme.ctaBorder;
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.fillStyle = "#FAF6EE";
+  ctx.fillStyle = theme.ctaUrlText;
   ctx.font = `600 ${isIg ? 25 : 21}px ${FONT_SANS}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText("🌐  divyaprabhavani.com", innerX + 24, ctaY + ctaH / 2);
 
-  ctx.fillStyle = PALETTE.goldLight;
+  ctx.fillStyle = theme.ctaTagText;
   ctx.font = `500 ${isIg ? 19 : 17}px ${FONT_SANS}`;
   ctx.textAlign = "right";
   ctx.fillText("निःशुल्क • बिना लॉगिन • हिंदी | मराठी | English", innerX + innerW - 24, ctaY + ctaH / 2);
@@ -312,11 +475,11 @@ export async function renderSocialPosterToCanvas(
 
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = PALETTE.inkPrimary;
+  ctx.fillStyle = theme.headerTitle;
   ctx.font = `700 ${isIg ? 34 : 26}px ${FONT_SERIF}`;
   ctx.fillText("दिव्य प्रभा वाणी", innerX + medR * 2 + 22, topY + (isIg ? 33 : 24));
 
-  ctx.fillStyle = PALETTE.inkMuted;
+  ctx.fillStyle = theme.headerSubtitle;
   ctx.font = `600 ${isIg ? 18 : 14}px ${FONT_SANS}`;
   ctx.fillText("DivyaPrabhaVani", innerX + medR * 2 + 22, topY + (isIg ? 59 : 44));
 
@@ -328,13 +491,13 @@ export async function renderSocialPosterToCanvas(
   const pillX = innerX + innerW - pillW - 6;
   const pillY = topY + (medR - pillH / 2);
   drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
-  ctx.fillStyle = PALETTE.kumkumSoft;
+  ctx.fillStyle = theme.adFreeBg;
   ctx.fill();
-  ctx.strokeStyle = PALETTE.borderSubtle;
+  ctx.strokeStyle = theme.adFreeBorder;
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.fillStyle = PALETTE.kumkum;
+  ctx.fillStyle = theme.adFreeText;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(adFreeText, pillX + pillW / 2, pillY + pillH / 2 + 1);
@@ -344,7 +507,7 @@ export async function renderSocialPosterToCanvas(
   ctx.beginPath();
   ctx.moveTo(innerX + 10, headerBottomY);
   ctx.lineTo(innerX + innerW - 10, headerBottomY);
-  ctx.strokeStyle = PALETTE.borderSubtle;
+  ctx.strokeStyle = theme.divider;
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -357,14 +520,14 @@ export async function renderSocialPosterToCanvas(
     photoCorsBlocked = loaded.corsBlocked;
   }
   const qrSize = isIg ? 94 : 104;
-  const qrCanvas = config.showQr ? await buildQrCanvas(config.canonicalUrl, qrSize) : null;
+  const qrCanvas = config.showQr ? await buildQrCanvas(config.canonicalUrl, qrSize, theme.qrInk) : null;
 
   // 5. Layout Calculation (Content-First!)
   if (isIg) {
     // --- INSTAGRAM SQUARE 1080x1080 ---
     const metaRowY = headerBottomY + 26;
-    drawSectionSymbol(ctx, config.sectionKind, innerX + 26, metaRowY, 13);
-    ctx.fillStyle = PALETTE.brass;
+    drawSectionSymbol(ctx, config.sectionKind, innerX + 26, metaRowY, 13, theme.sectionIcon);
+    ctx.fillStyle = theme.sectionText;
     ctx.font = `700 22px ${FONT_SANS}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -376,12 +539,12 @@ export async function renderSocialPosterToCanvas(
       const bW = ctx.measureText(badgeTxt).width + 24;
       const bX = innerX + innerW - bW - 8;
       drawRoundedRect(ctx, bX, metaRowY - 16, bW, 32, 16);
-      ctx.fillStyle = PALETTE.sandal;
+      ctx.fillStyle = theme.dayBadgeBg;
       ctx.fill();
-      ctx.strokeStyle = PALETTE.brass;
+      ctx.strokeStyle = theme.dayBadgeBorder;
       ctx.lineWidth = 1.2;
       ctx.stroke();
-      ctx.fillStyle = PALETTE.kumkum;
+      ctx.fillStyle = theme.dayBadgeText;
       ctx.textAlign = "center";
       ctx.fillText(badgeTxt, bX + bW / 2, metaRowY + 1);
     }
@@ -399,14 +562,14 @@ export async function renderSocialPosterToCanvas(
     let cursorY = metaRowY + 46;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = PALETTE.inkPrimary;
+    ctx.fillStyle = theme.mainTitle;
     for (const line of titleLines) {
       ctx.fillText(line, W / 2, cursorY);
       cursorY += titleFontSize * 1.25;
     }
 
     if (config.subtitle.trim()) {
-      ctx.fillStyle = PALETTE.inkMuted;
+      ctx.fillStyle = theme.mainSubtitle;
       ctx.font = `500 20px ${FONT_SANS}`;
       const subLines = wrapTextLines(ctx, config.subtitle, innerW - 80, 1);
       if (subLines[0]) {
@@ -426,15 +589,15 @@ export async function renderSocialPosterToCanvas(
 
     // Content-First Card Box
     drawRoundedRect(ctx, cardX, cardTop, cardW, cardH, 20);
-    ctx.fillStyle = PALETTE.elevated;
+    ctx.fillStyle = theme.cardBg;
     ctx.fill();
-    ctx.strokeStyle = PALETTE.borderSubtle;
+    ctx.strokeStyle = theme.cardBorder;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Accent bar inside top edge of content card
     drawRoundedRect(ctx, cardX + 28, cardTop + 14, cardW - 56, 4, 2);
-    ctx.fillStyle = PALETTE.brass;
+    ctx.fillStyle = theme.cardAccentBar;
     ctx.fill();
 
     // Auto-fit Verse Text
@@ -462,7 +625,7 @@ export async function renderSocialPosterToCanvas(
     let textY = cardTop + Math.max(48, (cardH - (totalVerseH + totalMeaningH)) / 2) + verseFont * 0.65;
 
     ctx.textAlign = "center";
-    ctx.fillStyle = PALETTE.kumkum;
+    ctx.fillStyle = theme.verseText;
     ctx.font = `600 ${verseFont}px ${FONT_SERIF}`;
     for (const vl of verseLines) {
       if (vl === "") {
@@ -477,12 +640,12 @@ export async function renderSocialPosterToCanvas(
       ctx.beginPath();
       ctx.moveTo(W / 2 - 90, textY + 4);
       ctx.lineTo(W / 2 + 90, textY + 4);
-      ctx.strokeStyle = PALETTE.borderSubtle;
+      ctx.strokeStyle = "#E3D5BC";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       textY += 32;
-      ctx.fillStyle = PALETTE.inkSecondary;
+      ctx.fillStyle = theme.meaningText;
       ctx.font = `400 21px ${FONT_SANS}`;
       for (const ml of meaningLines) {
         ctx.fillText(ml, W / 2, textY);
@@ -506,12 +669,12 @@ export async function renderSocialPosterToCanvas(
         ctx.restore();
 
         drawRoundedRect(ctx, cardX, extrasY + 4, thumbW, thumbH, 12);
-        ctx.strokeStyle = PALETTE.brass;
+        ctx.strokeStyle = theme.outerBorder;
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
         if (config.optionalPhotoCredit) {
-          ctx.fillStyle = PALETTE.inkMuted;
+          ctx.fillStyle = theme.creditText;
           ctx.font = `500 14px ${FONT_SANS}`;
           ctx.textAlign = "left";
           const creditLines = wrapTextLines(ctx, config.optionalPhotoCredit, 380, 2);
@@ -527,11 +690,11 @@ export async function renderSocialPosterToCanvas(
         drawRoundedRect(ctx, qX - 6, qY - 4, qrSize + 12, qrSize + 24, 10);
         ctx.fillStyle = "#FFFFFF";
         ctx.fill();
-        ctx.strokeStyle = PALETTE.borderSubtle;
+        ctx.strokeStyle = theme.cardBorder;
         ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.drawImage(qrCanvas, qX, qY);
-        ctx.fillStyle = PALETTE.inkMuted;
+        ctx.fillStyle = "#5C4B3C";
         ctx.font = `600 12px ${FONT_SANS}`;
         ctx.textAlign = "center";
         ctx.fillText("स्कैन कर पढ़ें", qX + qrSize / 2, qY + qrSize + 13);
@@ -550,8 +713,8 @@ export async function renderSocialPosterToCanvas(
   const leftX = innerX + 12;
 
   // Section + Day Badge row
-  drawSectionSymbol(ctx, config.sectionKind, leftX + 14, contentTop + 12, 11);
-  ctx.fillStyle = PALETTE.brass;
+  drawSectionSymbol(ctx, config.sectionKind, leftX + 14, contentTop + 12, 11, theme.sectionIcon);
+  ctx.fillStyle = theme.sectionText;
   ctx.font = `700 18px ${FONT_SANS}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
@@ -563,12 +726,12 @@ export async function renderSocialPosterToCanvas(
     const bW = ctx.measureText(badgeTxt).width + 20;
     const bX = leftX + leftAreaW - bW;
     drawRoundedRect(ctx, bX, contentTop - 2, bW, 28, 14);
-    ctx.fillStyle = PALETTE.sandal;
+    ctx.fillStyle = theme.dayBadgeBg;
     ctx.fill();
-    ctx.strokeStyle = PALETTE.brass;
+    ctx.strokeStyle = theme.dayBadgeBorder;
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = PALETTE.kumkum;
+    ctx.fillStyle = theme.dayBadgeText;
     ctx.textAlign = "center";
     ctx.fillText(badgeTxt, bX + bW / 2, contentTop + 13);
   }
@@ -576,7 +739,7 @@ export async function renderSocialPosterToCanvas(
   // Title
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = PALETTE.inkPrimary;
+  ctx.fillStyle = theme.mainTitle;
   ctx.font = `700 32px ${FONT_SERIF}`;
   const fbTitle = wrapTextLines(ctx, config.title, leftAreaW, 1)[0] || config.title;
   ctx.fillText(fbTitle, leftX + 4, contentTop + 56);
@@ -585,9 +748,9 @@ export async function renderSocialPosterToCanvas(
   const fbCardTop = contentTop + 72;
   const fbCardH = contentBottom - fbCardTop;
   drawRoundedRect(ctx, leftX, fbCardTop, leftAreaW, fbCardH, 16);
-  ctx.fillStyle = PALETTE.elevated;
+  ctx.fillStyle = theme.cardBg;
   ctx.fill();
-  ctx.strokeStyle = PALETTE.borderSubtle;
+  ctx.strokeStyle = theme.cardBorder;
   ctx.lineWidth = 1.8;
   ctx.stroke();
 
@@ -608,7 +771,7 @@ export async function renderSocialPosterToCanvas(
     : [];
 
   let fbY = fbCardTop + 40;
-  ctx.fillStyle = PALETTE.kumkum;
+  ctx.fillStyle = theme.verseText;
   ctx.font = `600 ${fbVerseFont}px ${FONT_SERIF}`;
   for (const vl of fbVerseLines) {
     if (vl === "") {
@@ -621,7 +784,7 @@ export async function renderSocialPosterToCanvas(
 
   if (fbMeaningLines.length > 0 && fbY < fbCardTop + fbCardH - 22) {
     fbY += 6;
-    ctx.fillStyle = PALETTE.inkSecondary;
+    ctx.fillStyle = theme.meaningText;
     ctx.font = `400 18px ${FONT_SANS}`;
     for (const ml of fbMeaningLines) {
       if (fbY > fbCardTop + fbCardH - 12) break;
@@ -646,12 +809,12 @@ export async function renderSocialPosterToCanvas(
       ctx.drawImage(photoImg, rX + (pW - dw) / 2, rY + (pH - dh) / 2, dw, dh);
       ctx.restore();
       drawRoundedRect(ctx, rX, rY, pW, pH, 14);
-      ctx.strokeStyle = PALETTE.brass;
+      ctx.strokeStyle = theme.outerBorder;
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       if (config.optionalPhotoCredit) {
-        ctx.fillStyle = PALETTE.inkMuted;
+        ctx.fillStyle = theme.creditText;
         ctx.font = `500 11px ${FONT_SANS}`;
         ctx.textAlign = "center";
         const cLines = wrapTextLines(ctx, config.optionalPhotoCredit, pW - 8, 2);
@@ -667,11 +830,11 @@ export async function renderSocialPosterToCanvas(
       drawRoundedRect(ctx, qBoxX - 8, qBoxY - 6, qBoxSize + 16, qBoxSize + 30, 12);
       ctx.fillStyle = "#FFFFFF";
       ctx.fill();
-      ctx.strokeStyle = PALETTE.borderSubtle;
+      ctx.strokeStyle = theme.cardBorder;
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.drawImage(qrCanvas, qBoxX + 4, qBoxY, qBoxSize - 8, qBoxSize - 8);
-      ctx.fillStyle = PALETTE.inkMuted;
+      ctx.fillStyle = "#5C4B3C";
       ctx.font = `600 12px ${FONT_SANS}`;
       ctx.textAlign = "center";
       ctx.fillText("स्कैन कर पढ़ें", rX + rightColW / 2, qBoxY + qBoxSize + 14);

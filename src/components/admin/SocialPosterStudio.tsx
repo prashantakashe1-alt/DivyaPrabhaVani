@@ -7,53 +7,77 @@ import {
   signInWithEmailAndPassword,
   type User,
 } from "firebase/auth";
+import { httpsCallable } from "firebase/functions";
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
   Copy,
   Download,
   Eye,
   EyeOff,
-  Image as ImageIcon,
   Link2,
   Lock,
-  QrCode,
+  Palette,
   RefreshCw,
   Save,
   Search,
+  Send,
   ShieldAlert,
+  SlidersHorizontal,
   Sparkles,
+  Sun,
+  Moon,
   Trash2,
 } from "lucide-react";
-import { getFirebaseAuth } from "@/lib/firebase/client";
+import { getFirebaseApp, getFirebaseAuth } from "@/lib/firebase/client";
+import { getFunctions } from "firebase/functions";
 import { AdminProfileMenu } from "@/components/admin/AdminProfileMenu";
 import { getAllContentsForAdmin } from "@/lib/data/repository";
 import type { ContentItem } from "@/lib/schemas/spiritual";
 import {
+  buildPosterCaptions,
+  buildWeeklyAutoSchedule,
+  getTodayIstDateIso,
   listSelectableSitePages,
   resolvePageForPoster,
   type PosterSectionKind,
   type PosterVerseChoice,
+  type ScheduleSlotPeriod,
+  type WeeklySlotItem,
 } from "@/lib/admin/social-poster-resolver";
 import {
+  canvasToBlob,
+  POSTER_THEMES,
   renderSocialPosterToCanvas,
   type PosterFormat,
+  type PosterThemeId,
 } from "@/lib/admin/social-poster-canvas";
 import {
   deleteSocialPoster,
   listSocialPosters,
   saveSocialPoster,
+  uploadPosterImagesToStorage,
   type SocialPosterRecord,
   type SocialPosterStatus,
 } from "@/lib/admin/social-poster-store";
 import { FacebookIcon, InstagramIcon } from "@/components/spiritual/SpiritualIcons";
 
 const STATUS_LABELS: Record<SocialPosterStatus, { label: string; bg: string; color: string }> = {
+  draft: { label: "ड्राफ्ट", bg: "#F3F4F6", color: "#4B5563" },
   ready: { label: "तैयार (Ready)", bg: "#F2E8D5", color: "#8E281B" },
+  approved: { label: "अनुमोदित (Auto-Queue)", bg: "#DBEAFE", color: "#1E40AF" },
   scheduled: { label: "Scheduled", bg: "#FEF3C7", color: "#92400E" },
-  published: { label: "पब्लिश हो चुका", bg: "#DCFCE7", color: "#166534" },
+  published: { label: "Meta पर पब्लिश ✓", bg: "#DCFCE7", color: "#166534" },
+  failed: { label: "त्रुटि (Retry)", bg: "#FEE2E2", color: "#991B1B" },
 };
+
+type AfterApproveMode = "next-slot" | "next-theme";
 
 function sanitizeFilename(input: string): string {
   const ascii = input
@@ -78,6 +102,12 @@ function downloadCanvasImage(
   a.click();
 }
 
+function nextThemeId(current: PosterThemeId): PosterThemeId {
+  const idx = POSTER_THEMES.findIndex((t) => t.id === current);
+  const next = POSTER_THEMES[(idx + 1) % POSTER_THEMES.length];
+  return next.id;
+}
+
 export function SocialPosterStudio() {
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
@@ -89,6 +119,16 @@ export function SocialPosterStudio() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [liveContents, setLiveContents] = useState<ContentItem[]>([]);
+  const [history, setHistory] = useState<SocialPosterRecord[]>([]);
+
+  // Simplified Guided Step States
+  const [weekMode, setWeekMode] = useState<"next-7-days" | "monday-sunday">("monday-sunday");
+  const [activeSlotKey, setActiveSlotKey] = useState<string>("");
+  const [showCustomControls, setShowCustomControls] = useState(false);
+  const [showMetaGuide, setShowMetaGuide] = useState(false);
+  const [afterApproveMode, setAfterApproveMode] = useState<AfterApproveMode>("next-slot");
+
+  // Poster Content & Design State
   const [urlInput, setUrlInput] = useState("https://divyaprabhavani.com/chalisa/hanuman-chalisa");
   const [canonicalUrl, setCanonicalUrl] = useState("https://divyaprabhavani.com/chalisa/hanuman-chalisa");
   const [sectionKind, setSectionKind] = useState<PosterSectionKind>("arunodaya");
@@ -97,13 +137,15 @@ export function SocialPosterStudio() {
   const [subtitle, setSubtitle] = useState("");
   const [verseChoices, setVerseChoices] = useState<PosterVerseChoice[]>([]);
   const [selectedChoiceId, setSelectedChoiceId] = useState("");
+  const [partLabel, setPartLabel] = useState("");
   const [verseText, setVerseText] = useState("");
   const [meaningText, setMeaningText] = useState("");
+  const [themeId, setThemeId] = useState<PosterThemeId>("pothi-cream");
 
   const [showDayBadge, setShowDayBadge] = useState(true);
   const [dayBadgeText, setDayBadgeText] = useState("प्रातःकाल पावन स्मरण");
   const [showQr, setShowQr] = useState(true);
-  const [showPhoto, setShowPhoto] = useState(false); // Content-First default: Photo OFF
+  const [showPhoto, setShowPhoto] = useState(false);
   const [optionalPhotoUrl, setOptionalPhotoUrl] = useState<string | undefined>(undefined);
   const [optionalPhotoCredit, setOptionalPhotoCredit] = useState<string | undefined>(undefined);
   const [photoCorsBlocked, setPhotoCorsBlocked] = useState(false);
@@ -114,30 +156,66 @@ export function SocialPosterStudio() {
   const [copiedCaption, setCopiedCaption] = useState(false);
 
   const [statusValue, setStatusValue] = useState<SocialPosterStatus>("ready");
-  const [scheduledDate, setScheduledDate] = useState("");
+  const [scheduledDate, setScheduledDate] = useState(() => getTodayIstDateIso());
+  const [scheduledSlot, setScheduledSlot] = useState<ScheduleSlotPeriod>("morning");
   const [editingRecord, setEditingRecord] = useState<SocialPosterRecord | null>(null);
 
-  const [history, setHistory] = useState<SocialPosterRecord[]>([]);
   const [historySearch, setHistorySearch] = useState("");
   const [historyFilter, setHistoryFilter] = useState<SocialPosterStatus | "all">("all");
-  const [saving, setSaving] = useState(false);
+  const [busyAction, setBusyAction] = useState<"save" | "approve" | "publishNow" | null>(null);
   const [studioNotice, setStudioNotice] = useState<string | null>(null);
 
   const igCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fbCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const previewSectionRef = useRef<HTMLElement | null>(null);
 
   const selectablePages = useMemo(() => listSelectableSitePages(liveContents), [liveContents]);
 
+  const weeklyPlan = useMemo(
+    () =>
+      buildWeeklyAutoSchedule(
+        weekMode,
+        history
+          .filter((r) => r.status === "approved" || r.status === "scheduled" || r.status === "published")
+          .map((r) => ({ url: r.url, verseId: r.verseId, verseText: r.verseText })),
+        liveContents
+      ),
+    [weekMode, history, liveContents]
+  );
+
+  const slotStatusMap = useMemo(() => {
+    const map = new Map<string, SocialPosterRecord>();
+    for (const r of history) {
+      if (r.scheduledDate && (r.scheduledSlot === "morning" || r.scheduledSlot === "evening")) {
+        const key = `${r.scheduledDate}_${r.scheduledSlot}`;
+        if (!map.has(key)) map.set(key, r);
+      }
+    }
+    return map;
+  }, [history]);
+
   const applyResolvedSource = useCallback(
-    (rawUrl: string, contentsPool: ContentItem[]) => {
+    (
+      rawUrl: string,
+      contentsPool: ContentItem[],
+      opts?: {
+        preferredVerseId?: string;
+        theme?: PosterThemeId;
+        dayBadge?: string;
+        dateIso?: string;
+        slotPeriod?: ScheduleSlotPeriod;
+        slotKey?: string;
+      }
+    ) => {
       const resolved = resolvePageForPoster(rawUrl, contentsPool);
       if (!resolved) {
         setStudioNotice(
-          "यह URL हमारी वेबसाइट की सूची में नहीं मिला — कृपया सही दिव्य प्रभा वाणी लिंक डालें या नीचे सूची से चुनें।"
+          "यह URL हमारी वेबसाइट की सूची में नहीं मिला — कृपया सही दिव्य प्रभा वाणी लिंक डालें या सूची से चुनें।"
         );
         return;
       }
       setEditingRecord(null);
+      setActiveSlotKey(opts?.slotKey || "");
       setCanonicalUrl(resolved.canonicalUrl);
       setUrlInput(resolved.canonicalUrl);
       setSectionKind(resolved.sectionKind);
@@ -145,19 +223,51 @@ export function SocialPosterStudio() {
       setTitle(resolved.title);
       setSubtitle(resolved.subtitle);
       setVerseChoices(resolved.verseChoices);
-      const first = resolved.verseChoices[0];
-      setSelectedChoiceId(first?.id || "");
-      setVerseText(first?.verseText || "");
-      setMeaningText(first?.meaningText || "");
-      setDayBadgeText(resolved.defaultDayBadge);
+
+      const chosen =
+        (opts?.preferredVerseId &&
+          resolved.verseChoices.find((c) => c.id === opts.preferredVerseId)) ||
+        resolved.verseChoices[0];
+      setSelectedChoiceId(chosen?.id || "");
+      setPartLabel(chosen?.partLabel || "");
+      setVerseText(chosen?.verseText || "");
+      setMeaningText(chosen?.meaningText || "");
+
+      setThemeId(opts?.theme || "pothi-cream");
+      setDayBadgeText(opts?.dayBadge || resolved.defaultDayBadge);
       setOptionalPhotoUrl(resolved.optionalPhotoUrl);
       setOptionalPhotoCredit(resolved.optionalPhotoCredit);
-      setCaptionHi(resolved.captionHi);
-      setCaptionMr(resolved.captionMr);
+
+      const caps = buildPosterCaptions(
+        resolved.sectionLabel,
+        chosen?.partLabel ? `${resolved.title} (${chosen.partLabel})` : resolved.title,
+        resolved.canonicalUrl,
+        chosen?.verseText || "",
+        chosen?.meaningText || ""
+      );
+      setCaptionHi(caps.captionHi);
+      setCaptionMr(caps.captionMr);
+
       setStatusValue("ready");
+      if (opts?.dateIso) setScheduledDate(opts.dateIso);
+      if (opts?.slotPeriod) setScheduledSlot(opts.slotPeriod);
       setStudioNotice(null);
     },
     []
+  );
+
+  const applyWeeklySlot = useCallback(
+    (slot: WeeklySlotItem, contentsPool: ContentItem[]) => {
+      applyResolvedSource(slot.recommendedPath, contentsPool, {
+        preferredVerseId: slot.preferredVerseChoiceId,
+        theme: slot.recommendedTheme,
+        dayBadge: slot.recommendedDayBadge,
+        dateIso: slot.dateIso,
+        slotPeriod: slot.slotPeriod,
+        slotKey: slot.slotKey,
+      });
+    },
+    [applyResolvedSource]
   );
 
   // Firebase Auth & Initial Load
@@ -185,7 +295,31 @@ export function SocialPosterStudio() {
           ]);
           setLiveContents(contents);
           setHistory(savedPosters);
-          applyResolvedSource("https://divyaprabhavani.com/chalisa/hanuman-chalisa", contents);
+
+          // Automatically load today's or first unapproved weekly slot!
+          const initialWeek = buildWeeklyAutoSchedule(
+            "monday-sunday",
+            savedPosters
+              .filter((r) => r.status === "approved" || r.status === "scheduled" || r.status === "published")
+              .map((r) => ({ url: r.url, verseId: r.verseId, verseText: r.verseText })),
+            contents
+          );
+          const takenKeys = new Set(
+            savedPosters
+              .filter((r) => r.scheduledDate && r.scheduledSlot)
+              .map((r) => `${r.scheduledDate}_${r.scheduledSlot}`)
+          );
+          const todayIso = getTodayIstDateIso();
+          const nextUnscheduled =
+            initialWeek.find((s) => s.dateIso >= todayIso && !takenKeys.has(s.slotKey)) ||
+            initialWeek.find((s) => !takenKeys.has(s.slotKey)) ||
+            initialWeek[0];
+
+          if (nextUnscheduled) {
+            applyWeeklySlot(nextUnscheduled, contents);
+          } else {
+            applyResolvedSource("https://divyaprabhavani.com/chalisa/hanuman-chalisa", contents);
+          }
         } else {
           setUserRole("none");
         }
@@ -195,9 +329,9 @@ export function SocialPosterStudio() {
         setAuthLoading(false);
       }
     });
-  }, [applyResolvedSource]);
+  }, [applyResolvedSource, applyWeeklySlot]);
 
-  // Re-render both Instagram & Facebook canvases automatically when inputs/toggles change
+  // Re-render both Instagram & Facebook canvases cleanly
   useEffect(() => {
     if (userRole === "none" || !title) return;
     let cancelled = false;
@@ -206,10 +340,11 @@ export function SocialPosterStudio() {
         canonicalUrl,
         sectionKind,
         sectionLabel,
-        title,
+        title: partLabel ? `${title} (${partLabel})` : title,
         subtitle,
         verseText,
         meaningText,
+        themeId,
         showDayBadge,
         dayBadgeText,
         showQr,
@@ -230,7 +365,7 @@ export function SocialPosterStudio() {
         setPhotoCorsBlocked(corsBlocked);
       }
     };
-    const timer = window.setTimeout(renderBoth, 80);
+    const timer = window.setTimeout(renderBoth, 60);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -241,9 +376,11 @@ export function SocialPosterStudio() {
     sectionKind,
     sectionLabel,
     title,
+    partLabel,
     subtitle,
     verseText,
     meaningText,
+    themeId,
     showDayBadge,
     dayBadgeText,
     showQr,
@@ -277,6 +414,16 @@ export function SocialPosterStudio() {
     if (chosen) {
       setVerseText(chosen.verseText);
       setMeaningText(chosen.meaningText);
+      setPartLabel(chosen.partLabel || "");
+      const caps = buildPosterCaptions(
+        sectionLabel,
+        chosen.partLabel ? `${title} (${chosen.partLabel})` : title,
+        canonicalUrl,
+        chosen.verseText,
+        chosen.meaningText
+      );
+      setCaptionHi(caps.captionHi);
+      setCaptionMr(caps.captionMr);
     }
   };
 
@@ -302,12 +449,35 @@ export function SocialPosterStudio() {
     setTimeout(() => handleDownload("facebook", "png"), 250);
   };
 
-  const handleSaveToHistory = async () => {
-    if (!user || !title.trim()) return;
-    setSaving(true);
+  const saveRecordInternal = async (
+    targetStatus: SocialPosterStatus,
+    uploadImages: boolean
+  ): Promise<SocialPosterRecord | null> => {
+    if (!user || !title.trim()) return null;
     const now = new Date().toISOString();
+    const recordId =
+      editingRecord?.id ||
+      `poster-${scheduledDate || getTodayIstDateIso()}-${scheduledSlot}-${Date.now()}`;
+
+    let igImageUrl = editingRecord?.igImageUrl;
+    let fbImageUrl = editingRecord?.fbImageUrl;
+    let storageMsg = "";
+
+    if (uploadImages && igCanvasRef.current && fbCanvasRef.current) {
+      const [igBlob, fbBlob] = await Promise.all([
+        canvasToBlob(igCanvasRef.current, "image/png"),
+        canvasToBlob(fbCanvasRef.current, "image/png"),
+      ]);
+      const uploadRes = await uploadPosterImagesToStorage(recordId, igBlob, fbBlob);
+      if (uploadRes.igImageUrl) igImageUrl = uploadRes.igImageUrl;
+      if (uploadRes.fbImageUrl) fbImageUrl = uploadRes.fbImageUrl;
+      if (uploadRes.error) {
+        storageMsg = ` (Storage नोट: ${uploadRes.error})`;
+      }
+    }
+
     const record: SocialPosterRecord = {
-      id: editingRecord?.id || `poster-${Date.now()}`,
+      id: recordId,
       url: canonicalUrl,
       title: title.trim(),
       sectionLabel: sectionLabel.trim(),
@@ -316,33 +486,135 @@ export function SocialPosterStudio() {
       captionHi,
       captionMr,
       dayBadge: dayBadgeText,
+      themeId,
+      verseId: selectedChoiceId,
+      partLabel,
       showDayBadge,
       showQr,
       showPhoto,
-      status: statusValue,
+      status: targetStatus,
       scheduledDate,
+      scheduledSlot,
+      ...(targetStatus === "approved" || targetStatus === "scheduled"
+        ? {
+            approvedAt: editingRecord?.approvedAt || now,
+            approvedBy: user.email || "admin",
+          }
+        : {}),
+      ...(igImageUrl ? { igImageUrl } : {}),
+      ...(fbImageUrl ? { fbImageUrl } : {}),
       createdAt: editingRecord?.createdAt || now,
       updatedAt: now,
-      ...(statusValue === "published"
+      ...(targetStatus === "published"
         ? { publishedAt: editingRecord?.publishedAt || now }
         : {}),
       createdBy: editingRecord?.createdBy || user.email || "admin",
     };
 
     const res = await saveSocialPoster(record);
-    setSaving(false);
-    if (res.ok) {
-      setEditingRecord(record);
-      setHistory((prev) =>
-        [record, ...prev.filter((p) => p.id !== record.id)].sort((a, b) =>
-          b.createdAt.localeCompare(a.createdAt)
-        )
-      );
+    if (!res.ok) return null;
+
+    setEditingRecord(record);
+    setStatusValue(targetStatus);
+    setHistory((prev) =>
+      [record, ...prev.filter((p) => p.id !== record.id)].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )
+    );
+    if (storageMsg && !res.savedToCloud) {
+      setStudioNotice(`स्थानीय सहेजा गया${storageMsg}`);
+    }
+    return record;
+  };
+
+  const handleSaveDraft = async () => {
+    setBusyAction("save");
+    const saved = await saveRecordInternal(statusValue === "published" ? "published" : "ready", false);
+    setBusyAction(null);
+    if (saved) {
+      setStudioNotice(`"${saved.title}" ड्राफ्ट के रूप में सहेजा गया ✓`);
+    }
+  };
+
+  const handleApproveAndPrepareNext = async () => {
+    setBusyAction("approve");
+    const approved = await saveRecordInternal("approved", true);
+    setBusyAction(null);
+    if (!approved) return;
+
+    if (afterApproveMode === "next-theme") {
+      const nextTheme = nextThemeId(themeId);
+      setThemeId(nextTheme);
+      const nextThemeMeta = POSTER_THEMES.find((t) => t.id === nextTheme);
       setStudioNotice(
-        res.savedToCloud
-          ? "पोस्टर इतिहास क्लाउड (Firestore) में सुरक्षित सहेजा गया ✓"
-          : `स्थानीय रूप से सहेजा गया (${res.error || "ऑफ़लाइन मोड"})`
+        `✓ "${approved.title}" Approve होकर ऑटो-अपलोड कतार में जुड़ गया! अब अगली थीम (${nextThemeMeta?.shortLabel}) का प्रीव्यू तैयार है।`
       );
+      return;
+    }
+
+    // Auto-advance to next unapproved Weekly Slot
+    const updatedKeys = new Set(
+      [approved, ...history]
+        .filter((r) => r.scheduledDate && r.scheduledSlot)
+        .map((r) => `${r.scheduledDate}_${r.scheduledSlot}`)
+    );
+    const currentIndex = weeklyPlan.findIndex((s) => s.slotKey === activeSlotKey);
+    const orderedCandidates =
+      currentIndex >= 0
+        ? [...weeklyPlan.slice(currentIndex + 1), ...weeklyPlan.slice(0, currentIndex)]
+        : weeklyPlan;
+    const nextSlot = orderedCandidates.find((s) => !updatedKeys.has(s.slotKey));
+
+    if (nextSlot) {
+      applyWeeklySlot(nextSlot, liveContents);
+      setStudioNotice(
+        `✓ "${approved.title}" Approve होकर कतार में जुड़ गया! अब अगला स्लॉट "${nextSlot.dayNameHi} (${nextSlot.slotLabelHi})" तैयार है।`
+      );
+    } else {
+      setStudioNotice(
+        `✓ "${approved.title}" Approve हो गया! इस सप्ताह के सभी १४ स्लॉट तैयार हैं।`
+      );
+    }
+  };
+
+  const handleTriggerMetaPublishNow = async () => {
+    setBusyAction("publishNow");
+    const saved = editingRecord?.status === "approved" && editingRecord.igImageUrl
+      ? editingRecord
+      : await saveRecordInternal("approved", true);
+    if (!saved) {
+      setBusyAction(null);
+      return;
+    }
+
+    try {
+      const app = getFirebaseApp();
+      if (!app) {
+        setStudioNotice("Firebase ऐप कॉन्फ़िगर नहीं है।");
+        setBusyAction(null);
+        return;
+      }
+      const functions = getFunctions(app, "asia-south1");
+      const triggerFn = httpsCallable<{ posterId: string }, { ok: boolean; message: string }>(
+        functions,
+        "triggerSocialPosterNow"
+      );
+      const result = await triggerFn({ posterId: saved.id });
+      const refreshed = await listSocialPosters();
+      setHistory(refreshed);
+      const updated = refreshed.find((r) => r.id === saved.id);
+      if (updated) {
+        setEditingRecord(updated);
+        setStatusValue(updated.status);
+      }
+      setStudioNotice(result.data?.message || "Meta पब्लिश प्रक्रिया पूर्ण हुई।");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Cloud Function उपलब्ध नहीं है";
+      setStudioNotice(
+        `अभी Cloud Function (Blaze + Meta App) सक्रिय नहीं है (${msg})। पोस्टर Firebase Storage व कतार में सुरक्षित सहेजा जा चुका है — आप चाहें तो PNG डाउनलोड कर सकते हैं।`
+      );
+    } finally {
+      setBusyAction(null);
     }
   };
 
@@ -352,6 +624,7 @@ export function SocialPosterStudio() {
       ...item,
       status: nextStatus,
       updatedAt: now,
+      ...(nextStatus === "approved" && !item.approvedAt ? { approvedAt: now } : {}),
       ...(nextStatus === "published" ? { publishedAt: item.publishedAt || now } : {}),
     };
     const res = await saveSocialPoster(updated);
@@ -367,6 +640,9 @@ export function SocialPosterStudio() {
   const handleLoadFromHistory = (item: SocialPosterRecord) => {
     const resolved = resolvePageForPoster(item.url, liveContents);
     setEditingRecord(item);
+    setActiveSlotKey(
+      item.scheduledDate && item.scheduledSlot ? `${item.scheduledDate}_${item.scheduledSlot}` : ""
+    );
     setCanonicalUrl(item.url);
     setUrlInput(item.url);
     setSectionKind(resolved?.sectionKind || "arunodaya");
@@ -374,20 +650,23 @@ export function SocialPosterStudio() {
     setTitle(item.title);
     setSubtitle(resolved?.subtitle || "");
     setVerseChoices(resolved?.verseChoices || []);
-    setSelectedChoiceId("");
+    setSelectedChoiceId(item.verseId || "");
+    setPartLabel(item.partLabel || "");
     setVerseText(item.verseText);
     setMeaningText(item.meaningText);
     setCaptionHi(item.captionHi);
     setCaptionMr(item.captionMr);
+    setThemeId(item.themeId || "pothi-cream");
     setDayBadgeText(item.dayBadge);
     setShowDayBadge(item.showDayBadge);
     setShowQr(item.showQr);
     setShowPhoto(item.showPhoto);
     setStatusValue(item.status);
-    setScheduledDate(item.scheduledDate || "");
+    setScheduledDate(item.scheduledDate || getTodayIstDateIso());
+    setScheduledSlot(item.scheduledSlot === "evening" ? "evening" : "morning");
     setOptionalPhotoUrl(resolved?.optionalPhotoUrl);
     setOptionalPhotoCredit(resolved?.optionalPhotoCredit);
-    setStudioNotice(`"${item.title}" को इतिहास से लोड किया गया — अब आप डाउनलोड या अपडेट कर सकते हैं।`);
+    setStudioNotice(`"${item.title}" को इतिहास से लोड किया गया।`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -412,6 +691,11 @@ export function SocialPosterStudio() {
       );
     });
   }, [history, historyFilter, historySearch]);
+
+  const approvedCount = useMemo(
+    () => history.filter((h) => h.status === "approved" || h.status === "scheduled").length,
+    [history]
+  );
 
   if (authLoading) {
     return (
@@ -511,36 +795,67 @@ export function SocialPosterStudio() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-      {/* Top Studio Header */}
-      <header className="rounded-2xl p-4 pothi-card flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-medium"
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
+      {/* Compact Header + Simple 4-Step Flow Indicator */}
+      <header className="rounded-2xl p-4 pothi-card space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-medium"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--accent-kumkum)",
+                }}
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>CMS (/admin)</span>
+              </Link>
+              <span
+                className="text-[11px] font-medium px-2.5 py-0.5 rounded-full"
+                style={{ backgroundColor: "var(--accent-kumkum-soft)", color: "var(--accent-kumkum)" }}
+              >
+                ऑटो-कतार: {approvedCount} अनुमोदित
+              </span>
+            </div>
+            <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
+              सोशल मीडिया स्टूडियो — सरल ४-चरण प्रवाह
+            </h1>
+          </div>
+
+          <AdminProfileMenu user={user} role={userRole === "editor" ? "editor" : "admin"} />
+        </div>
+
+        {/* 4-Step Flow Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          {[
+            { num: "1", label: "चयन / साप्ताहिक कतार" },
+            { num: "2", label: "IG + FB + कैप्शन प्रीव्यू" },
+            { num: "3", label: "Approve → अगला ड्राफ्ट" },
+            { num: "4", label: "Meta ऑटो-अपलोड / डाउनलोड" },
+          ].map((step) => (
+            <div
+              key={step.num}
+              className="rounded-xl px-3 py-2 flex items-center gap-2 border"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-subtle)",
-                color: "var(--accent-kumkum)",
               }}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>CMS संपादक (/admin)</span>
-            </Link>
-            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full" style={{ backgroundColor: "var(--accent-kumkum-soft)", color: "var(--accent-kumkum)" }}>
-              Content-First Studio
-            </span>
-          </div>
-          <h1 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-            सोशल मीडिया पोस्टर स्टूडियो (Instagram + Facebook)
-          </h1>
-          <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-            केवल पेज URL डालें → बैकग्राउंड में पाठ स्वतः तैयार → एक ही स्क्रीन पर IG (1080×1080) व FB (1200×630) दोनों देखें और डाउनलोड करें
-          </p>
+              <span
+                className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0"
+                style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+              >
+                {step.num}
+              </span>
+              <span className="font-medium truncate" style={{ color: "var(--ink-primary)" }}>
+                {step.label}
+              </span>
+            </div>
+          ))}
         </div>
-
-        <AdminProfileMenu user={user} role={userRole === "editor" ? "editor" : "admin"} />
       </header>
 
       {studioNotice && (
@@ -556,7 +871,7 @@ export function SocialPosterStudio() {
           <button
             type="button"
             onClick={() => setStudioNotice(null)}
-            className="underline cursor-pointer text-[11px]"
+            className="underline cursor-pointer text-[11px] shrink-0"
             style={{ color: "var(--ink-muted)" }}
           >
             बंद करें
@@ -564,16 +879,178 @@ export function SocialPosterStudio() {
         </div>
       )}
 
-      {/* Step 1 + 2: Simple URL Input & Content Controls */}
+      {/* STEP 1: Simple Selection + Weekly Mon–Sun Morning/Evening Auto-Planner */}
       <section className="rounded-2xl p-5 pothi-card space-y-4">
-        <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
-          {/* URL Input */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold flex items-center gap-1.5" style={{ color: "var(--ink-primary)" }}>
-              <Link2 className="w-3.5 h-3.5" style={{ color: "var(--accent-kumkum)" }} />
-              <span>पेज URL डालें (Input Page URL)</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-pothi text-lg flex items-center gap-2" style={{ color: "var(--ink-primary)" }}>
+              <Calendar className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
+              <span>चरण 1 — साप्ताहिक कतार (सोमवार से रविवार, सुबह–शाम) या पेज चुनें</span>
+            </h2>
+            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+              किसी भी दिन के प्रातः/साँझ बटन पर क्लिक करें — बड़े पाठ (जैसे हनुमान चालीसा, मारुती स्तोत्र) स्वतः भागों में लोड होंगे।
+            </p>
+          </div>
+
+          <div className="inline-flex rounded-full p-0.5 border text-xs" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
+            <button
+              type="button"
+              onClick={() => setWeekMode("monday-sunday")}
+              className="px-3 py-1 rounded-full cursor-pointer"
+              style={{
+                backgroundColor: weekMode === "monday-sunday" ? "var(--accent-kumkum)" : "transparent",
+                color: weekMode === "monday-sunday" ? "#FAF6EE" : "var(--ink-secondary)",
+              }}
+            >
+              सोम–रवि (इस सप्ताह)
+            </button>
+            <button
+              type="button"
+              onClick={() => setWeekMode("next-7-days")}
+              className="px-3 py-1 rounded-full cursor-pointer"
+              style={{
+                backgroundColor: weekMode === "next-7-days" ? "var(--accent-kumkum)" : "transparent",
+                color: weekMode === "next-7-days" ? "#FAF6EE" : "var(--ink-secondary)",
+              }}
+            >
+              आज से ७ दिन
+            </button>
+          </div>
+        </div>
+
+        {/* 7-Day Horizontal Grid (Mon-Sun Morning/Evening) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          {Array.from({ length: 7 }, (_, dayIdx) => {
+            const morning = weeklyPlan[dayIdx * 2];
+            const evening = weeklyPlan[dayIdx * 2 + 1];
+            if (!morning || !evening) return null;
+            const mDone = slotStatusMap.get(morning.slotKey);
+            const eDone = slotStatusMap.get(evening.slotKey);
+
+            return (
+              <div
+                key={morning.dateIso}
+                className="rounded-xl p-2.5 border space-y-1.5"
+                style={{
+                  backgroundColor: "var(--bg-elevated)",
+                  borderColor: "var(--border-subtle)",
+                }}
+              >
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold" style={{ color: "var(--ink-primary)" }}>
+                    {morning.dayNameHi}
+                  </span>
+                  <span style={{ color: "var(--ink-muted)" }}>{morning.dateIso.slice(5)}</span>
+                </div>
+
+                {[
+                  { slot: morning, done: mDone, icon: Sun, tag: "प्रातः" },
+                  { slot: evening, done: eDone, icon: Moon, tag: "साँझ" },
+                ].map(({ slot, done, icon: Icon, tag }) => {
+                  const isActive = activeSlotKey === slot.slotKey;
+                  return (
+                    <button
+                      key={slot.slotKey}
+                      type="button"
+                      onClick={() => {
+                        applyWeeklySlot(slot, liveContents);
+                        previewSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className="w-full text-left px-2 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer space-y-0.5"
+                      style={{
+                        backgroundColor: isActive
+                          ? "var(--accent-kumkum)"
+                          : done
+                          ? "#ECFDF5"
+                          : "var(--bg-surface)",
+                        borderColor: isActive
+                          ? "var(--accent-kumkum)"
+                          : done
+                          ? "#6EE7B7"
+                          : "var(--border-subtle)",
+                        color: isActive ? "#FAF6EE" : "var(--ink-primary)",
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-1 font-medium">
+                        <span className="inline-flex items-center gap-1">
+                          <Icon className="w-3 h-3" />
+                          <span>{tag}</span>
+                        </span>
+                        {done && (
+                          <CheckCircle2
+                            className="w-3 h-3 shrink-0"
+                            style={{ color: isActive ? "#F2D18A" : "#059669" }}
+                          />
+                        )}
+                      </div>
+                      <p className="truncate opacity-90 text-[10px]">
+                        {slot.source.title}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Simple Page + Verse Part Picker Row */}
+        <div className="grid gap-3 md:grid-cols-3 pt-1">
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold" style={{ color: "var(--ink-secondary)" }}>
+              अन्य पेज चुनें ({selectablePages.length} पेज)
             </label>
-            <div className="flex gap-2">
+            <select
+              value={
+                selectablePages.find(
+                  (o) => `https://divyaprabhavani.com${o.path === "/" ? "/" : o.path}` === canonicalUrl
+                )?.path || ""
+              }
+              onChange={(e) => {
+                if (e.target.value) applyResolvedSource(e.target.value, liveContents);
+              }}
+              className="w-full px-3 py-2 rounded-xl border text-xs"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            >
+              <option value="">-- वेबसाइट पेज चुनें --</option>
+              {Array.from(new Set(selectablePages.map((p) => p.group))).map((grp) => (
+                <optgroup key={grp} label={grp}>
+                  {selectablePages
+                    .filter((p) => p.group === grp)
+                    .map((opt) => (
+                      <option key={opt.path} value={opt.path}>
+                        {opt.label}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold" style={{ color: "var(--ink-secondary)" }}>
+              स्वतः विभाजित श्लोक / भाग चुनें ({verseChoices.length})
+            </label>
+            <select
+              value={selectedChoiceId}
+              onChange={(e) => handleSelectVerseChoice(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border text-xs"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            >
+              {verseChoices.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold flex items-center gap-1" style={{ color: "var(--ink-secondary)" }}>
+              <Link2 className="w-3 h-3" />
+              <span>या सीधा URL डालें</span>
+            </label>
+            <div className="flex gap-1.5">
               <input
                 type="text"
                 value={urlInput}
@@ -584,404 +1061,433 @@ export function SocialPosterStudio() {
                     applyResolvedSource(urlInput, liveContents);
                   }
                 }}
-                placeholder="https://divyaprabhavani.com/chalisa/hanuman-chalisa"
-                className="flex-1 px-3.5 py-2 rounded-xl border text-sm"
+                className="flex-1 px-3 py-2 rounded-xl border text-xs"
                 style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
               />
               <button
                 type="button"
                 onClick={() => applyResolvedSource(urlInput, liveContents)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+                className="px-3 py-2 rounded-xl text-xs font-medium cursor-pointer shrink-0 inline-flex items-center gap-1"
                 style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>लोड करें</span>
+                <span>लोड</span>
               </button>
             </div>
           </div>
-
-          {/* Quick Dropdown Picker */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold" style={{ color: "var(--ink-primary)" }}>
-              या वेबसाइट सूची से सीधा पेज चुनें ({selectablePages.length} पेज)
-            </label>
-            <select
-              value={selectablePages.some((o) => `https://divyaprabhavani.com${o.path === "/" ? "/" : o.path}` === canonicalUrl) ? selectablePages.find((o) => `https://divyaprabhavani.com${o.path === "/" ? "/" : o.path}` === canonicalUrl)?.path : ""}
-              onChange={(e) => {
-                if (e.target.value) applyResolvedSource(e.target.value, liveContents);
-              }}
-              className="w-full px-3 py-2 rounded-xl border text-sm"
-              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-            >
-              <option value="">-- कोई पाठ, आरती, मंदिर या संत चुनें --</option>
-              {Array.from(new Set(selectablePages.map((p) => p.group))).map((grp) => (
-                <optgroup key={grp} label={grp}>
-                  {selectablePages
-                    .filter((p) => p.group === grp)
-                    .map((p) => (
-                      <option key={p.path} value={p.path}>
-                        {p.label}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
         </div>
 
-        {/* Verse Choice + Optional Toggles */}
-        <div className="grid gap-4 md:grid-cols-2 pt-2 border-t" style={{ borderColor: "var(--border-subtle)" }}>
-          <div className="space-y-3">
-            {verseChoices.length > 1 && (
-              <div className="space-y-1">
-                <label className="text-xs font-semibold" style={{ color: "var(--ink-secondary)" }}>
-                  पोस्टर पर कौन-सा पद / श्लोक / अंश दिखाएँ?
-                </label>
-                <select
-                  value={selectedChoiceId}
-                  onChange={(e) => handleSelectVerseChoice(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-                >
-                  {verseChoices.map((vc) => (
-                    <option key={vc.id} value={vc.id}>
-                      {vc.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+        {/* Collapsible Optional Fine-Tune Controls */}
+        <div className="border-t pt-3" style={{ borderColor: "var(--border-subtle)" }}>
+          <button
+            type="button"
+            onClick={() => setShowCustomControls((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+            style={{ color: "var(--accent-kumkum)" }}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>पाठ या डिज़ाइन कस्टमाइज़ करें (शीर्षक, QR, फ़ोटो — वैकल्पिक)</span>
+            {showCustomControls ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
 
-            <div className="grid gap-2 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium" style={{ color: "var(--ink-muted)" }}>
-                  पोस्टर शीर्षक
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium" style={{ color: "var(--ink-muted)" }}>
-                  विभाग लेबल
-                </label>
-                <input
-                  type="text"
-                  value={sectionLabel}
-                  onChange={(e) => setSectionLabel(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium" style={{ color: "var(--ink-muted)" }}>
-                मुख्य पावन पाठ / श्लोक (कार्ड का केंद्रबिंदु — लगभग ७०% स्थान)
-              </label>
-              <textarea
-                rows={3}
-                value={verseText}
-                onChange={(e) => setVerseText(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border text-xs font-pothi"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium" style={{ color: "var(--ink-muted)" }}>
-                संक्षिप्त भावार्थ / सार
-              </label>
-              <textarea
-                rows={2}
-                value={meaningText}
-                onChange={(e) => setMeaningText(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border text-xs"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-              />
-            </div>
-          </div>
-
-          {/* Right Column: Toggles + Status + Save */}
-          <div className="space-y-3">
-            <p className="text-xs font-semibold" style={{ color: "var(--ink-secondary)" }}>
-              पोस्टर विकल्प (ON / OFF)
-            </p>
-
-            <div className="space-y-2 rounded-xl p-3 sandal-surface text-xs">
-              <label className="flex items-center justify-between gap-2 cursor-pointer">
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--accent-kumkum)" }} />
-                  वार / विशेष बैज दिखाएँ
-                </span>
-                <input
-                  type="checkbox"
-                  checked={showDayBadge}
-                  onChange={(e) => setShowDayBadge(e.target.checked)}
-                />
-              </label>
-              {showDayBadge && (
-                <input
-                  type="text"
-                  value={dayBadgeText}
-                  onChange={(e) => setDayBadgeText(e.target.value)}
-                  placeholder="जैसे: मंगलवार विशेष / प्रातः शुभ स्मरण"
-                  className="w-full px-2.5 py-1.5 rounded-lg border text-xs"
-                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-                />
-              )}
-
-              <label className="flex items-center justify-between gap-2 cursor-pointer pt-1">
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <QrCode className="w-3.5 h-3.5" style={{ color: "var(--accent-kumkum)" }} />
-                  कोने में छोटा QR कोड जोड़ें (स्कैन कर पढ़ें)
-                </span>
-                <input
-                  type="checkbox"
-                  checked={showQr}
-                  onChange={(e) => setShowQr(e.target.checked)}
-                />
-              </label>
-
-              <label className="flex items-center justify-between gap-2 cursor-pointer pt-1">
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <ImageIcon className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
-                  नीचे छोटा वैकल्पिक फ़ोटो दिखाएँ (Optional — Default OFF)
-                </span>
-                <input
-                  type="checkbox"
-                  checked={showPhoto}
-                  onChange={(e) => setShowPhoto(e.target.checked)}
-                />
-              </label>
-              {showPhoto && !optionalPhotoUrl && (
-                <p className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                  इस पृष्ठ के लिए कोई अतिरिक्त चित्र नहीं है — टेक्स्ट कार्ड स्वतः पूर्ण दिखेगा।
-                </p>
-              )}
-              {photoCorsBlocked && showPhoto && (
-                <p className="text-[11px]" style={{ color: "var(--accent-kumkum)" }}>
-                  सूचना: बाहरी Wikimedia छवि ब्राउज़र CORS नीति के कारण कैनवास डाउनलोड में अनुपलब्ध रही; टेक्स्ट व QR बिना बाधा डाउनलोड होंगे।
-                </p>
-              )}
-            </div>
-
-            {/* Save / Schedule Tracking */}
-            <div className="rounded-xl p-3 border space-y-2.5" style={{ borderColor: "var(--border-subtle)" }}>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium" style={{ color: "var(--ink-muted)" }}>
-                    पोस्ट स्थिति (Status)
-                  </label>
-                  <select
-                    value={statusValue}
-                    onChange={(e) => setStatusValue(e.target.value as SocialPosterStatus)}
+          {showCustomControls && (
+            <div className="mt-3 grid gap-4 md:grid-cols-2 rounded-xl p-4 sandal-surface">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>पोस्टर शीर्षक</label>
+                    <input
+                      type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border text-xs"
+                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>भाग लेबल (जैसे भाग 1/5)</label>
+                    <input
+                      type="text"
+                      value={partLabel}
+                      onChange={(e) => setPartLabel(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border text-xs"
+                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>मुख्य पावन पाठ / श्लोक</label>
+                  <textarea
+                    rows={3}
+                    value={verseText}
+                    onChange={(e) => setVerseText(e.target.value)}
                     className="w-full px-2.5 py-1.5 rounded-lg border text-xs"
                     style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-                  >
-                    <option value="ready">तैयार (Ready)</option>
-                    <option value="scheduled">Scheduled (तय समय)</option>
-                    <option value="published">पब्लिश हो चुका</option>
-                  </select>
+                  />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium inline-flex items-center gap-1" style={{ color: "var(--ink-muted)" }}>
-                    <Calendar className="w-3 h-3" /> तारीख़ (वैकल्पिक)
-                  </label>
-                  <input
-                    type="date"
-                    value={scheduledDate}
-                    onChange={(e) => setScheduledDate(e.target.value)}
+                <div>
+                  <label className="text-[11px]" style={{ color: "var(--ink-muted)" }}>संक्षिप्त भावार्थ</label>
+                  <textarea
+                    rows={2}
+                    value={meaningText}
+                    onChange={(e) => setMeaningText(e.target.value)}
                     className="w-full px-2.5 py-1.5 rounded-lg border text-xs"
                     style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleSaveToHistory}
-                  disabled={saving}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
-                  style={{
-                    backgroundColor: "var(--bg-surface)",
-                    borderColor: "var(--accent-brass)",
-                    color: "var(--ink-primary)",
-                  }}
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{saving ? "सहेजा जा रहा है..." : editingRecord ? "रिकॉर्ड अपडेट करें" : "इतिहास में सहेजें (Approve)"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadBoth}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-                  style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>दोनों डाउनलोड (IG + FB PNG)</span>
-                </button>
+              <div className="space-y-2.5 text-xs">
+                <label className="flex items-center justify-between cursor-pointer">
+                  <span>वार / विशेष बैज दिखाएँ</span>
+                  <input type="checkbox" checked={showDayBadge} onChange={(e) => setShowDayBadge(e.target.checked)} />
+                </label>
+                {showDayBadge && (
+                  <input
+                    type="text"
+                    value={dayBadgeText}
+                    onChange={(e) => setDayBadgeText(e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded-lg border text-xs"
+                    style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+                  />
+                )}
+                <label className="flex items-center justify-between cursor-pointer">
+                  <span>QR कोड जोड़ें</span>
+                  <input type="checkbox" checked={showQr} onChange={(e) => setShowQr(e.target.checked)} />
+                </label>
+                <label className="flex items-center justify-between cursor-pointer">
+                  <span>नीचे छोटा वैकल्पिक फ़ोटो दिखाएँ (Default OFF)</span>
+                  <input type="checkbox" checked={showPhoto} onChange={(e) => setShowPhoto(e.target.checked)} />
+                </label>
+                {photoCorsBlocked && showPhoto && (
+                  <p className="text-[11px]" style={{ color: "var(--accent-kumkum)" }}>
+                    बाहरी Wikimedia छवि CORS के कारण कैनवास में अनुपलब्ध रही; टेक्स्ट व QR बिना बाधा डाउनलोड/अपलोड होंगे।
+                  </p>
+                )}
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* Step 3: Dual Simultaneous Output (Instagram 1080x1080 + Facebook 1200x630) */}
-      <section className="grid gap-6 lg:grid-cols-2 items-start">
-        {/* Output 1: Instagram Square */}
-        <div className="rounded-2xl p-4 sm:p-5 pothi-card space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <InstagramIcon className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
-              <div>
-                <h2 className="font-pothi text-lg leading-tight" style={{ color: "var(--ink-primary)" }}>
-                  Instagram Post (1080×1080)
-                </h2>
-                <p className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                  1:1 Square • फ़ोटो के नीचे लिंक व QR सहित
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleDownload("instagram", "png")}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer"
-                style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>PNG</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDownload("instagram", "jpg")}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border cursor-pointer"
-                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>JPG</span>
-              </button>
-            </div>
+      {/* STEP 2: Side-by-Side Preview (Theme Picker + IG + FB + Ready Caption) */}
+      <section ref={previewSectionRef} className="space-y-4">
+        {/* Theme Selector Strip */}
+        <div className="rounded-2xl p-4 pothi-card flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Palette className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
+            <span className="font-pothi text-base" style={{ color: "var(--ink-primary)" }}>
+              चरण 2 — थीम व साइड-बाय-साइड पूर्वावलोकन
+            </span>
           </div>
 
-          <div className="rounded-xl overflow-hidden border bg-[#FAF6EE]" style={{ borderColor: "var(--border-subtle)" }}>
-            <canvas ref={igCanvasRef} className="w-full h-auto block" />
+          <div className="flex flex-wrap items-center gap-2">
+            {POSTER_THEMES.map((t) => {
+              const active = themeId === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setThemeId(t.id)}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer"
+                  style={{
+                    backgroundColor: active ? "var(--accent-kumkum)" : "var(--bg-elevated)",
+                    borderColor: active ? "var(--accent-kumkum)" : "var(--border-subtle)",
+                    color: active ? "#FAF6EE" : "var(--ink-primary)",
+                  }}
+                >
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border"
+                    style={{ backgroundColor: t.swatchBg, borderColor: t.swatchAccent }}
+                  />
+                  <span>{t.shortLabel}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Output 2: Facebook Landscape + Ready Caption */}
-        <div className="space-y-6">
-          <div className="rounded-2xl p-4 sm:p-5 pothi-card space-y-3">
+        {/* Dual Canvases Side-by-Side */}
+        <div className="grid gap-5 lg:grid-cols-2 items-start">
+          {/* Instagram 1080x1080 */}
+          <div className="rounded-2xl p-4 pothi-card space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <FacebookIcon className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
+                <InstagramIcon className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
                 <div>
-                  <h2 className="font-pothi text-lg leading-tight" style={{ color: "var(--ink-primary)" }}>
-                    Facebook Post (1200×630)
-                  </h2>
-                  <p className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                    1.91:1 Wide • फ़ेसबुक पेज व ग्रुप शेयर के लिए
-                  </p>
+                  <h3 className="font-pothi text-base leading-tight" style={{ color: "var(--ink-primary)" }}>
+                    Instagram Post (1080×1080)
+                  </h3>
+                  <p className="text-[11px]" style={{ color: "var(--ink-muted)" }}>1:1 Square</p>
                 </div>
               </div>
               <div className="flex gap-1.5">
                 <button
                   type="button"
-                  onClick={() => handleDownload("facebook", "png")}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer"
-                  style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+                  onClick={() => handleDownload("instagram", "png")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+                  style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3 h-3" />
                   <span>PNG</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDownload("facebook", "jpg")}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border cursor-pointer"
+                  onClick={() => handleDownload("instagram", "jpg")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border cursor-pointer"
                   style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3 h-3" />
                   <span>JPG</span>
                 </button>
               </div>
             </div>
-
             <div className="rounded-xl overflow-hidden border bg-[#FAF6EE]" style={{ borderColor: "var(--border-subtle)" }}>
-              <canvas ref={fbCanvasRef} className="w-full h-auto block" />
+              <canvas ref={igCanvasRef} className="w-full h-auto block" />
             </div>
           </div>
 
-          {/* Ready Caption Box */}
-          <div className="rounded-2xl p-4 sm:p-5 pothi-card space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-pothi text-lg" style={{ color: "var(--ink-primary)" }}>
-                तैयार कैप्शन व हैशटैग (Meta Business Suite में पेस्ट करें)
-              </h3>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setCaptionLang("hi")}
-                  className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
-                  style={{
-                    backgroundColor: captionLang === "hi" ? "var(--accent-kumkum)" : "var(--bg-elevated)",
-                    color: captionLang === "hi" ? "#FAF6EE" : "var(--ink-secondary)",
-                    borderColor: "var(--border-subtle)",
-                  }}
-                >
-                  हिंदी
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCaptionLang("mr")}
-                  className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
-                  style={{
-                    backgroundColor: captionLang === "mr" ? "var(--accent-kumkum)" : "var(--bg-elevated)",
-                    color: captionLang === "mr" ? "#FAF6EE" : "var(--ink-secondary)",
-                    borderColor: "var(--border-subtle)",
-                  }}
-                >
-                  मराठी
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopyCaption}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium cursor-pointer"
-                  style={{ backgroundColor: "var(--bg-surface)", color: "var(--accent-kumkum)" }}
-                >
-                  {copiedCaption ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedCaption ? "कॉपी हो गया ✓" : "कॉपी करें"}</span>
-                </button>
+          {/* Facebook 1200x630 + Caption Side-by-Side */}
+          <div className="space-y-4">
+            <div className="rounded-2xl p-4 pothi-card space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <FacebookIcon className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
+                  <div>
+                    <h3 className="font-pothi text-base leading-tight" style={{ color: "var(--ink-primary)" }}>
+                      Facebook Post (1200×630)
+                    </h3>
+                    <p className="text-[11px]" style={{ color: "var(--ink-muted)" }}>1.91:1 Landscape</p>
+                  </div>
+                </div>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleDownload("facebook", "png")}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+                    style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>PNG</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownload("facebook", "jpg")}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+                    style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>JPG</span>
+                  </button>
+                </div>
+              </div>
+              <div className="rounded-xl overflow-hidden border bg-[#FAF6EE]" style={{ borderColor: "var(--border-subtle)" }}>
+                <canvas ref={fbCanvasRef} className="w-full h-auto block" />
               </div>
             </div>
 
-            <textarea
-              rows={6}
-              value={captionLang === "hi" ? captionHi : captionMr}
-              onChange={(e) =>
-                captionLang === "hi" ? setCaptionHi(e.target.value) : setCaptionMr(e.target.value)
-              }
-              className="w-full px-3 py-2 rounded-xl border text-xs leading-relaxed"
-              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-            />
+            {/* Ready Caption */}
+            <div className="rounded-2xl p-4 pothi-card space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-pothi text-base" style={{ color: "var(--ink-primary)" }}>
+                  तैयार कैप्शन व हैशटैग (ऑटो-अपलोड के लिए)
+                </h3>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setCaptionLang("hi")}
+                    className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+                    style={{
+                      backgroundColor: captionLang === "hi" ? "var(--accent-kumkum)" : "var(--bg-elevated)",
+                      color: captionLang === "hi" ? "#FAF6EE" : "var(--ink-secondary)",
+                      borderColor: "var(--border-subtle)",
+                    }}
+                  >
+                    हिंदी
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCaptionLang("mr")}
+                    className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
+                    style={{
+                      backgroundColor: captionLang === "mr" ? "var(--accent-kumkum)" : "var(--bg-elevated)",
+                      color: captionLang === "mr" ? "#FAF6EE" : "var(--ink-secondary)",
+                      borderColor: "var(--border-subtle)",
+                    }}
+                  >
+                    मराठी
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyCaption}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer"
+                    style={{ backgroundColor: "var(--bg-surface)", color: "var(--accent-kumkum)" }}
+                  >
+                    {copiedCaption ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedCaption ? "कॉपी ✓" : "कॉपी"}</span>
+                  </button>
+                </div>
+              </div>
+              <textarea
+                rows={5}
+                value={captionLang === "hi" ? captionHi : captionMr}
+                onChange={(e) =>
+                  captionLang === "hi" ? setCaptionHi(e.target.value) : setCaptionMr(e.target.value)
+                }
+                className="w-full px-3 py-2 rounded-xl border text-xs leading-relaxed"
+                style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Step 4: Management of All Previous Pages Created */}
+      {/* STEP 3: Approval + Auto-Prepare Next Draft + Meta Cloud Scheduler Actions */}
+      <section className="rounded-2xl p-5 pothi-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-pothi text-lg" style={{ color: "var(--ink-primary)" }}>
+              चरण 3 & 4 — अनुमोदन (Approve), अगला ड्राफ्ट व Meta ऑटो-अपलोड
+            </h2>
+            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+              Approve करने पर दोनों पोस्टर छवियाँ क्लाउड Storage में सहेजी जाएँगी और निर्धारित समय पर Meta (FB + IG) पर स्वतः पोस्ट होने हेतु कतार में लगेंगी।
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs">
+            <span style={{ color: "var(--ink-muted)" }}>Approve के बाद:</span>
+            <select
+              value={afterApproveMode}
+              onChange={(e) => setAfterApproveMode(e.target.value as AfterApproveMode)}
+              className="px-2.5 py-1 rounded-full border text-xs"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            >
+              <option value="next-slot">अगला स्लॉट ड्राफ्ट स्वतः लाएँ</option>
+              <option value="next-theme">अगली थीम (Theme) का ड्राफ्ट लाएँ</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-[180px_170px_1fr] items-end">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium" style={{ color: "var(--ink-muted)" }}>
+              प्रकाशन तिथि
+            </label>
+            <input
+              type="date"
+              value={scheduledDate}
+              onChange={(e) => setScheduledDate(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border text-xs"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium" style={{ color: "var(--ink-muted)" }}>
+              प्रकाशन समय स्लॉट
+            </label>
+            <select
+              value={scheduledSlot}
+              onChange={(e) => setScheduledSlot(e.target.value as ScheduleSlotPeriod)}
+              className="w-full px-3 py-2 rounded-xl border text-xs"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            >
+              <option value="morning">🌅 प्रातः ६:३० IST</option>
+              <option value="evening">🪔 साँझ ६:३० IST</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleApproveAndPrepareNext}
+              className="flex-1 min-w-[220px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+              style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>
+                {busyAction === "approve"
+                  ? "सहेजा व अपलोड हो रहा है..."
+                  : "Approve करें व अगला ड्राफ्ट लाएँ"}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleTriggerMetaPublishNow}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-medium cursor-pointer"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--accent-gold)",
+                color: "var(--accent-kumkum)",
+              }}
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{busyAction === "publishNow" ? "पब्लिश हो रहा है..." : "अभी Meta पर भेजें"}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleDownloadBoth}
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs cursor-pointer"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>IG+FB PNG</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleSaveDraft}
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs cursor-pointer"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>ड्राफ्ट</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible Meta Auto-Post Status Info */}
+        <div className="border-t pt-3" style={{ borderColor: "var(--border-subtle)" }}>
+          <button
+            type="button"
+            onClick={() => setShowMetaGuide((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+            style={{ color: "var(--ink-secondary)" }}
+          >
+            <Clock className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
+            <span>Meta ऑटो-अपलोड (Cloud Function + Cloud Scheduler) कैसे सक्रिय होता है?</span>
+            {showMetaGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+
+          {showMetaGuide && (
+            <div className="mt-2.5 rounded-xl p-3.5 sandal-surface text-xs space-y-1.5" style={{ color: "var(--ink-secondary)" }}>
+              <p>
+                <strong>1.</strong> यहाँ ऊपर से हर सप्ताह केवल <strong>&quot;Approve करें&quot;</strong> दबाते जाएँ — पोस्टर छवियाँ स्वयं Firebase Storage में और शेड्यूल Firestore में सहेजा जाएगा।
+              </p>
+              <p>
+                <strong>2.</strong> बैकएंड में तैयार Cloud Function (<code>functions/src/index.ts</code>) प्रतिदिन सुबह ६:३० व साँझ ६:३० बजे (IST) केवल <strong>Approved</strong> पोस्ट को Facebook Page और Instagram पर स्वतः अपलोड करता है (जब Blaze प्लान व Meta App Token जुड़ जाते हैं)।
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Saved Queue & History */}
       <section className="rounded-2xl p-5 pothi-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-              पहले बनाए गए सभी पोस्टर — इतिहास एवं प्रबंधन ({history.length})
+              ऑटो-पोस्ट कतार एवं इतिहास ({history.length})
             </h2>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              यहाँ से आप देख सकते हैं कि कौन-सा पेज पहले ही बन/शेड्यूल हो चुका है, या १ क्लिक में दोबारा डाउनलोड कर सकते हैं।
+              केवल &quot;अनुमोदित (Auto-Queue)&quot; स्थिति वाले पोस्ट ही निर्धारित समय पर Facebook व Instagram पर अपने आप अपलोड होंगे।
             </p>
           </div>
 
@@ -1004,22 +1510,23 @@ export function SocialPosterStudio() {
               className="px-3 py-1.5 rounded-full border text-xs"
               style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
             >
-              <option value="all">सभी स्थिति ({history.length})</option>
-              <option value="ready">तैयार (Ready)</option>
-              <option value="scheduled">Scheduled</option>
-              <option value="published">पब्लिश हो चुका</option>
+              <option value="all">सभी ({history.length})</option>
+              <option value="approved">अनुमोदित (Auto-Queue)</option>
+              <option value="published">Meta पर पब्लिश ✓</option>
+              <option value="ready">तैयार / ड्राफ्ट</option>
+              <option value="failed">त्रुटि</option>
             </select>
           </div>
         </div>
 
         {filteredHistory.length === 0 ? (
           <div className="rounded-xl p-8 text-center sandal-surface text-xs" style={{ color: "var(--ink-muted)" }}>
-            अभी कोई पोस्टर इतिहास में नहीं है। ऊपर URL चुनकर <strong>&quot;इतिहास में सहेजें (Approve)&quot;</strong> दबाएँ।
+            अभी कोई पोस्टर कतार में नहीं है। ऊपर चरण 1 से स्लॉट चुनकर <strong>&quot;Approve करें&quot;</strong> दबाएँ।
           </div>
         ) : (
           <div className="space-y-2.5">
             {filteredHistory.map((item) => {
-              const badge = STATUS_LABELS[item.status];
+              const badge = STATUS_LABELS[item.status] || STATUS_LABELS.ready;
               return (
                 <div
                   key={item.id}
@@ -1039,19 +1546,30 @@ export function SocialPosterStudio() {
                       </span>
                       <span className="text-[11px]" style={{ color: "var(--accent-brass)" }}>
                         {item.sectionLabel}
+                        {item.partLabel ? ` • ${item.partLabel}` : ""}
                       </span>
                       {item.scheduledDate && (
                         <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                          • 📅 {item.scheduledDate}
+                          • 📅 {item.scheduledDate}{" "}
+                          {item.scheduledSlot === "morning"
+                            ? "(प्रातः)"
+                            : item.scheduledSlot === "evening"
+                            ? "(साँझ)"
+                            : ""}
+                        </span>
+                      )}
+                      {item.igImageUrl && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">
+                          Storage ✓
                         </span>
                       )}
                     </div>
                     <p className="font-pothi text-base truncate" style={{ color: "var(--ink-primary)" }}>
                       {item.title}
                     </p>
-                    <p className="text-[11px] truncate" style={{ color: "var(--ink-muted)" }}>
-                      {item.url}
-                    </p>
+                    {item.autoPostError && (
+                      <p className="text-[11px] text-red-700 truncate">त्रुटि: {item.autoPostError}</p>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -1063,6 +1581,7 @@ export function SocialPosterStudio() {
                       style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
                     >
                       <option value="ready">तैयार</option>
+                      <option value="approved">अनुमोदित (Auto-Queue)</option>
                       <option value="scheduled">Scheduled</option>
                       <option value="published">Published</option>
                     </select>
@@ -1072,8 +1591,8 @@ export function SocialPosterStudio() {
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
                       style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>लोड व डाउनलोड</span>
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>लोड करें</span>
                     </button>
                     <button
                       type="button"

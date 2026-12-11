@@ -7,9 +7,17 @@ import {
   query,
   setDoc,
 } from "firebase/firestore";
-import { getDb } from "@/lib/firebase/client";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { getDb, getFirebaseStorage } from "@/lib/firebase/client";
+import type { PosterThemeId } from "@/lib/admin/social-poster-canvas";
 
-export type SocialPosterStatus = "ready" | "scheduled" | "published";
+export type SocialPosterStatus =
+  | "draft"
+  | "ready"
+  | "approved"
+  | "scheduled"
+  | "published"
+  | "failed";
 
 export interface SocialPosterRecord {
   id: string;
@@ -21,11 +29,22 @@ export interface SocialPosterRecord {
   captionHi: string;
   captionMr: string;
   dayBadge: string;
+  themeId?: PosterThemeId;
+  verseId?: string;
+  partLabel?: string;
   showDayBadge: boolean;
   showQr: boolean;
   showPhoto: boolean;
   status: SocialPosterStatus;
   scheduledDate: string;
+  scheduledSlot?: "morning" | "evening" | "";
+  approvedAt?: string;
+  approvedBy?: string;
+  igImageUrl?: string;
+  fbImageUrl?: string;
+  fbPostId?: string;
+  igPostId?: string;
+  autoPostError?: string;
   createdAt: string;
   updatedAt: string;
   publishedAt?: string;
@@ -69,19 +88,65 @@ function sanitizePosterForFirestore(record: SocialPosterRecord): SocialPosterRec
     captionHi: (record.captionHi || "").slice(0, 5000),
     captionMr: (record.captionMr || "").slice(0, 5000),
     dayBadge: (record.dayBadge || "").slice(0, 100),
+    themeId: record.themeId || "pothi-cream",
+    verseId: (record.verseId || "").slice(0, 160),
+    partLabel: (record.partLabel || "").slice(0, 160),
     showDayBadge: Boolean(record.showDayBadge),
     showQr: Boolean(record.showQr),
     showPhoto: Boolean(record.showPhoto),
     status: record.status,
     scheduledDate: cleanDate,
+    scheduledSlot:
+      record.scheduledSlot === "morning" || record.scheduledSlot === "evening"
+        ? record.scheduledSlot
+        : "",
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     createdBy: (record.createdBy || "").slice(0, 200),
   };
+  if (record.approvedAt) sanitized.approvedAt = record.approvedAt;
+  if (record.approvedBy) sanitized.approvedBy = record.approvedBy.slice(0, 200);
+  if (record.igImageUrl) sanitized.igImageUrl = record.igImageUrl.slice(0, 2048);
+  if (record.fbImageUrl) sanitized.fbImageUrl = record.fbImageUrl.slice(0, 2048);
+  if (record.fbPostId) sanitized.fbPostId = record.fbPostId.slice(0, 200);
+  if (record.igPostId) sanitized.igPostId = record.igPostId.slice(0, 200);
+  if (record.autoPostError) sanitized.autoPostError = record.autoPostError.slice(0, 1000);
   if (record.status === "published" && record.publishedAt) {
     sanitized.publishedAt = record.publishedAt;
   }
   return sanitized;
+}
+
+export async function uploadPosterImagesToStorage(
+  posterId: string,
+  igBlob: Blob | null,
+  fbBlob: Blob | null
+): Promise<{ igImageUrl?: string; fbImageUrl?: string; error?: string }> {
+  try {
+    const storage = getFirebaseStorage();
+    if (!storage) {
+      return { error: "Firebase Storage उपलब्ध नहीं है।" };
+    }
+    const cleanId = posterId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 100);
+    let igImageUrl: string | undefined;
+    let fbImageUrl: string | undefined;
+
+    if (igBlob) {
+      const igRef = ref(storage, `media/social-posters/${cleanId}/ig.png`);
+      await uploadBytes(igRef, igBlob, { contentType: "image/png" });
+      igImageUrl = await getDownloadURL(igRef);
+    }
+    if (fbBlob) {
+      const fbRef = ref(storage, `media/social-posters/${cleanId}/fb.png`);
+      await uploadBytes(fbRef, fbBlob, { contentType: "image/png" });
+      fbImageUrl = await getDownloadURL(fbRef);
+    }
+    return { igImageUrl, fbImageUrl };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Storage अपलोड विफल रहा।",
+    };
+  }
 }
 
 export async function listSocialPosters(): Promise<SocialPosterRecord[]> {
