@@ -269,6 +269,11 @@ function buildCaptions(
   return buildPosterCaptions(sectionLabel, title, canonicalUrl, excerpt, meaning);
 }
 
+function toHindiDigits(input: number | string): string {
+  const digits = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+  return String(input).replace(/\d/g, (d) => digits[Number(d)] || d);
+}
+
 function resolveContentItem(item: ContentItem, pathname: string): ResolvedPosterSource {
   const sectionKind = detectSectionKind(item);
   const sectionLabel = SECTION_LABELS[sectionKind];
@@ -276,10 +281,16 @@ function resolveContentItem(item: ContentItem, pathname: string): ResolvedPoster
   const subtitle = getLocalizedText(item.subtitle, "hi") || item.deity || sectionLabel;
   const canonicalUrl = `${SITE_URL}${pathname}`;
 
-  const verseChoices: PosterVerseChoice[] = [];
+  const rawChoices: Array<{
+    id: string;
+    baseLabel: string;
+    verseText: string;
+    meaningText: string;
+  }> = [];
+
   for (const block of item.blocks) {
     if (block.type === "verse_block") {
-      const baseLabel = block.label || `पद ${verseChoices.length + 1}`;
+      const baseLabel = block.label || `पद ${toHindiDigits(rawChoices.length + 1)}`;
       const meaningText = shortenForPoster(
         getLocalizedText(block.meaning, "hi") || getLocalizedText(item.summary, "hi"),
         3,
@@ -287,31 +298,51 @@ function resolveContentItem(item: ContentItem, pathname: string): ResolvedPoster
       );
       const chunks = splitLongTextForSeries(block.originalText, 5, 270);
       chunks.forEach((chunk, idx) => {
-        const partLabel = chunks.length > 1 ? `भाग ${idx + 1}/${chunks.length}` : undefined;
-        verseChoices.push({
+        const subLabel =
+          chunks.length > 1 ? `${baseLabel} (खंड ${toHindiDigits(idx + 1)})` : baseLabel;
+        rawChoices.push({
           id: chunks.length > 1 ? `${block.id}::part-${idx + 1}` : block.id,
-          label: partLabel ? `${baseLabel} (${partLabel})` : baseLabel,
-          partLabel,
+          baseLabel: subLabel,
           verseText: chunk,
           meaningText,
         });
       });
     } else if (block.type === "rich_text") {
-      const baseHeading = getLocalizedText(block.heading, "hi") || `अंश ${verseChoices.length + 1}`;
+      const baseHeading =
+        getLocalizedText(block.heading, "hi") || `अंश ${toHindiDigits(rawChoices.length + 1)}`;
       const meaningText = shortenForPoster(getLocalizedText(item.summary, "hi"), 3, 200);
       const chunks = splitLongTextForSeries(getLocalizedText(block.body, "hi"), 5, 260);
       chunks.forEach((chunk, idx) => {
-        const partLabel = chunks.length > 1 ? `भाग ${idx + 1}/${chunks.length}` : undefined;
-        verseChoices.push({
+        const subLabel =
+          chunks.length > 1 ? `${baseHeading} (खंड ${toHindiDigits(idx + 1)})` : baseHeading;
+        rawChoices.push({
           id: chunks.length > 1 ? `${block.id}::part-${idx + 1}` : block.id,
-          label: partLabel ? `${baseHeading} (${partLabel})` : baseHeading,
-          partLabel,
+          baseLabel: subLabel,
           verseText: chunk,
           meaningText,
         });
       });
     }
   }
+
+  const totalParts = rawChoices.length;
+  const verseChoices: PosterVerseChoice[] = rawChoices.map((rc, idx) => {
+    let formattedBase = rc.baseLabel;
+    if (item.slug === "hanuman-chalisa" && rc.baseLabel.startsWith("चौपाई")) {
+      formattedBase = `${rc.baseLabel} (४० में से)`;
+    }
+    const partLabel =
+      totalParts > 1
+        ? `${formattedBase} • भाग ${toHindiDigits(idx + 1)}/${toHindiDigits(totalParts)}`
+        : undefined;
+    return {
+      id: rc.id,
+      label: partLabel || formattedBase,
+      partLabel,
+      verseText: rc.verseText,
+      meaningText: rc.meaningText,
+    };
+  });
 
   if (verseChoices.length === 0) {
     verseChoices.push({
@@ -326,7 +357,7 @@ function resolveContentItem(item: ContentItem, pathname: string): ResolvedPoster
   const first = verseChoices[0];
   const { captionHi, captionMr } = buildCaptions(
     sectionLabel,
-    title,
+    first.partLabel ? `${title} — ${first.partLabel}` : title,
     canonicalUrl,
     first.verseText,
     first.meaningText
@@ -828,16 +859,38 @@ function getMondayOfWeekIso(anchorIso: string): string {
   return dt.toISOString().slice(0, 10);
 }
 
+export const MORNING_SERIES_PLAYLIST: Array<{ path: string; label: string }> = [
+  { path: "/chalisa/hanuman-chalisa", label: "१. श्री हनुमान चालीसा" },
+  { path: "/chalisa/shiv-chalisa", label: "२. श्री शिव चालीसा" },
+  { path: "/stotra/maruti-stotra", label: "३. श्री मारुती स्तोत्र" },
+  { path: "/stotra/ganapati-atharvashirsha", label: "४. श्री गणपति अथर्वशीर्ष" },
+  { path: "/chalisa/durga-chalisa", label: "५. श्री दुर्गा चालीसा" },
+  { path: "/stotra/aditya-hridayam", label: "६. श्री आदित्यहृदयम्" },
+  { path: "/stotra/vishnu-sahasranama-sankshipta", label: "७. श्री विष्णु सहस्रनाम" },
+  { path: "/stotra/bajrang-baan", label: "८. श्री बजरंग बाण" },
+];
+
 export function buildWeeklyAutoSchedule(
   mode: "monday-sunday" | "next-7-days",
   usedPairs: Array<{ url: string; verseId?: string; verseText?: string }>,
-  liveContents: ContentItem[] = STARTER_CONTENTS
+  liveContents: ContentItem[] = STARTER_CONTENTS,
+  startingSeriesPath: string = MORNING_SERIES_PLAYLIST[0].path
 ): WeeklySlotItem[] {
   const todayIso = getTodayIstDateIso();
   const startIso = mode === "monday-sunday" ? getMondayOfWeekIso(todayIso) : todayIso;
   const usedKeys = new Set(
     usedPairs.map((p) => `${cleanUrlToPathname(p.url)}::${p.verseId || p.verseText?.slice(0, 40) || ""}`)
   );
+
+  // Ordered morning sequential playlist starting from admin's chosen active text
+  const startIdx = Math.max(
+    0,
+    MORNING_SERIES_PLAYLIST.findIndex((s) => s.path === startingSeriesPath)
+  );
+  const orderedSeriesPaths = [
+    ...MORNING_SERIES_PLAYLIST.slice(startIdx).map((s) => s.path),
+    ...MORNING_SERIES_PLAYLIST.slice(0, startIdx).map((s) => s.path),
+  ];
 
   const items: WeeklySlotItem[] = [];
   for (let offset = 0; offset < 7; offset += 1) {
@@ -856,14 +909,14 @@ export function buildWeeklyAutoSchedule(
     }> = [
       {
         slotPeriod: "morning",
-        slotLabelHi: "प्रातः ६:३० (अरुणोदय)",
-        paths: plan.morningPaths,
+        slotLabelHi: "प्रातः ६:३० (क्रमवार पाठ)",
+        paths: orderedSeriesPaths,
         badge: plan.morningBadge,
         theme: plan.morningTheme,
       },
       {
         slotPeriod: "evening",
-        slotLabelHi: "साँझ ६:३० (संध्या दीप)",
+        slotLabelHi: "साँझ ६:३० (संध्या आरती)",
         paths: plan.eveningPaths,
         badge: plan.eveningBadge,
         theme: plan.eveningTheme,
@@ -878,7 +931,7 @@ export function buildWeeklyAutoSchedule(
       for (const candidatePath of def.paths) {
         const resolved = resolvePageForPoster(candidatePath, liveContents);
         if (!resolved) continue;
-        // Prefer the first unused verse part in this series
+        // Prefer the first unused verse part in this series (finishes text completely before moving to next!)
         const unusedChoice = resolved.verseChoices.find((vc) => {
           const k1 = `${cleanUrlToPathname(candidatePath)}::${vc.id}`;
           const k2 = `${cleanUrlToPathname(candidatePath)}::${vc.verseText.slice(0, 40)}`;

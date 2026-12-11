@@ -45,6 +45,7 @@ import {
   buildWeeklyAutoSchedule,
   getTodayIstDateIso,
   listSelectableSitePages,
+  MORNING_SERIES_PLAYLIST,
   resolvePageForPoster,
   type PosterSectionKind,
   type PosterVerseChoice,
@@ -123,6 +124,7 @@ export function SocialPosterStudio() {
 
   // Simplified Guided Step States
   const [weekMode, setWeekMode] = useState<"next-7-days" | "monday-sunday">("monday-sunday");
+  const [startingSeriesPath, setStartingSeriesPath] = useState<string>(MORNING_SERIES_PLAYLIST[0].path);
   const [activeSlotKey, setActiveSlotKey] = useState<string>("");
   const [showCustomControls, setShowCustomControls] = useState(false);
   const [showMetaGuide, setShowMetaGuide] = useState(false);
@@ -178,9 +180,10 @@ export function SocialPosterStudio() {
         history
           .filter((r) => r.status === "approved" || r.status === "scheduled" || r.status === "published")
           .map((r) => ({ url: r.url, verseId: r.verseId, verseText: r.verseText })),
-        liveContents
+        liveContents,
+        startingSeriesPath
       ),
-    [weekMode, history, liveContents]
+    [weekMode, history, liveContents, startingSeriesPath]
   );
 
   const slotStatusMap = useMemo(() => {
@@ -340,7 +343,8 @@ export function SocialPosterStudio() {
         canonicalUrl,
         sectionKind,
         sectionLabel,
-        title: partLabel ? `${title} (${partLabel})` : title,
+        title,
+        partLabel,
         subtitle,
         verseText,
         meaningText,
@@ -885,36 +889,52 @@ export function SocialPosterStudio() {
           <div>
             <h2 className="font-pothi text-lg flex items-center gap-2" style={{ color: "var(--ink-primary)" }}>
               <Calendar className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
-              <span>चरण 1 — साप्ताहिक कतार (सोमवार से रविवार, सुबह–शाम) या पेज चुनें</span>
+              <span>चरण 1 — साप्ताहिक कतार (प्रातः क्रमवार शृंखला + साँझ आरती)</span>
             </h2>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              किसी भी दिन के प्रातः/साँझ बटन पर क्लिक करें — बड़े पाठ (जैसे हनुमान चालीसा, मारुती स्तोत्र) स्वतः भागों में लोड होंगे।
+              सुबह एक पाठ के सभी भाग क्रमशः पूरे होने के बाद ही अगला पाठ शुरू होगा; साँझ को वार अनुसार आरती/मंदिर लोड होगा।
             </p>
           </div>
 
-          <div className="inline-flex rounded-full p-0.5 border text-xs" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
-            <button
-              type="button"
-              onClick={() => setWeekMode("monday-sunday")}
-              className="px-3 py-1 rounded-full cursor-pointer"
-              style={{
-                backgroundColor: weekMode === "monday-sunday" ? "var(--accent-kumkum)" : "transparent",
-                color: weekMode === "monday-sunday" ? "#FAF6EE" : "var(--ink-secondary)",
-              }}
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={startingSeriesPath}
+              onChange={(e) => setStartingSeriesPath(e.target.value)}
+              aria-label="प्रातः क्रमवार पाठ शृंखला"
+              className="px-3 py-1.5 rounded-full border text-xs"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
             >
-              सोम–रवि (इस सप्ताह)
-            </button>
-            <button
-              type="button"
-              onClick={() => setWeekMode("next-7-days")}
-              className="px-3 py-1 rounded-full cursor-pointer"
-              style={{
-                backgroundColor: weekMode === "next-7-days" ? "var(--accent-kumkum)" : "transparent",
-                color: weekMode === "next-7-days" ? "#FAF6EE" : "var(--ink-secondary)",
-              }}
-            >
-              आज से ७ दिन
-            </button>
+              {MORNING_SERIES_PLAYLIST.map((s) => (
+                <option key={s.path} value={s.path}>
+                  प्रातः शृंखला: {s.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="inline-flex rounded-full p-0.5 border text-xs" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
+              <button
+                type="button"
+                onClick={() => setWeekMode("monday-sunday")}
+                className="px-3 py-1 rounded-full cursor-pointer"
+                style={{
+                  backgroundColor: weekMode === "monday-sunday" ? "var(--accent-kumkum)" : "transparent",
+                  color: weekMode === "monday-sunday" ? "#FAF6EE" : "var(--ink-secondary)",
+                }}
+              >
+                सोम–रवि
+              </button>
+              <button
+                type="button"
+                onClick={() => setWeekMode("next-7-days")}
+                className="px-3 py-1 rounded-full cursor-pointer"
+                style={{
+                  backgroundColor: weekMode === "next-7-days" ? "var(--accent-kumkum)" : "transparent",
+                  color: weekMode === "next-7-days" ? "#FAF6EE" : "var(--ink-secondary)",
+                }}
+              >
+                आज से ७ दिन
+              </button>
+            </div>
           </div>
         </div>
 
@@ -983,9 +1003,16 @@ export function SocialPosterStudio() {
                           />
                         )}
                       </div>
-                      <p className="truncate opacity-90 text-[10px]">
+                      <p className="truncate opacity-90 text-[10px] font-medium">
                         {slot.source.title}
                       </p>
+                      {slot.preferredVerseChoiceId && (
+                        <p className="truncate opacity-75 text-[9px]">
+                          {slot.source.verseChoices.find((v) => v.id === slot.preferredVerseChoiceId)?.partLabel ||
+                            slot.source.verseChoices.find((v) => v.id === slot.preferredVerseChoiceId)?.label ||
+                            ""}
+                        </p>
+                      )}
                     </button>
                   );
                 })}

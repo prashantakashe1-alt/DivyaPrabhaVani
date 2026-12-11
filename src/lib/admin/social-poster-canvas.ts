@@ -45,6 +45,7 @@ export interface PosterRenderConfig {
   sectionKind: PosterSectionKind;
   sectionLabel: string;
   title: string;
+  partLabel?: string;
   subtitle: string;
   verseText: string;
   meaningText: string;
@@ -568,7 +569,26 @@ export async function renderSocialPosterToCanvas(
       cursorY += titleFontSize * 1.22;
     }
 
-    if (config.subtitle.trim()) {
+    if (config.partLabel && config.partLabel.trim()) {
+      ctx.font = `700 24px ${FONT_SANS}`;
+      const pTxt = `❖  ${config.partLabel.trim()}`;
+      const pW = Math.min(innerW - 40, ctx.measureText(pTxt).width + 36);
+      const pH = 42;
+      const pX = (W - pW) / 2;
+      const pY = cursorY - 12;
+      drawRoundedRect(ctx, pX, pY, pW, pH, pH / 2);
+      ctx.fillStyle = theme.dayBadgeBg;
+      ctx.fill();
+      ctx.strokeStyle = theme.dayBadgeBorder;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = theme.dayBadgeText;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pTxt, W / 2, pY + pH / 2 + 1, pW - 24);
+      ctx.textBaseline = "alphabetic";
+      cursorY += 42;
+    } else if (config.subtitle.trim()) {
       ctx.fillStyle = theme.mainSubtitle;
       ctx.font = `500 25px ${FONT_SANS}`;
       const subLines = wrapTextLines(ctx, config.subtitle, innerW - 60, 1);
@@ -741,22 +761,31 @@ export async function renderSocialPosterToCanvas(
     ctx.fillText(badgeTxt, bX + bW / 2, contentTop + 13);
   }
 
-  // Title (Larger for FB readability)
+  // Title + Prominent Part Numbering (Larger for FB readability)
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = theme.mainTitle;
-  let fbTitleFont = 40;
+  let fbTitleFont = 38;
   ctx.font = `700 ${fbTitleFont}px ${FONT_SERIF}`;
   let fbTitle = wrapTextLines(ctx, config.title, leftAreaW, 1)[0] || config.title;
   if (ctx.measureText(config.title).width > leftAreaW) {
-    fbTitleFont = 34;
+    fbTitleFont = 32;
     ctx.font = `700 ${fbTitleFont}px ${FONT_SERIF}`;
     fbTitle = wrapTextLines(ctx, config.title, leftAreaW, 1)[0] || config.title;
   }
-  ctx.fillText(fbTitle, leftX + 4, contentTop + 58);
+  ctx.fillText(fbTitle, leftX + 4, contentTop + 54);
 
-  // Content Card Box
-  const fbCardTop = contentTop + 74;
+  let fbCardOffsetTop = 74;
+  if (config.partLabel && config.partLabel.trim()) {
+    ctx.font = `700 19px ${FONT_SANS}`;
+    const partTxt = `❖ ${config.partLabel.trim()}`;
+    ctx.fillStyle = theme.sectionText;
+    ctx.fillText(partTxt, leftX + 6, contentTop + 82, leftAreaW - 12);
+    fbCardOffsetTop = 94;
+  }
+
+  // Content Card Box (Vertically Centered Body!)
+  const fbCardTop = contentTop + fbCardOffsetTop;
   const fbCardH = contentBottom - fbCardTop;
   drawRoundedRect(ctx, leftX, fbCardTop, leftAreaW, fbCardH, 16);
   ctx.fillStyle = theme.cardBg;
@@ -772,23 +801,25 @@ export async function renderSocialPosterToCanvas(
   const fbMeaningLines = config.meaningText.trim()
     ? wrapTextLines(ctx, `❖ ${config.meaningText}`, fbTextW, 3)
     : [];
-  const fbMeaningH = fbMeaningLines.length > 0 ? 18 + fbMeaningLines.length * fbMeaningLineH : 0;
-  const fbMaxBodyH = fbCardH - 34;
+  const fbMeaningH = fbMeaningLines.length > 0 ? 22 + fbMeaningLines.length * fbMeaningLineH : 0;
+  const fbMaxBodyH = fbCardH - 36;
 
   let fbVerseFont = 34;
   let fbVerseLines: string[] = [];
-  for (const sz of [42, 37, 33, 29, 26]) {
+  for (const sz of [42, 37, 33, 29, 25]) {
     ctx.font = `700 ${sz}px ${FONT_SERIF}`;
     const candidate = wrapTextLines(ctx, config.verseText, fbTextW, 6);
     const needed = candidate.length * (sz * 1.4) + fbMeaningH;
     fbVerseFont = sz;
     fbVerseLines = candidate;
-    if (needed <= fbMaxBodyH || sz === 26) {
+    if (needed <= fbMaxBodyH || sz === 25) {
       break;
     }
   }
 
-  let fbY = fbCardTop + 44;
+  const fbVerseLineH = fbVerseFont * 1.4;
+  const fbTotalVerseH = fbVerseLines.length * fbVerseLineH;
+  let fbY = fbCardTop + Math.max(36, (fbCardH - (fbTotalVerseH + fbMeaningH)) / 2) + fbVerseFont * 0.65;
   ctx.fillStyle = theme.verseText;
   ctx.font = `700 ${fbVerseFont}px ${FONT_SERIF}`;
   for (const vl of fbVerseLines) {
@@ -796,7 +827,7 @@ export async function renderSocialPosterToCanvas(
       fbY += fbVerseFont * 0.4;
     } else {
       ctx.fillText(vl, leftX + 22, fbY);
-      fbY += fbVerseFont * 1.4;
+      fbY += fbVerseLineH;
     }
   }
 
