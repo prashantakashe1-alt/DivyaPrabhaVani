@@ -194,3 +194,79 @@ export function ManoharLotusIcon({ active, className = "w-6 h-6", ...props }: Ic
     </svg>
   );
 }
+
+/** 5. ध्यान साधना — Calm Concentric Meditation Halo, Bindu & Padmasana Lotus Base */
+export function DhyanOmIcon({ active, className = "w-6 h-6", ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+      {/* Outer serene breath aura */}
+      <circle
+        cx="12"
+        cy="10.5"
+        r="7.2"
+        fill={active ? "#D97706" : "currentColor"}
+        fillOpacity={active ? 0.14 : 0.08}
+        stroke={active ? "#B45309" : "currentColor"}
+        strokeWidth={1.5}
+        strokeDasharray={active ? undefined : "2.4 2.2"}
+      />
+      {/* Inner calm bindu / mindfulness core */}
+      <circle
+        cx="12"
+        cy="10.5"
+        r="2.6"
+        fill={active ? "currentColor" : "currentColor"}
+        fillOpacity={active ? 0.28 : 0.16}
+        stroke="currentColor"
+        strokeWidth={1.7}
+      />
+      {/* Serene lotus meditation base */}
+      <path
+        d="M5.2 19.6c2.4-1.5 4.6-1.7 6.8-.3 2.2-1.4 4.4-1.2 6.8.3"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.5 21.3h7"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        opacity={0.75}
+      />
+    </svg>
+  );
+}
+
+/** 6. बाल संस्कार — Open Sacred Pothi with Rising Guiding Star (Values, Stories & Quiz) */
+export function BalSanskarIcon({ active, className = "w-6 h-6", ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+      {/* Guiding Sanskar star */}
+      <path
+        d="M12 2.4l.95 2.35 2.4.95-2.4.95L12 9l-.95-2.35-2.4-.95 2.4-.95L12 2.4Z"
+        fill={active ? "#D97706" : "currentColor"}
+        fillOpacity={active ? 0.4 : 0.18}
+        stroke={active ? "#B45309" : "currentColor"}
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
+      {/* Open pothi / scripture pages */}
+      <path
+        d="M3.5 11.4c2.8-.9 5.8-.5 8.5 1.3 2.7-1.8 5.7-2.2 8.5-1.3v8.2c-2.8-.9-5.8-.5-8.5 1.2-2.7-1.7-5.7-2.1-8.5-1.2v-8.2Z"
+        fill="currentColor"
+        fillOpacity={active ? 0.18 : 0.1}
+        stroke="currentColor"
+        strokeWidth={1.7}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 12.7v8"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

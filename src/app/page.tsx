@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   SunriseVedicIcon,
   DiyaLampIcon,
   IndianTempleIcon,
   ManoharLotusIcon,
+  DhyanOmIcon,
+  BalSanskarIcon,
 } from "@/components/spiritual/SpiritualIcons";
 import {
   getPublishedContents,
@@ -154,8 +156,8 @@ export default async function HomePage() {
           style={{ borderColor: "var(--accent-brass)" }}
         >
           <div className="min-w-0 leading-tight">
-            <span className="inline-flex items-center gap-1 font-pothi text-[14px]" style={{ color: "var(--ink-primary)" }}>
-              <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
+            <span className="inline-flex items-center gap-1.5 font-pothi text-[14px]" style={{ color: "var(--ink-primary)" }}>
+              <BalSanskarIcon className="w-4 h-4 shrink-0" style={{ color: "var(--accent-kumkum)" }} active />
               <span>बाल संस्कार</span>
             </span>
             <p className="text-[11px] mt-0.5" style={{ color: "var(--accent-kumkum)" }}>
@@ -169,8 +171,8 @@ export default async function HomePage() {
           className="rounded-xl px-3 py-2.5 pothi-card flex items-center justify-between gap-2 transition-shadow hover:shadow-sm"
         >
           <div className="min-w-0 leading-tight">
-            <span className="inline-flex items-center gap-1 font-pothi text-[14px]" style={{ color: "var(--ink-primary)" }}>
-              <span className="text-xs leading-none shrink-0" style={{ color: "var(--accent-kumkum)" }} aria-hidden="true">ॐ</span>
+            <span className="inline-flex items-center gap-1.5 font-pothi text-[14px]" style={{ color: "var(--ink-primary)" }}>
+              <DhyanOmIcon className="w-4 h-4 shrink-0" style={{ color: "var(--accent-kumkum)" }} active />
               <span>ध्यान साधना</span>
             </span>
             <p className="text-[11px] mt-0.5" style={{ color: "var(--accent-brass)" }}>
@@ -299,16 +301,24 @@ export default async function HomePage() {
             href="/dhyan"
             className="rounded-2xl p-5 sandal-surface hover:shadow-sm transition-shadow flex items-center justify-between gap-4"
           >
-            <div className="space-y-1">
-              <p className="text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-brass)" }}>
-                प्रातः श्वास • मौन टाइमर • १०८ जप माला
-              </p>
-              <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-                ध्यान एवं श्वास साधना
-              </h3>
-              <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                बिना लॉगिन के ऑफ़लाइन श्वास अभ्यास, ध्यान टाइमर और डिजिटल जप माला।
-              </p>
+            <div className="flex items-start gap-3">
+              <span
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-kumkum)" }}
+              >
+                <DhyanOmIcon className="w-6 h-6" active />
+              </span>
+              <div className="space-y-1">
+                <p className="text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-brass)" }}>
+                  प्रातः श्वास • मौन टाइमर • १०८ जप माला
+                </p>
+                <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+                  ध्यान एवं श्वास साधना
+                </h3>
+                <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+                  बिना लॉगिन के ऑफ़लाइन श्वास अभ्यास, ध्यान टाइमर और डिजिटल जप माला।
+                </p>
+              </div>
             </div>
             <ArrowRight className="w-5 h-5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
           </Link>
@@ -317,16 +327,24 @@ export default async function HomePage() {
             href="/bal-sanskar"
             className="rounded-2xl p-5 sandal-surface hover:shadow-sm transition-shadow flex items-center justify-between gap-4"
           >
-            <div className="space-y-1">
-              <p className="text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-brass)" }}>
-                श्लोक • सद्‌गुण • नीति-कथाएँ • पर्व • क्विज़
-              </p>
-              <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-                बाल संस्कार एवं प्रश्नोत्तरी
-              </h3>
-              <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                बच्चों के लिए दैनिक बाल श्लोक, अच्छी आदतें, कथाएँ, पर्व और प्रश्नोत्तरी खेल।
-              </p>
+            <div className="flex items-start gap-3">
+              <span
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-kumkum)" }}
+              >
+                <BalSanskarIcon className="w-6 h-6" active />
+              </span>
+              <div className="space-y-1">
+                <p className="text-[11px] uppercase tracking-wider" style={{ color: "var(--accent-brass)" }}>
+                  श्लोक • सद्‌गुण • नीति-कथाएँ • पर्व • क्विज़
+                </p>
+                <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+                  बाल संस्कार एवं प्रश्नोत्तरी
+                </h3>
+                <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+                  बच्चों के लिए दैनिक बाल श्लोक, अच्छी आदतें, कथाएँ, पर्व और प्रश्नोत्तरी खेल।
+                </p>
+              </div>
             </div>
             <ArrowRight className="w-5 h-5 shrink-0" style={{ color: "var(--accent-kumkum)" }} />
           </Link>

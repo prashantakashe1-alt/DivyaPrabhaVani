@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 import { BalSanskarExplorer } from "@/components/spiritual/BalSanskarExplorer";
+import { BalSanskarIcon } from "@/components/spiritual/SpiritualIcons";
 import { buildFaqJsonLd } from "@/lib/seo/site-config";
 import { safeJsonLd } from "@/lib/security/sanitize";
 
@@ -43,7 +44,7 @@ export default function BalSanskarPage() {
           className="text-xs tracking-[0.18em] uppercase inline-flex items-center gap-1.5"
           style={{ color: "var(--accent-brass)" }}
         >
-          <Sparkles className="w-4 h-4" />
+          <BalSanskarIcon className="w-4 h-4" active />
           <span>बच्चों एवं परिवारों की पावन पाठशाला</span>
         </p>
         <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>

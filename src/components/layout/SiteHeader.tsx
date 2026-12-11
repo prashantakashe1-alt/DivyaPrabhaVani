@@ -6,15 +6,23 @@ import { ArrowLeft, Search, Bookmark, Globe } from "lucide-react";
 import { useSmartBack } from "@/components/layout/BackNavBar";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { UI_LOCALE_OPTIONS, type UiKey, type UiLocale } from "@/lib/i18n/ui-dictionary";
+import {
+  HomeTempleIcon,
+  SunriseVedicIcon,
+  DiyaLampIcon,
+  IndianTempleIcon,
+  ManoharLotusIcon,
+  BalSanskarIcon,
+} from "@/components/spiritual/SpiritualIcons";
 
-const DESKTOP_NAV: { href: string; key: UiKey }[] = [
-  { href: "/", key: "navHome" },
-  { href: "/arunodaya", key: "navArunodaya" },
-  { href: "/sandhya-deep", key: "navSandhya" },
-  { href: "/temples", key: "navTemples" },
-  { href: "/manohar", key: "navManohar" },
-  { href: "/bal-sanskar", key: "navBalSanskar" },
-  { href: "/saved", key: "navSaved" },
+const DESKTOP_NAV: { href: string; key: UiKey; icon: typeof HomeTempleIcon | typeof Bookmark }[] = [
+  { href: "/", key: "navHome", icon: HomeTempleIcon },
+  { href: "/arunodaya", key: "navArunodaya", icon: SunriseVedicIcon },
+  { href: "/sandhya-deep", key: "navSandhya", icon: DiyaLampIcon },
+  { href: "/temples", key: "navTemples", icon: IndianTempleIcon },
+  { href: "/manohar", key: "navManohar", icon: ManoharLotusIcon },
+  { href: "/bal-sanskar", key: "navBalSanskar", icon: BalSanskarIcon },
+  { href: "/saved", key: "navSaved", icon: Bookmark },
 ];
 
 export function SiteHeader() {
@@ -78,21 +86,27 @@ export function SiteHeader() {
         </div>
 
         {/* Desktop Navigation (1024px+): keeps tablets (768px-1023px) spacious */}
-        <nav className="hidden lg:flex items-center gap-2.5 xl:gap-3.5 text-[13px] xl:text-sm">
+        <nav className="hidden lg:flex items-center gap-2 xl:gap-3 text-[12px] xl:text-[13px]">
           {DESKTOP_NAV.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+            const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap transition-colors hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:underline underline-offset-4"
                 style={{
                   color: active ? "var(--accent-kumkum)" : "var(--ink-secondary)",
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                {t(item.key)}
+                {item.href === "/saved" ? (
+                  <Bookmark className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Icon className="w-3.5 h-3.5 shrink-0" active={active} />
+                )}
+                <span>{t(item.key)}</span>
               </Link>
             );
           })}

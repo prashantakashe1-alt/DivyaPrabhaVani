@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Compass, Flame, Heart, Sparkles, Sun } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import {
+  SunriseVedicIcon,
+  DiyaLampIcon,
+  IndianTempleIcon,
+  ManoharLotusIcon,
+  DhyanOmIcon,
+  BalSanskarIcon,
+} from "@/components/spiritual/SpiritualIcons";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 import { buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo/site-config";
 import { safeJsonLd } from "@/lib/security/sanitize";
@@ -21,7 +29,7 @@ const SIX_PILLARS = [
     title: "अरुणोदय पाठ (Arunodaya Path)",
     subtitle: "प्रातःकालीन स्तोत्र, चालीसा, मंत्र एवं दैनिक श्लोक",
     desc: "दिन की पावन शुरुआत के लिए श्री हनुमान चालीसा, शिव चालीसा, दुर्गा चालीसा, गणपति अथर्वशीर्ष, आदित्यहृदयम्, राम रक्षा स्तोत्र, कनकधारा स्तोत्र, निर्वाणषट्कम्, कालभैरव अष्टकम्, संपूर्ण श्री विष्णु सहस्रनाम, दुर्गा सप्तशती, गायत्री व महामृत्युंजय मंत्र तथा दैनिक श्लोक संग्रह सरल भावार्थ सहित।",
-    icon: Sun,
+    icon: SunriseVedicIcon,
   },
   {
     order: "२",
@@ -29,7 +37,7 @@ const SIX_PILLARS = [
     title: "संध्या दीप (Sandhya Deep)",
     subtitle: "साँझ की पारंपरिक आरतियाँ व संध्या प्रार्थना",
     desc: "श्री गणेश आरती, सुखकर्ता दुःखहर्ता, शेंदूर लाल चढ़ायो, हनुमान आरती, ॐ जय जगदीश हरे, शिव आरती, अम्बे गौरी, रामायण जी की आरती, महालक्ष्मी व माँ ज्येष्ठा गौरी आरती, श्री दत्त, विट्ठल, साईं बाबा, गजानन महाराज व बसवेश्वर आरती सहित दीप वंदना, कुबेर-लक्ष्मी मंत्र एवं क्षमा प्रार्थना।",
-    icon: Flame,
+    icon: DiyaLampIcon,
   },
   {
     order: "३",
@@ -37,7 +45,7 @@ const SIX_PILLARS = [
     title: "तीर्थप्रभा (Tirthprabha)",
     subtitle: "भारत के पावन तीर्थ एवं मंदिरों की धरोहर",
     desc: "संपूर्ण द्वादश (१२) ज्योतिर्लिंग, महाराष्ट्र के ८ अष्टविनायक, चारधाम और प्रमुख शक्तिपीठों सहित भारत के पावन मंदिरों का प्रमाणित ऐतिहासिक विवरण, लोक-मान्यताएँ, स्थापत्य तथा दर्शन-यात्रा मार्गदर्शन।",
-    icon: Compass,
+    icon: IndianTempleIcon,
   },
   {
     order: "४",
@@ -45,7 +53,7 @@ const SIX_PILLARS = [
     title: "मनोहर संग्रह (Manohar Sangrah)",
     subtitle: "संत परंपरा एवं प्रेरक जीवन-प्रसंग",
     desc: "संत तुकाराम महाराज, संत ज्ञानेश्वर महाराज (पसायदान), श्री गजानन महाराज, महात्मा बसवेश्वर, संत कबीर, मीराबाई, संत रविदास, गोस्वामी तुलसीदास, आदि गुरु शंकराचार्य और स्वामी विवेकानंद के प्रामाणिक प्रेरक प्रसंग व वाणी।",
-    icon: Heart,
+    icon: ManoharLotusIcon,
   },
   {
     order: "५",
@@ -53,7 +61,7 @@ const SIX_PILLARS = [
     title: "ध्यान एवं श्वास साधना (Dhyan Sadhana)",
     subtitle: "प्रातः श्वास अभ्यास, मौन टाइमर और १०८ जप माला",
     desc: "बिना किसी लॉगिन के शांत लयबद्ध श्वास अभ्यास (४-४-६ चक्र), ५ से २० मिनट का मौन ध्यान टाइमर तथा नाम-जप के लिए ऑफ़लाइन चलने वाली १०८ मनकों की डिजिटल जप माला।",
-    icon: Sparkles,
+    icon: DhyanOmIcon,
   },
   {
     order: "६",
@@ -61,7 +69,7 @@ const SIX_PILLARS = [
     title: "बाल संस्कार (Bal Sanskar)",
     subtitle: "दैनिक बाल श्लोक, सद्‌गुण, नीति-कथाएँ, पर्व एवं क्विज़",
     desc: "बच्चों व परिवारों के लिए ५ उप-विभाग — शुद्ध संस्कृत बाल श्लोक, अच्छी आदतें व सद्‌गुण, प्रेरक नीति-कथाएँ (ध्रुव, प्रह्लाद, श्रवण कुमार, एकलव्य आदि), भारतीय पर्वों का अर्थ तथा KBC-शैली प्रश्नोत्तरी खेल।",
-    icon: BookOpen,
+    icon: BalSanskarIcon,
   },
 ];
 

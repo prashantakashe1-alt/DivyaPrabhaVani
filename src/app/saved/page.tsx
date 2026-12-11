@@ -29,11 +29,18 @@ export default function SavedPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-pothi text-3xl" style={{ color: "var(--ink-primary)" }}>
+      <header className="text-center space-y-2">
+        <p
+          className="text-xs tracking-[0.18em] uppercase inline-flex items-center justify-center gap-1.5"
+          style={{ color: "var(--accent-brass)" }}
+        >
+          <Bookmark className="w-4 h-4" />
+          <span>दैनिक सहेजे गए पाठ</span>
+        </p>
+        <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>
           {t("savedTitle")}
         </h1>
-        <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
+        <p className="text-sm max-w-xl mx-auto" style={{ color: "var(--ink-secondary)" }}>
           {t("savedSub")}
         </p>
       </header>

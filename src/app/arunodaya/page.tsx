@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sunrise, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getPublishedContents } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { SunriseVedicIcon } from "@/components/spiritual/SpiritualIcons";
 import { ShlokaExplorer } from "@/components/spiritual/ShlokaExplorer";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export default async function ArunodayaPage() {
           className="text-xs tracking-[0.18em] uppercase inline-flex items-center gap-1.5"
           style={{ color: "var(--accent-brass)" }}
         >
-          <Sunrise className="w-4 h-4" />
+          <SunriseVedicIcon className="w-4 h-4" active />
           <span>प्रातःकालीन साधना</span>
         </p>
         <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>

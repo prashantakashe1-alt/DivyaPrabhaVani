@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 import { DhyanExperience } from "@/components/spiritual/DhyanExperience";
+import { DhyanOmIcon } from "@/components/spiritual/SpiritualIcons";
 
 export const metadata: Metadata = {
   title: "ध्यान एवं श्वास साधना · प्रातः श्वास, मौन ध्यान टाइमर व १०८ जप माला",
@@ -15,8 +16,12 @@ export default function DhyanPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
       <header className="text-center space-y-2">
-        <p className="text-xs tracking-[0.18em] uppercase" style={{ color: "var(--accent-brass)" }}>
-          आंतरिक शांति एवं एकाग्रता
+        <p
+          className="text-xs tracking-[0.18em] uppercase inline-flex items-center justify-center gap-1.5"
+          style={{ color: "var(--accent-brass)" }}
+        >
+          <DhyanOmIcon className="w-4 h-4" active />
+          <span>आंतरिक शांति एवं एकाग्रता</span>
         </p>
         <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>
           ध्यान एवं श्वास साधना

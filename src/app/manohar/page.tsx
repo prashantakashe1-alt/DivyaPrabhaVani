@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, Music, ArrowRight } from "lucide-react";
+import { Music, ArrowRight } from "lucide-react";
 import { getPublishedContents, getPublishedSaints } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { ManoharLotusIcon } from "@/components/spiritual/SpiritualIcons";
 
 export const metadata: Metadata = {
   title: "मनोहर संग्रह · संतों के प्रसंग एवं वाणी",
@@ -27,7 +28,7 @@ export default async function ManoharPage() {
           className="text-xs tracking-[0.18em] uppercase inline-flex items-center gap-1.5"
           style={{ color: "var(--accent-brass)" }}
         >
-          <Sparkles className="w-4 h-4" />
+          <ManoharLotusIcon className="w-4 h-4" active />
           <span>संतों के प्रसंग, वाणी एवं आध्यात्मिक शांति</span>
         </p>
         <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>

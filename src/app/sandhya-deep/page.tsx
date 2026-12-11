@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getPublishedContents } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { DiyaLampIcon } from "@/components/spiritual/SpiritualIcons";
 
 export const metadata: Metadata = {
   title: "संध्या दीप · साँझ की आरती एवं मंत्र",
@@ -27,7 +28,7 @@ export default async function SandhyaDeepPage() {
           className="text-xs tracking-[0.18em] uppercase inline-flex items-center gap-1.5"
           style={{ color: "var(--accent-kumkum)" }}
         >
-          <Flame className="w-4 h-4" />
+          <DiyaLampIcon className="w-4 h-4" active />
           <span>साँझ की आरती और प्रार्थना</span>
         </p>
         <h1 className="font-pothi text-3xl sm:text-4xl" style={{ color: "var(--ink-primary)" }}>

@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   LayoutGrid,
   X,
-  Sparkles,
   Bookmark,
   Info,
   Mail,
@@ -19,6 +18,8 @@ import {
   DiyaLampIcon,
   IndianTempleIcon,
   ManoharLotusIcon,
+  DhyanOmIcon,
+  BalSanskarIcon,
 } from "@/components/spiritual/SpiritualIcons";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { UiKey } from "@/lib/i18n/ui-dictionary";
@@ -136,7 +137,7 @@ export function MobileBottomNav() {
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <Sparkles className="w-4 h-4" style={{ color: "var(--accent-kumkum)" }} />
+                  <BalSanskarIcon className="w-5 h-5" style={{ color: "var(--accent-kumkum)" }} active />
                   <ChevronRight className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
                 </div>
                 <div>
@@ -163,13 +164,7 @@ export function MobileBottomNav() {
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <span
-                    className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-pothi"
-                    style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
-                    aria-hidden="true"
-                  >
-                    ॐ
-                  </span>
+                  <DhyanOmIcon className="w-5 h-5" style={{ color: "var(--accent-kumkum)" }} active />
                   <ChevronRight className="w-3.5 h-3.5" style={{ color: "var(--accent-brass)" }} />
                 </div>
                 <div>
