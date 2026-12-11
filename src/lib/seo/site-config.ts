@@ -14,7 +14,8 @@ export const SITE_NAME_EN = "DivyaPrabhaVani";
 export const SITE_NAME_FULL = "दिव्य प्रभा वाणी (DivyaPrabhaVani)";
 export const SITE_CONTACT_EMAIL = "divyaprabhavani@gmail.com";
 export const SITE_INSTAGRAM_URL = "https://www.instagram.com/divyaprabhavani/";
-export const SITE_SOCIAL_SAME_AS: string[] = [SITE_INSTAGRAM_URL];
+export const SITE_FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597138694762";
+export const SITE_SOCIAL_SAME_AS: string[] = [SITE_INSTAGRAM_URL, SITE_FACEBOOK_URL];
 
 export function absoluteUrl(path: string): string {
   if (!path || path === "/") return `${SITE_URL}/`;

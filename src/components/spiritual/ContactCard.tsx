@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Mail, Copy, Check, Sparkles, BookOpen, Landmark, MessageSquareHeart } from "lucide-react";
-import { SITE_INSTAGRAM_URL } from "@/lib/seo/site-config";
-import { InstagramIcon } from "@/components/spiritual/SpiritualIcons";
+import { SITE_FACEBOOK_URL, SITE_INSTAGRAM_URL } from "@/lib/seo/site-config";
+import { FacebookIcon, InstagramIcon } from "@/components/spiritual/SpiritualIcons";
 
 const CONTACT_EMAIL = "divyaprabhavani@gmail.com";
 
@@ -114,6 +114,20 @@ export function ContactCard() {
           >
             <InstagramIcon className="w-4 h-4 shrink-0" />
             <span>Instagram: @divyaprabhavani</span>
+          </a>
+          <a
+            href={SITE_FACEBOOK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm border transition-opacity hover:opacity-90"
+            style={{
+              backgroundColor: "var(--bg-elevated)",
+              borderColor: "var(--border-subtle)",
+              color: "var(--accent-kumkum)",
+            }}
+          >
+            <FacebookIcon className="w-4 h-4 shrink-0" />
+            <span>Facebook Page</span>
           </a>
         </div>
       </section>

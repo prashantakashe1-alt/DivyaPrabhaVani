@@ -281,3 +281,16 @@ export function InstagramIcon({ className = "w-4 h-4", ...props }: SVGProps<SVGS
     </svg>
   );
 }
+
+/** Official Social — Clean Facebook Emblem */
+export function FacebookIcon({ className = "w-4 h-4", ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" strokeWidth={1.8} />
+      <path
+        d="M14.8 8.2h-1.6c-.8 0-1.2.4-1.2 1.2v2.1h2.6l-.35 2.5H12v6.2h-2.5V14H7.7v-2.5h1.8V9.2c0-2 1.2-3.4 3.4-3.4.9 0 1.6.1 1.9.15V8.2Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
