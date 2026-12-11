@@ -114,10 +114,17 @@ export function HomeBannerCarousel({
               key={slide.src}
               src={slide.src}
               alt={slide.alt}
-              loading={idx === 0 ? "eager" : "lazy"}
-              fetchPriority={idx === 0 ? "high" : "low"}
+              loading="eager"
+              fetchPriority={idx === 0 ? "high" : "auto"}
               decoding="async"
               aria-hidden={!isCurrent}
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (img.dataset.retried) return;
+                img.dataset.retried = "1";
+                const base = slide.src.split("?")[0];
+                img.src = `${base}?retry=${Date.now()}`;
+              }}
               className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ease-in-out ${
                 isCurrent ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
               }`}

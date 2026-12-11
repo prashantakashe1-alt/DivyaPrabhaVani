@@ -59,14 +59,14 @@ const PAVAN_DARSHAN_STRIP: Array<{
     href: "/aarti/jyeshtha-gauri-aarti",
     title: "माँ ज्येष्ठा गौरी",
     subtitle: "आरती करू लक्ष्मीला",
-    image: "/images/deities/jyeshtha-gauri-original.jpg",
+    image: "/images/deities/jyeshtha-gauri-original.jpg?v=2",
     isPortrait: true,
   },
   {
     href: "/stotra/aditya-hridayam",
     title: "श्री सूर्यदेव",
     subtitle: "आदित्यहृदयम्",
-    image: "/images/deities/bhagwan-surya.jpg",
+    image: "/images/deities/bhagwan-surya.jpg?v=2",
   },
 ];
 
@@ -219,7 +219,8 @@ export default async function HomePage() {
                 <img
                   src={item.image}
                   alt={`${item.title} — ${item.subtitle}`}
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                   className={
                     item.isPortrait
                       ? "w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"

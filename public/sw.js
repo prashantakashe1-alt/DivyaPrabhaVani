@@ -1,6 +1,6 @@
 // DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v63)
-const STATIC_CACHE = "divyaprabhavani-static-v82";
-const PAGE_CACHE = "divyaprabhavani-pages-v82";
+const STATIC_CACHE = "divyaprabhavani-static-v83";
+const PAGE_CACHE = "divyaprabhavani-pages-v83";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -78,7 +78,11 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       } catch {
-        const cached = await caches.match(req);
+        const cached =
+          (await caches.match(req)) ||
+          (req.destination === "image"
+            ? await caches.match(req, { ignoreSearch: true })
+            : undefined);
         if (cached) return cached;
         if (req.mode === "navigate") {
           const homeCached = await caches.match("/");
