@@ -143,15 +143,15 @@ export default async function TempleDetailPage({
           </div>
           {(temple.heroImage?.credit || temple.heroImage?.license) && (
             <figcaption
-              className="px-4 py-2.5 text-[11px] flex flex-wrap items-center justify-between gap-2 border-t"
+              className="px-[12px] py-[6px] text-[10px] sm:text-[10.5px] leading-[1.3] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[2px] sm:gap-2 border-t"
               style={{
                 backgroundColor: "var(--bg-elevated)",
                 borderColor: "var(--border-subtle)",
                 color: "var(--ink-muted)",
               }}
             >
-              <span>{temple.heroImage?.alt?.hi || name}</span>
-              <span>
+              <span className="truncate">{temple.heroImage?.alt?.hi || name}</span>
+              <span className="shrink-0 opacity-90">
                 साभार: {temple.heroImage?.credit || "Wikimedia Commons"}
                 {temple.heroImage?.license ? ` · ${temple.heroImage.license}` : ""} · Wikimedia Commons
               </span>
