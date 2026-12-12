@@ -1,6 +1,6 @@
 // DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v63)
-const STATIC_CACHE = "divyaprabhavani-static-v96";
-const PAGE_CACHE = "divyaprabhavani-pages-v96";
+const STATIC_CACHE = "divyaprabhavani-static-v97";
+const PAGE_CACHE = "divyaprabhavani-pages-v97";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

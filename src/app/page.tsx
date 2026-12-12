@@ -319,7 +319,7 @@ export default async function HomePage() {
       {/* Featured Devotional Texts */}
       <section className="space-y-4">
         <h2 className="font-pothi text-2xl" style={{ color: "var(--ink-primary)" }}>
-          प्रमुख दैनिक पाठ एवं आरतियाँ
+          दैनिक पाठ एवं आरतियाँ
         </h2>
         <div className="grid gap-3.5 sm:grid-cols-2">
           {devotionalTexts.map((item) => (
