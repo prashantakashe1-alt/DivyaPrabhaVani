@@ -191,10 +191,14 @@ const SYNONYM_GROUPS: string[][] = [
     "आदित्य",
     "कोणार्क",
   ],
-  ["ganga", "gange", "haridwar", "kashi", "गंगा", "हरिद्वार", "काशी"],
+  ["ganga", "gange", "haridwar", "गंगा", "हरिद्वार"],
   ["datta", "dattatreya", "gurudatta", "trigunatmak", "दत्त", "दत्तात्रेय"],
   ["sai", "saibaba", "shirdi", "साईं", "साईंबाबा", "शिर्डी"],
   ["gajanan", "shegaon", "गजानन", "शेगांव"],
+  ["santoshi", "संतोषी"],
+  ["shani", "shanidev", "शनि", "शनिदेव"],
+  ["saraswati", "सरस्वती"],
+  ["kalbhairav", "kaalbhairav", "bhairav", "कालभैरव", "भैरव"],
   ["basav", "basaveshwar", "basavanna", "kudalasangama", "बसवेश्वर", "बसवण्णा"],
   ["kuber", "kubera", "कुबेर"],
   ["gayatri", "गायत्री"],
@@ -203,33 +207,17 @@ const SYNONYM_GROUPS: string[][] = [
   ["kshama", "prarthana", "prayer", "twameva", "kayena", "क्षमा", "प्रार्थना"],
   ["aarti", "arati", "arti", "आरती"],
   ["chalisa", "chaleesa", "चालीसा"],
-  ["stotra", "strot", "strotra", "path", "स्तोत्र", "पाठ"],
+  ["stotra", "strot", "strotra", "स्तोत्र"],
   ["mantra", "jaap", "jap", "मंत्र", "जप"],
   ["temple", "mandir", "tirth", "teerth", "tirthprabha", "dham", "मंदिर", "तीर्थ", "धाम"],
-  [
-    "sant",
-    "saint",
-    "guru",
-    "manohar",
-    "prasang",
-    "story",
-    "katha",
-    "tukaram",
-    "dnyaneshwar",
-    "gyaneshwar",
-    "kabir",
-    "meera",
-    "mirabai",
-    "ravidas",
-    "vivekananda",
-    "shankaracharya",
-    "संत",
-    "प्रसंग",
-    "तुकाराम",
-    "ज्ञानेश्वर",
-    "कबीर",
-    "मीराबाई",
-  ],
+  ["sant", "saint", "manohar", "prasang", "story", "katha", "संत", "मनोहर", "प्रसंग"],
+  ["tukaram", "तुकाराम"],
+  ["dnyaneshwar", "gyaneshwar", "jnaneshwar", "ज्ञानेश्वर"],
+  ["kabir", "कबीर"],
+  ["meera", "meerabai", "mirabai", "मीरा", "मीराबाई"],
+  ["ravidas", "raidas", "रविदास"],
+  ["vivekananda", "vivekanand", "विवेकानंद"],
+  ["shankaracharya", "शंकराचार्य"],
 ];
 
 const DEVANAGARI_CONSONANTS: Record<string, string> = {
@@ -319,21 +307,33 @@ function expandToken(token: string): string[] {
   if (schwa.length >= 2) expanded.add(schwa);
 
   if (norm.length >= 3) {
-    for (const group of SYNONYM_GROUPS) {
-      const hit = group.some((term) => {
+    // Pass 1: Prefer groups where user's query is an EXACT synonym match
+    const exactGroups = SYNONYM_GROUPS.filter((group) =>
+      group.some((term) => normalizePhonetic(term) === norm)
+    );
+
+    const matchedGroups =
+      exactGroups.length > 0
+        ? exactGroups
+        : norm.length >= 4
+        ? SYNONYM_GROUPS.filter((group) =>
+            group.some((term) => {
+              const tn = normalizePhonetic(term);
+              const ts = stripSchwa(tn);
+              return (
+                (tn.startsWith(norm) && norm.length >= Math.ceil(tn.length * 0.55)) ||
+                (schwa.length >= 3 && ts.startsWith(schwa) && schwa.length >= Math.ceil(ts.length * 0.6))
+              );
+            })
+          )
+        : [];
+
+    for (const group of matchedGroups) {
+      for (const term of group) {
         const tn = normalizePhonetic(term);
-        const ts = stripSchwa(tn);
-        return (
-          tn.startsWith(norm) ||
-          norm.startsWith(tn) ||
-          (schwa.length >= 3 && (ts.startsWith(schwa) || tn.includes(norm)))
-        );
-      });
-      if (hit) {
-        for (const term of group) {
-          expanded.add(term.toLowerCase());
-          expanded.add(normalizePhonetic(term));
-        }
+        if (tn) expanded.add(tn);
+        const rawLow = term.toLowerCase();
+        if (rawLow) expanded.add(rawLow);
       }
     }
   }
@@ -343,8 +343,10 @@ function expandToken(token: string): string[] {
 export interface IndexedSearchEntry extends SearchableEntry {
   _rawLower: string;
   _titleNorm: string;
+  _titleWords: string[];
   _titleSchwa: string;
   _fullNorm: string;
+  _fullWords: string[];
   _fullSchwa: string;
 }
 
@@ -358,18 +360,30 @@ export function buildSearchIndex(entries: SearchableEntry[]): IndexedSearchEntry
       ...entry,
       _rawLower: fullCombined.toLowerCase(),
       _titleNorm: titleNorm,
+      _titleWords: titleNorm.split(" ").filter(Boolean),
       _titleSchwa: stripSchwa(titleNorm),
       _fullNorm: fullNorm,
+      _fullWords: fullNorm.split(" ").filter(Boolean),
       _fullSchwa: stripSchwa(fullNorm),
     };
   });
+}
+
+function matchesVariantAtWordBoundary(words: string[], rawLower: string, variant: string): boolean {
+  if (/[^\x00-\x7F]/.test(variant)) {
+    // Devanagari variant: split on non-letters/whitespace or match direct word prefix
+    return rawLower
+      .split(/[\s,।॥'"()?!:/\\-]+/)
+      .some((w) => (variant.length >= 4 ? w.startsWith(variant) : w === variant));
+  }
+  return words.some((w) => (variant.length >= 5 ? w.startsWith(variant) : w === variant));
 }
 
 /**
  * Scores and filters indexed entries for a live user query.
  * Every whitespace-separated token in the query must match (AND semantics),
  * while each token matches across Hindi, English, phonetic spelling, schwa-folded text,
- * and spiritual synonyms.
+ * and spiritual synonyms without cross-contaminating unrelated deities/saints.
  */
 export function searchSpiritualEntries(
   index: IndexedSearchEntry[],
@@ -391,6 +405,7 @@ export function searchSpiritualEntries(
   for (const entry of index) {
     let totalScore = 0;
     let allTokensMatched = true;
+    const titleLower = `${entry.titleHi} ${entry.titleEn ?? ""} ${entry.badge}`.toLowerCase();
 
     for (const t of expandedPerToken) {
       let tokenScore = 0;
@@ -399,23 +414,33 @@ export function searchSpiritualEntries(
       if (
         entry.titleHi.toLowerCase().includes(t.raw) ||
         (entry.titleEn && entry.titleEn.toLowerCase().includes(t.raw)) ||
-        entry._titleNorm.includes(t.norm)
+        entry._titleWords.some((w) => (t.norm.length >= 4 ? w.startsWith(t.norm) : w === t.norm)) ||
+        (t.norm.length >= 5 && entry._titleNorm.includes(t.norm))
       ) {
         tokenScore = 100;
-      } else if (t.schwa.length >= 3 && entry._titleSchwa.includes(t.schwa)) {
+      } else if (
+        t.schwa.length >= 3 &&
+        entry._titleSchwa.split(" ").some((w) => w.startsWith(t.schwa))
+      ) {
         tokenScore = 85;
-      } else if (entry._rawLower.includes(t.raw) || entry._fullNorm.includes(t.norm)) {
+      } else if (
+        entry._fullWords.some((w) => (t.norm.length >= 4 ? w.startsWith(t.norm) : w === t.norm)) ||
+        (t.norm.length >= 6 && (entry._rawLower.includes(t.raw) || entry._fullNorm.includes(t.norm)))
+      ) {
         tokenScore = 65;
-      } else if (t.schwa.length >= 3 && entry._fullSchwa.includes(t.schwa)) {
+      } else if (
+        t.schwa.length >= 4 &&
+        entry._fullSchwa.split(" ").some((w) => w.startsWith(t.schwa))
+      ) {
         tokenScore = 55;
       } else {
-        // 2. Synonym / phonetic expansion match
+        // 2. Synonym / phonetic expansion match (word-boundary guarded!)
         for (const v of t.variants) {
-          if (entry._titleNorm.includes(v) || entry.titleHi.toLowerCase().includes(v)) {
+          if (matchesVariantAtWordBoundary(entry._titleWords, titleLower, v)) {
             tokenScore = Math.max(tokenScore, 75);
             break;
           }
-          if (entry._fullNorm.includes(v) || entry._rawLower.includes(v)) {
+          if (matchesVariantAtWordBoundary(entry._fullWords, entry._rawLower, v)) {
             tokenScore = Math.max(tokenScore, 45);
           }
         }
