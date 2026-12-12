@@ -129,6 +129,39 @@ export default async function HomePage() {
   ]);
 
   const devotionalTexts = contents.filter((c) => c.moduleId !== "manohar-prasang");
+  const saintPrasangs = contents.filter((c) => c.moduleId === "manohar-prasang");
+  const featuredPrasang =
+    saintPrasangs.find((c) => c.slug === "dnyaneshwar-pasaydan-prasang") ??
+    saintPrasangs.find((c) => !c.slug.includes("tukaram") && !c.slug.includes("gajanan")) ??
+    saintPrasangs[0];
+
+  const tirthAndSaintCards = [
+    ...temples.slice(0, 2).map((temple) => ({
+      key: `temple-${temple.id}`,
+      href: `/temples/${temple.slug}`,
+      kicker: `${temple.location.city}, ${temple.location.state}`,
+      title: getLocalizedText(temple.name, "hi"),
+      summary: getLocalizedText(temple.summary, "hi"),
+    })),
+    ...saints.slice(0, 1).map((saint) => ({
+      key: `saint-${saint.id}`,
+      href: `/saints/${saint.slug}`,
+      kicker: `संत परंपरा • ${getLocalizedText(saint.era, "hi")}`,
+      title: getLocalizedText(saint.name, "hi"),
+      summary: getLocalizedText(saint.summary, "hi"),
+    })),
+    ...(featuredPrasang
+      ? [
+          {
+            key: `prasang-${featuredPrasang.id}`,
+            href: `/${featuredPrasang.moduleId}/${featuredPrasang.slug}`,
+            kicker: `मनोहर संग्रह • ${featuredPrasang.deity || "संत प्रसंग"}`,
+            title: getLocalizedText(featuredPrasang.title, "hi"),
+            summary: getLocalizedText(featuredPrasang.summary, "hi"),
+          },
+        ]
+      : []),
+  ];
 
   const homeJsonLd = [
     buildFaqJsonLd(HOME_FAQS),
@@ -364,37 +397,20 @@ export default async function HomePage() {
         </div>
 
         <div className="grid gap-3.5 sm:grid-cols-2">
-          {temples.slice(0, 2).map((temple) => (
+          {tirthAndSaintCards.map((card) => (
             <Link
-              key={temple.id}
-              href={`/temples/${temple.slug}`}
+              key={card.key}
+              href={card.href}
               className="rounded-2xl p-5 pothi-card hover:shadow-sm transition-shadow space-y-1.5"
             >
               <p className="text-xs" style={{ color: "var(--accent-brass)" }}>
-                {temple.location.city}, {temple.location.state}
+                {card.kicker}
               </p>
               <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-                {getLocalizedText(temple.name, "hi")}
+                {card.title}
               </h3>
               <p className="text-xs sm:text-sm line-clamp-2" style={{ color: "var(--ink-secondary)" }}>
-                {getLocalizedText(temple.summary, "hi")}
-              </p>
-            </Link>
-          ))}
-          {saints.slice(0, 1).map((saint) => (
-            <Link
-              key={saint.id}
-              href={`/saints/${saint.slug}`}
-              className="rounded-2xl p-5 sandal-surface hover:shadow-sm transition-shadow space-y-1.5 sm:col-span-2"
-            >
-              <p className="text-xs" style={{ color: "var(--accent-kumkum)" }}>
-                मनोहर संग्रह • {getLocalizedText(saint.era, "hi")}
-              </p>
-              <h3 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-                {getLocalizedText(saint.name, "hi")}
-              </h3>
-              <p className="text-xs sm:text-sm" style={{ color: "var(--ink-secondary)" }}>
-                {getLocalizedText(saint.summary, "hi")}
+                {card.summary}
               </p>
             </Link>
           ))}
