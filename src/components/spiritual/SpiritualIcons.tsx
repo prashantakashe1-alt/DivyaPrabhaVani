@@ -294,3 +294,13 @@ export function FacebookIcon({ className = "w-4 h-4", ...props }: SVGProps<SVGSV
     </svg>
   );
 }
+
+/** Official Social — Clean YouTube Emblem */
+export function YouTubeIcon({ className = "w-4 h-4", ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+      <rect x="2" y="4.5" width="20" height="15" rx="4.5" stroke="currentColor" strokeWidth={1.8} />
+      <path d="M10 8.8 15.8 12 10 15.2V8.8Z" fill="currentColor" />
+    </svg>
+  );
+}
