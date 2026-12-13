@@ -498,7 +498,7 @@ function BlockRenderer({
               </span>
             ) : block.media.isAiGenerated ? (
               <span className="px-2 py-0.5 rounded-full border text-[10px]">
-                मूल कलात्मक चित्रण · दिव्य प्रभा वाणी
+                कलात्मक चित्रण · दिव्य प्रभा वाणी
               </span>
             ) : null}
           </figcaption>

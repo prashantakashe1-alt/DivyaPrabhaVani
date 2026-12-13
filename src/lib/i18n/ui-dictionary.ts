@@ -59,7 +59,7 @@ export const UI_DICT = {
     badgeRealPhoto: "वास्तविक छायाचित्र",
     badgeArtistic: "कलात्मक चित्रण",
     captionRealPhoto: "वास्तविक छायाचित्र · दिव्य प्रभा वाणी",
-    captionArtistic: "मूल कलात्मक चित्रण · दिव्य प्रभा वाणी",
+    captionArtistic: "कलात्मक चित्रण · दिव्य प्रभा वाणी",
     savedTitle: "मेरा पाठ-संग्रह",
     savedSub: "आपके डिवाइस पर सुरक्षित — बिना लॉगिन के दैनिक पाठ के लिए तुरंत उपलब्ध।",
     savedEmpty:
@@ -76,7 +76,7 @@ export const UI_DICT = {
     footerCorrectionOr: "या",
     footerCorrectionNoteSuffix: "पर अवश्य सूचित करें ताकि हम शीघ्र सुधार कर सकें।",
     footerPublicDomain:
-      "सभी शास्त्रीय मूल पाठ लोक-सुलभ (Public Domain) हैं। हिंदी भावार्थ एवं संकलन मानव-सत्यापित हैं।",
+      "सभी शास्त्रीय मूल पाठ लोक-सुलभ (Public Domain) हैं। हिंदी भावार्थ एवं संकलन संपादित व मानव-सत्यापित हैं।",
     minutesShort: "मिनट",
     languageLabel: "भाषा",
   },
@@ -128,7 +128,7 @@ export const UI_DICT = {
     badgeRealPhoto: "वास्तविक छायाचित्र",
     badgeArtistic: "कलात्मक चित्रण",
     captionRealPhoto: "वास्तविक छायाचित्र · दिव्य प्रभा वाणी",
-    captionArtistic: "मूळ कलात्मक चित्रण · दिव्य प्रभा वाणी",
+    captionArtistic: "कलात्मक चित्रण · दिव्य प्रभा वाणी",
     savedTitle: "माझा पाठ-संग्रह",
     savedSub: "तुमच्या डिव्हाइसवर सुरक्षित — लॉगिनशिवाय दैनिक पाठासाठी लगेच उपलब्ध.",
     savedEmpty:
@@ -145,7 +145,7 @@ export const UI_DICT = {
     footerCorrectionOr: "किंवा",
     footerCorrectionNoteSuffix: "वर अवश्य कळवा, जेणेकरून आम्ही त्वरित सुधारणा करू शकू.",
     footerPublicDomain:
-      "सर्व शास्त्रीय मूळ पाठ लोकसुलभ (Public Domain) आहेत. भावार्थ व संकलन मानव-प्रमाणित आहेत.",
+      "सर्व शास्त्रीय मूळ पाठ लोकसुलभ (Public Domain) आहेत. भावार्थ व संकलन संपादित व मानव-प्रमाणित आहेत.",
     minutesShort: "मिनिटे",
     languageLabel: "भाषा",
   },
@@ -197,7 +197,7 @@ export const UI_DICT = {
     badgeRealPhoto: "Original Photo",
     badgeArtistic: "Illustrative Artwork",
     captionRealPhoto: "Original Photograph · DivyaPrabhaVani",
-    captionArtistic: "Original Illustrative Artwork · DivyaPrabhaVani",
+    captionArtistic: "Artistic Illustration · DivyaPrabhaVani",
     savedTitle: "My Saved Path",
     savedSub: "Stored privately on your device — instant daily access without login.",
     savedEmpty:
