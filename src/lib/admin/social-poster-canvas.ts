@@ -90,7 +90,7 @@ interface ThemePalette {
   qrInk: string;
 }
 
-const THEME_PALETTES: Record<PosterThemeId, ThemePalette> = {
+export const THEME_PALETTES: Record<PosterThemeId, ThemePalette> = {
   "pothi-cream": {
     bgCenter: "#FFFDF9",
     bgMid: "#FAF6EE",
@@ -196,10 +196,10 @@ export function canvasToBlob(
   });
 }
 
-const FONT_SERIF = '"Tiro Devanagari Hindi", "Kokila", Georgia, serif';
-const FONT_SANS = '"Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif';
+export const FONT_SERIF = '"Tiro Devanagari Hindi", "Kokila", Georgia, serif';
+export const FONT_SANS = '"Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif';
 
-function drawRoundedRect(
+export function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -220,7 +220,7 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function wrapTextLines(
+export function wrapTextLines(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
@@ -262,7 +262,7 @@ function wrapTextLines(
 }
 
 /** Draws the official DivyaPrabhaVani Kumkum-Gold Om + Diya Medallion directly on Canvas */
-function drawBrandMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
+export function drawBrandMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
   ctx.save();
   // Outer Kumkum circle
   const grad = ctx.createRadialGradient(cx, cy - radius * 0.1, radius * 0.1, cx, cy, radius);
@@ -296,7 +296,7 @@ function drawBrandMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: numbe
 }
 
 /** Draws crisp matching vector section badge icon on Canvas */
-function drawSectionSymbol(
+export function drawSectionSymbol(
   ctx: CanvasRenderingContext2D,
   kind: PosterSectionKind,
   cx: number,
@@ -373,7 +373,7 @@ function drawSectionSymbol(
   ctx.restore();
 }
 
-async function loadImageSafe(url: string): Promise<{ img: HTMLImageElement | null; corsBlocked: boolean }> {
+export async function loadImageSafe(url: string): Promise<{ img: HTMLImageElement | null; corsBlocked: boolean }> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";

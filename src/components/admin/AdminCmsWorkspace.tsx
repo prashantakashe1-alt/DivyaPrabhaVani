@@ -25,6 +25,7 @@ import {
   Lock,
   ShieldAlert,
   Sparkles,
+  Film,
 } from "lucide-react";
 import { getFirebaseAuth } from "@/lib/firebase/client";
 import { AdminProfileMenu } from "@/components/admin/AdminProfileMenu";
@@ -542,6 +543,19 @@ export function AdminCmsWorkspace({
           >
             <Sparkles className="w-3.5 h-3.5" />
             सोशल मीडिया स्टूडियो
+          </Link>
+
+          <Link
+            href="/admin/video-studio"
+            className="px-3 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-colors hover:opacity-90"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--accent-gold)",
+              color: "var(--accent-kumkum)",
+            }}
+          >
+            <Film className="w-3.5 h-3.5" />
+            शॉर्ट वीडियो स्टूडियो
           </Link>
 
           <AdminProfileMenu

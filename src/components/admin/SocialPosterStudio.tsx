@@ -21,6 +21,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  Film,
   Link2,
   Lock,
   Palette,
@@ -816,6 +817,18 @@ export function SocialPosterStudio() {
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>CMS (/admin)</span>
+              </Link>
+              <Link
+                href="/admin/video-studio"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-medium"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--accent-gold)",
+                  color: "var(--accent-kumkum)",
+                }}
+              >
+                <Film className="w-3.5 h-3.5" />
+                <span>शॉर्ट वीडियो स्टूडियो</span>
               </Link>
               <span
                 className="text-[11px] font-medium px-2.5 py-0.5 rounded-full"
