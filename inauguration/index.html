@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="mr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>दिव्य प्रभा वाणी — शुभारंभ सोहळा</title>
+<style>
+  :root{color-scheme:light;--paper:#faf6ee;--red:#8e281b;--gold:#b28228;--ink:#352319;--line:#d5b876;font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:#efe2ca;color:var(--ink)}
+  button,a{font:inherit}
+  button,.action{cursor:pointer;border:1px solid currentColor;border-radius:999px;padding:.55em 1.2em;background:transparent;color:inherit;text-decoration:none;display:inline-block}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b28228;outline-offset:3px}
+  .primary{background:var(--red);border-color:var(--red);color:#fff8ec;font-size:clamp(1rem,2vw,1.65rem);font-weight:700}
+  .controls{z-index:3;display:flex;gap:.35rem;flex-wrap:wrap;justify-content:end;width:100%;font-size:clamp(.72rem,1.6dvh,1.15rem)}
+  .stage{min-height:100dvh;display:grid;place-items:center;text-align:center;padding:3.8rem 1.25rem 1.4rem;position:relative;isolation:isolate;overflow:hidden}
+  .stage::before{content:"";position:absolute;inset:.65rem;border:1px solid var(--line);outline:1px solid var(--line);outline-offset:4px;pointer-events:none;z-index:1}
+  .welcome{height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);padding:clamp(.75rem,2.2dvh,1.8rem) clamp(1rem,3vw,3rem);background:radial-gradient(ellipse at 50% 0%,#ffedc6 0%,transparent 61%),linear-gradient(130deg,#f2e3ca,var(--paper) 47%,#edd9b7)}
+  .content{width:min(100%,104rem);position:relative;z-index:2}
+  .welcome .content{height:100%;min-height:0;display:grid;grid-template-rows:repeat(5,auto) minmax(0,1fr) auto;justify-items:center;gap:clamp(.2rem,.8dvh,.7rem)}
+  .om{font-size:1em;color:var(--red)}
+  .invocation{color:var(--red);font-size:clamp(1.05rem,2.5vw,2.15rem);margin:0 0 .35rem;font-weight:700}
+  .invocations{display:flex;justify-content:center;flex-wrap:wrap;gap:.1em .65em;font-size:clamp(.68rem,min(2.1vw,4dvh),2.15rem)}
+  h1,h2,p{margin:0}
+  h1,h2{font-family:"Tiro Devanagari Hindi","Nirmala UI",serif;line-height:1.26}
+  h1{display:flex;align-items:center;justify-content:center;gap:clamp(.35rem,2vw,2rem);color:var(--red);font-size:clamp(1.45rem,5.7vw,6.4rem)}
+  .latin{border-inline-start:1px solid var(--line);padding-inline-start:clamp(.35rem,2vw,2rem);font-family:Georgia,serif;font-size:.58em;letter-spacing:.015em;color:#77551e;white-space:nowrap}
+  .headline{font-size:clamp(1.2rem,3vw,3rem);margin-top:.3rem}
+  .honor{margin:.65rem 0 .55rem;font-size:clamp(.95rem,1.8vw,1.7rem);color:#6d441f}
+  .portraits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(.35rem,1.6vw,1.6rem);width:min(76rem,94%);min-height:0;padding-bottom:.35rem}
+  figure{margin:0;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .photo{display:grid;place-items:center;overflow:hidden;border-radius:45% 45% 1rem 1rem / 22% 22% 1rem 1rem;background:radial-gradient(ellipse at 50% 15%,#fdf6e5,#dec396);border:3px double var(--gold);color:#815d29;font-size:clamp(.8rem,3vw,2.5rem)}
+  .photo{position:relative}
+  .photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+  figcaption{padding-top:.35rem;line-height:1.38}
+  .person{display:block;font-weight:700;font-size:clamp(.95rem,1.8vw,1.65rem);overflow-wrap:anywhere}
+  .role{font-size:clamp(.75rem,1.2vw,1.15rem)}
+  .site{display:block;font-family:Georgia,serif;margin-top:.2rem;color:var(--red);font-size:clamp(1.15rem,min(3vw,4.5dvh),2.8rem);font-weight:700}
+  .ceremony{background:radial-gradient(ellipse at 50% 60%,#6b331b,#25130f 68%);color:#fff0cc}
+  .ceremony .content{width:min(70rem,100%)}
+  .ceremony h2{font-size:clamp(2.2rem,6vw,6.25rem)}
+  .opening{margin-top:.4rem;font-size:clamp(.95rem,min(2.5vw,4dvh),2.15rem);color:#f6cb80}
+  .opening-count{display:block;font-size:clamp(1.8rem,6dvh,4.5rem);line-height:1.15;font-weight:700;color:#f6cb80;font-variant-numeric:tabular-nums}
+  .count{display:block;font-size:clamp(4rem,13vh,10rem);line-height:1.1;font-weight:bold;font-variant-numeric:tabular-nums}
+  .lamp{position:relative;width:clamp(9rem,31vw,24rem);height:clamp(8rem,24vh,18rem);margin:.75rem auto}
+  .lamp::before{content:"";position:absolute;inset:-20% -20% 4%;background:radial-gradient(ellipse at center,#ffc26988,transparent 65%);opacity:0;transition:opacity 1.5s}
+  .lamp.lit::before{opacity:1}
+  .bowl{position:absolute;bottom:0;left:0;width:100%;height:36%;border-radius:5% 5% 54% 54% / 10% 10% 100% 100%;border-top:5px solid #ffc66e;background:linear-gradient(#bc662a,#713019);box-shadow:inset 0 -8px #602713,0 12px 24px #1e100c}
+  .wick{position:absolute;left:48%;bottom:35%;width:4%;height:8%;border-radius:50%;background:#42271b}
+  .flame{position:absolute;bottom:37%;left:39%;width:22%;height:49%;background:radial-gradient(ellipse at 50% 72%,#fffad8 10%,#ffca58 48%,#f87512 77%);border-radius:75% 25% 65% 35% / 76% 42% 58% 24%;opacity:0;transform:rotate(-25deg) scale(.15);transform-origin:bottom;filter:drop-shadow(0 0 22px #ffb536)}
+  .lit .flame{opacity:1;animation:ignite .65s ease-out both,flicker 1.8s .65s ease-in-out infinite alternate}
+  .flame.side{width:15%;height:35%}
+  .flame.left{left:18%}
+  .flame.right{left:68%}
+  .lit .flame.side{animation-delay:.35s,1s}
+  @keyframes ignite{to{transform:rotate(-25deg) scale(1)}}
+  @keyframes flicker{from{transform:rotate(-25deg) scale(1)}to{transform:rotate(-22deg) scale(.94,1.08)}}
+  .petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .petal{position:absolute;top:-2rem;left:var(--left);width:1.05rem;height:1.55rem;border-radius:65% 35% 65% 35%;background:var(--color);animation:fall var(--duration) var(--delay) linear both}
+  @keyframes fall{to{transform:translate(var(--drift),110vh) rotate(635deg);opacity:.32}}
+  .extras{margin-top:1rem;display:flex;justify-content:center;align-items:center;gap:.55rem;flex-wrap:wrap}
+  .blessings{min-height:1.55em;font-size:clamp(.92rem,1.65vw,1.45rem);margin-top:.6rem}
+  dialog{border:1px solid var(--gold);border-radius:1rem;background:var(--paper);color:var(--ink);width:min(42rem,95%);max-height:90vh;padding:1.35rem}
+  dialog::backdrop{background:#23140dcc}
+  .settings{display:grid;gap:.7rem;margin:1rem 0}
+  label{display:block}
+  input[type=text]{width:100%;padding:.45rem;font:inherit}
+  input[type=file]{width:100%}
+  .settings fieldset{border:1px solid #ddcaa7;border-radius:.4rem}
+  .file-row{display:flex;align-items:center;gap:.35rem}
+  .file-row button{flex:none;font-size:.8rem}
+  [hidden]{display:none!important}
+  @media(max-width:600px) and (orientation:portrait){.portraits{grid-template-columns:repeat(2,minmax(0,1fr));max-width:26rem}.controls{justify-content:center}}
+  @media(max-height:640px){.welcome .invocation,.welcome .honor,.welcome .headline,.welcome .site{margin:0}.welcome h1{font-size:clamp(1.15rem,min(5.7vw,9dvh),5rem)}.welcome .headline{font-size:clamp(.9rem,4.5dvh,2rem)}.welcome .honor{font-size:clamp(.72rem,3.3dvh,1.35rem)}.welcome .primary{font-size:clamp(.75rem,3.5dvh,1.3rem);padding:.35em 1em}.welcome figcaption{padding-top:.15rem}.welcome .person{font-size:clamp(.78rem,3.2dvh,1.2rem)}}
+  @media(prefers-reduced-motion:reduce){.petals{display:none}.lit .flame{animation:none;transform:rotate(-25deg) scale(1)}}
+</style>
+<main>
+  <section class="stage welcome" id="welcome">
+    <div class="controls">
+      <button id="configure">नावे व छायाचित्रे</button>
+      <button id="fullscreen">पूर्ण स्क्रीन</button>
+    </div>
+    <div class="content">
+      <p class="invocation invocations"><span>॥ श्री गणेशाय नमः ॥</span><span>॥ जय श्रीराम ॥</span><span>॥ श्री हनुमानजी प्रसन्न ॥</span></p>
+      <h1><span><span class="om" aria-hidden="true">ॐ</span> दिव्य प्रभा वाणी</span><span class="latin" lang="en">DivyaPrabhaVani</span></h1>
+      <span class="site" lang="en">www.divyaprabhavani.com</span>
+      <h2 class="headline">या संकेतस्थळाचा शुभारंभ सोहळा</h2>
+      <p class="honor">ईश्वराच्या कृपेने, आई-बाबांच्या शुभहस्ते व <strong>वडीलधाऱ्यांच्या</strong> आशीर्वादाने</p>
+      <div id="portraits" class="portraits"></div>
+      <button class="primary" id="launch">॥ शुभारंभ करा ॥</button>
+    </div>
+  </section>
+  <section class="stage ceremony" id="ceremony" hidden>
+    <div class="petals" id="petals" aria-hidden="true"></div>
+    <div class="content">
+      <p class="invocation invocations" style="color:#f6cb80"><span>॥ श्री गणेशाय नमः ॥</span><span aria-hidden="true">·</span><span>॥ जय श्रीराम ॥</span><span aria-hidden="true">·</span><span>॥ श्री हनुमानजी प्रसन्न ॥</span></p>
+      <h2 id="announcement" tabindex="-1">दीपप्रज्वलन</h2>
+      <p class="opening" id="opening" role="status" hidden><strong lang="en">www.divyaprabhavani.com</strong> हे संकेतस्थळ उघडत आहे…</p>
+      <output class="opening-count" id="opening-count" aria-label="संकेतस्थळ उघडण्यास उरलेले सेकंद" aria-live="off" hidden></output>
+      <output class="count" id="count" aria-live="off"></output>
+      <div class="lamp" id="lamp" aria-hidden="true"><div class="wick"></div><div class="flame side left"></div><div class="flame"></div><div class="flame side right"></div><div class="bowl"></div></div>
+      <p class="blessings" id="blessings"></p>
+    </div>
+  </section>
+</main>
+<dialog id="editor">
+  <h2>सोहळ्याची तयारी</h2>
+  <p>नावे लिहा आणि चार छायाचित्रे निवडा. छायाचित्रे या पानातून अपलोड होत नाहीत.</p>
+  <div class="settings" id="settings"></div>
+  <label><input type="checkbox" id="auto" checked> दीपप्रज्वलनानंतर संकेतस्थळ आपोआप उघडा</label>
+  <div class="extras">
+    <a class="action" href="https://www.youtube.com/watch?v=6s0Ay9IGNww" target="_blank" rel="noopener noreferrer">संदर्भ व्हिडिओ · YouTube</a>
+    <button id="done">तयार</button>
+  </div>
+  <p id="storage-message" role="status"></p>
+</dialog>
+<script>
+  const byId = (id) => document.getElementById(id);
+  const roles = ["आई", "बाबा", "आई", "बाबा"];
+  const numerals = "०१२३४५६७८९";
+  const storageKey = "divyaprabhavani-inauguration";
+  const marathiNames = [
+    "सौ. प्रभा आकाशे",
+    "श्री. मनोहरआप्पा आकाशे",
+    "सौ. संध्या बाजारे",
+    "श्री. अरुणराव बाजारे",
+  ];
+  const englishNames = ["Prabha Akashe", "Manoharappa Akashe", "Sandhya Bajare", "Arunrao Bajare"];
+  const people = marathiNames.map((name) => ({name, photo: ""}));
+  let autoOpen = true;
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (saved) {
+      autoOpen = saved.autoOpen !== false;
+      people.forEach((person, index) => {
+        const previous = saved.people?.[index];
+        if (!previous) return;
+        if (typeof previous.photo === "string") person.photo = previous.photo;
+        const name = typeof previous.name === "string" ? previous.name.trim().replace("मनोहरप्पा", "मनोहरआप्पा") : "";
+        const plainName = name.replace(/^(?:sau|shree|shri)\.?\s+/i, "");
+        if (name && plainName.toLowerCase() !== englishNames[index].toLowerCase()) person.name = name;
+      });
+    }
+  } catch { /* The demo also works without browser storage. */ }
+
+  const editor = byId("editor");
+  const welcome = byId("welcome");
+  const ceremony = byId("ceremony");
+  const count = byId("count");
+  const announcement = byId("announcement");
+  const lamp = byId("lamp");
+  const petals = byId("petals");
+  const homepage = "https://divyaprabhavani.com/";
+  const countdownSeconds = 5;
+  const glowDuration = 1500;
+  const openingSeconds = 12;
+  let remaining = 0;
+  byId("auto").checked = autoOpen;
+
+  function renderPortraits() {
+    byId("portraits").replaceChildren(...people.map((person, index) => {
+      const figure = document.createElement("figure");
+      const frame = document.createElement("div");
+      frame.className = "photo";
+      if (person.photo) {
+        const image = document.createElement("img");
+        image.src = person.photo;
+        image.alt = person.name || roles[index];
+        frame.append(image);
+      } else {
+        frame.textContent = roles[index];
+      }
+      const caption = document.createElement("figcaption");
+      const name = document.createElement("span");
+      name.className = "person";
+      name.textContent = person.name || roles[index];
+      caption.append(name);
+      if (person.name) {
+        const role = document.createElement("span");
+        role.className = "role";
+        role.textContent = roles[index];
+        caption.append(role);
+      }
+      figure.append(frame, caption);
+      return figure;
+    }));
+  }
+
+  function save() {
+    renderPortraits();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({people, autoOpen}));
+      byId("storage-message").textContent = "";
+    } catch {
+      byId("storage-message").textContent = "नावे व छायाचित्रे या उघड्या पानात उपलब्ध आहेत. पान बंद केल्यावर ती पुन्हा निवडावी लागू शकतात.";
+    }
+  }
+
+  async function preparePhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const scale = Math.min(1, 900 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#faf6ee";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.82);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  for (const [index, person] of people.entries()) {
+    const field = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = (index < 2 ? "पहिली जोडी · " : "दुसरी जोडी · ") + roles[index];
+    const name = document.createElement("input");
+    name.type = "text";
+    name.maxLength = 60;
+    name.placeholder = "पूर्ण नाव";
+    name.setAttribute("aria-label", legend.textContent + " — नाव");
+    name.value = person.name;
+    name.oninput = () => { person.name = name.value.trim(); save(); };
+    const row = document.createElement("div");
+    row.className = "file-row";
+    const photo = document.createElement("input");
+    photo.type = "file";
+    photo.accept = "image/*";
+    photo.setAttribute("aria-label", legend.textContent + " — छायाचित्र");
+    const remove = document.createElement("button");
+    remove.textContent = "काढा";
+    remove.hidden = !person.photo;
+    let photoRequest = 0;
+    photo.onchange = async () => {
+      if (!photo.files[0]) return;
+      const request = ++photoRequest;
+      try {
+        const prepared = await preparePhoto(photo.files[0]);
+        if (request !== photoRequest) return;
+        person.photo = prepared;
+        remove.hidden = false;
+        save();
+      } catch {
+        byId("storage-message").textContent = "हे छायाचित्र उघडता आले नाही. JPG, PNG किंवा WebP वापरा.";
+      }
+    };
+    remove.onclick = () => {
+      photoRequest++;
+      person.photo = "";
+      photo.value = "";
+      remove.hidden = true;
+      save();
+    };
+    row.append(photo, remove);
+    field.append(legend, name, row);
+    byId("settings").append(field);
+  }
+  renderPortraits();
+
+  function shower() {
+    const colors = ["#f4a73d", "#e25d47", "#f0c578", "#cc6b6f"];
+    petals.replaceChildren(...Array.from({length: 45}, (_, index) => {
+      const petal = document.createElement("i");
+      petal.className = "petal";
+      petal.style.setProperty("--left", Math.random() * 100 + "%");
+      petal.style.setProperty("--delay", Math.random() * 4 + "s");
+      petal.style.setProperty("--duration", 3.5 + Math.random() * 3 + "s");
+      petal.style.setProperty("--drift", Math.random() * 14 - 7 + "vw");
+      petal.style.setProperty("--color", colors[index % colors.length]);
+      return petal;
+    }));
+  }
+
+  function finish() {
+    count.hidden = true;
+    announcement.textContent = "॥ शुभारंभ झाला ॥";
+    byId("opening").hidden = !autoOpen;
+    const names = people.map((person, index) => person.name || marathiNames[index]);
+    byId("blessings").textContent = "ईश्वराच्या कृपेने, " + names.join(" • ") + " आणि सर्व वडीलधाऱ्यांच्या आशीर्वादाने";
+    lamp.classList.add("lit");
+    shower();
+    if (autoOpen) setTimeout(startOpeningCountdown, glowDuration);
+  }
+
+  function startOpeningCountdown() {
+    const display = byId("opening-count");
+    const end = Date.now() + openingSeconds * 1000;
+    const render = () => {
+      const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      display.textContent = String(seconds).replace(/[0-9]/g, (digit) => numerals[Number(digit)]);
+    };
+    render();
+    display.hidden = false;
+    const timer = setInterval(render, 100);
+    setTimeout(() => {
+      clearInterval(timer);
+      location.assign(homepage);
+    }, openingSeconds * 1000);
+  }
+
+  function start() {
+    welcome.hidden = true;
+    ceremony.hidden = false;
+    announcement.textContent = "दीपप्रज्वलन";
+    announcement.focus();
+    lamp.classList.remove("lit");
+    count.hidden = false;
+    remaining = countdownSeconds;
+    count.textContent = numerals[remaining];
+    byId("blessings").textContent = "भक्तीचा स्वर, ज्ञानाचा प्रकाश";
+    const countdownTimer = setInterval(() => {
+      remaining--;
+      if (remaining > 0) count.textContent = numerals[remaining];
+      else {
+        clearInterval(countdownTimer);
+        finish();
+      }
+    }, 1000);
+  }
+
+  byId("launch").onclick = start;
+  byId("configure").onclick = () => editor.showModal();
+  byId("done").onclick = () => editor.close();
+  byId("auto").onchange = (event) => { autoOpen = event.target.checked; save(); };
+  byId("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { byId("fullscreen").textContent = "पूर्ण स्क्रीन (F11)"; }
+  };
+</script>
+</html>
