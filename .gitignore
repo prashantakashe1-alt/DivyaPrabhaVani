@@ -3,26 +3,32 @@ node_modules/
 .pnp
 .pnp.*
 
-# Next.js
+# Next.js & Test Coverage
 .next/
 out/
 build/
+coverage/
 next-env.d.ts
 *.tsbuildinfo
 
 # Environment & Secrets (NEVER commit credentials!)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.secret.local
+.secret.local
+functions/.runtimeconfig.json
 service-account*.json
 firebase-adminsdk*.json
+*-key.json
+*.pem
 
-# Firebase local cache & exports
+# Firebase local cache, logs & exports
 .firebase/
 functions/lib/
-firebase-debug.log
-firestore-debug.log
-ui-debug.log
+firebase-export-*/
+*.log
+*-debug.log*
 backups/
 
 # OS & Editor
@@ -32,7 +38,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local planning notes folder
-data for website_8.12.26/
-supporting data/
+# Local documents
 *.docx
