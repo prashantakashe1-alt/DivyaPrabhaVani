@@ -149,6 +149,37 @@ export async function uploadPosterImagesToStorage(
   }
 }
 
+export async function uploadMultiPageSetToStorage(
+  setSlug: string,
+  pageBlobs: Array<{ pageNumber: number; blob: Blob }>
+): Promise<{ urls: Array<{ pageNumber: number; url: string }>; error?: string }> {
+  try {
+    const storage = getFirebaseStorage();
+    if (!storage) {
+      return { urls: [], error: "Firebase Storage उपलब्ध नहीं है।" };
+    }
+    const cleanSlug = setSlug.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80) || "pothi-set";
+    const stamp = Date.now().toString(36);
+    const urls: Array<{ pageNumber: number; url: string }> = [];
+
+    for (const item of pageBlobs) {
+      const pageRef = ref(
+        storage,
+        `media/social-pothi-pages/${cleanSlug}-${stamp}/page-${item.pageNumber}.png`
+      );
+      await uploadBytes(pageRef, item.blob, { contentType: "image/png" });
+      const url = await getDownloadURL(pageRef);
+      urls.push({ pageNumber: item.pageNumber, url });
+    }
+    return { urls };
+  } catch (err) {
+    return {
+      urls: [],
+      error: err instanceof Error ? err.message : "Storage अपलोड विफल रहा।",
+    };
+  }
+}
+
 export async function listSocialPosters(): Promise<SocialPosterRecord[]> {
   const local = readLocalCache();
   try {

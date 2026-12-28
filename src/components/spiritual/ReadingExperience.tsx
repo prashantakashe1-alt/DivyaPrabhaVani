@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import {
   Bookmark,
   BookmarkCheck,
+  Download,
+  MessageCircle,
   Share2,
   Type,
   Play,
@@ -21,6 +23,7 @@ import {
 import { resolveMediaUrl } from "@/lib/firebase/media";
 import { isSafeHttpUrl } from "@/lib/security/sanitize";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
+import { KavachMandalaOverlay } from "@/components/spiritual/KavachMandalaOverlay";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export interface SavedBookmark {
@@ -43,6 +46,8 @@ export function ReadingExperience({
   const { locale, t } = useLanguage();
   const [fontSize, setFontSize] = useState<number>(30);
   const [showMeaning, setShowMeaning] = useState<boolean>(false);
+  const [pdfProgress, setPdfProgress] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
   const [autoScroll, setAutoScroll] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [copiedNotice, setCopiedNotice] = useState<boolean>(false);
@@ -116,6 +121,65 @@ export function ReadingExperience({
     }
   };
 
+  const handleWhatsAppShare = () => {
+    const shareUrl =
+      typeof window !== "undefined"
+        ? window.location.href
+        : `https://divyaprabhavani.com/${item.moduleId}/${item.slug}`;
+    const firstVerse = item.blocks.find((b) => b.type === "verse_block");
+    const snippet =
+      firstVerse && firstVerse.type === "verse_block"
+        ? firstVerse.originalText.split("\n").slice(0, 2).join("\n")
+        : "";
+    const msg = [
+      `🙏 *${title}*`,
+      snippet ? `\n${snippet}` : "",
+      `\n📖 संपूर्ण शुद्ध पाठ, भावार्थ एवं निःशुल्क A4 PDF पढ़ें:\n🌐 ${shareUrl}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    if (typeof window !== "undefined") {
+      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+      w.gtag?.("event", "whatsapp_share", {
+        content_slug: item.slug,
+        content_module: item.moduleId,
+      });
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const canDownloadPdf =
+    !isPreview &&
+    ["mantra", "aarti", "chalisa", "stotra"].includes(item.moduleId);
+
+  const handleDownloadPdf = async () => {
+    if (pdfProgress) return;
+    setPdfError(null);
+    setPdfProgress("PDF...");
+    try {
+      const { generateAndDownloadPothiPdf } = await import("@/lib/pdf/pothi-pdf-generator");
+      await generateAndDownloadPothiPdf({
+        item,
+        includeMeaning: showMeaning,
+        locale,
+        onProgress: (cur, tot) => setPdfProgress(`${cur}/${tot}`),
+      });
+      if (typeof window !== "undefined") {
+        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+        w.gtag?.("event", "pdf_download", {
+          content_slug: item.slug,
+          content_module: item.moduleId,
+          with_meaning: showMeaning,
+        });
+      }
+    } catch {
+      setPdfError("PDF तैयार करने में त्रुटि आई — कृपया पुनः प्रयास करें।");
+    } finally {
+      setPdfProgress(null);
+    }
+  };
+
   return (
     <article className="max-w-3xl mx-auto px-4 py-6">
       {isPreview && (
@@ -170,12 +234,9 @@ export function ReadingExperience({
             <img
               src={heroUrl}
               alt={getLocalizedText(item.heroImage.alt, "hi")}
-              className={
-                item.heroImage.isRealPhoto
-                  ? "w-auto max-w-full max-h-[520px] object-contain block mx-auto"
-                  : "w-full max-h-80 object-cover block"
-              }
+              className="w-auto max-w-full max-h-[580px] object-contain block mx-auto"
             />
+            <KavachMandalaOverlay slug={item.slug} />
             {(item.heroImage.isRealPhoto || item.heroImage.isAiGenerated) && (
               <span
                 className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide pointer-events-none select-none backdrop-blur-sm"
@@ -303,6 +364,22 @@ export function ReadingExperience({
 
           <button
             type="button"
+            onClick={handleWhatsAppShare}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer"
+            style={{
+              borderColor: "#16A34A",
+              backgroundColor: "var(--bg-surface)",
+              color: "#15803D",
+            }}
+            title="WhatsApp पर साझा करें"
+            aria-label="WhatsApp पर साझा करें"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">WhatsApp</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleShare}
             className="p-1.5 rounded-full border cursor-pointer"
             style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
@@ -311,8 +388,37 @@ export function ReadingExperience({
           >
             <Share2 className="w-4 h-4" />
           </button>
+
+          {canDownloadPdf && (
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={Boolean(pdfProgress)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer disabled:opacity-60"
+              style={{
+                borderColor: "var(--accent-brass)",
+                backgroundColor: "var(--bg-surface)",
+                color: "var(--accent-kumkum)",
+              }}
+              title={
+                showMeaning
+                  ? "A4 पोथी PDF डाउनलोड करें (भावार्थ सहित)"
+                  : "A4 पोथी PDF डाउनलोड करें (शुद्ध पाठ)"
+              }
+              aria-label="A4 पोथी PDF डाउनलोड करें"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{pdfProgress ? `PDF ${pdfProgress}` : "PDF"}</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {pdfError && (
+        <p className="text-center text-xs mb-4" style={{ color: "var(--accent-kumkum)" }}>
+          {pdfError}
+        </p>
+      )}
 
       {copiedNotice && (
         <p className="text-center text-xs mb-4" style={{ color: "var(--accent-kumkum)" }}>

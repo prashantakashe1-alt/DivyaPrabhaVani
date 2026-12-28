@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, ExternalLink, Calendar, Landmark, BookOpen, Sparkles } from "lucide-react";
-import { getTempleBySlug } from "@/lib/data/repository";
+import { getPublishedContents, getTempleBySlug } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 import { isSafeHttpUrl, safeJsonLd } from "@/lib/security/sanitize";
@@ -10,7 +10,13 @@ import {
   SITE_NAME_FULL,
   absoluteUrl,
   buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
 } from "@/lib/seo/site-config";
+import {
+  buildBilingualTempleMetadata,
+  buildTempleFaqs,
+  selectRelatedContentsForTemple,
+} from "@/lib/seo/content-seo-helpers";
 
 import { STARTER_TEMPLES } from "@/lib/seed/starter-data";
 
@@ -28,16 +34,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const temple = await getTempleBySlug(slug);
   if (!temple) return {};
-  const title =
-    getLocalizedText(temple.seo?.metaTitle, "hi") || getLocalizedText(temple.name, "hi");
-  const description =
-    getLocalizedText(temple.seo?.metaDescription, "hi") ||
-    getLocalizedText(temple.summary, "hi");
+  const { title, description, keywords } = buildBilingualTempleMetadata(temple);
   const canonicalPath = `/temples/${slug}`;
+  const rawHero = temple.heroImage?.externalUrl || temple.heroImage?.publicPath;
+  const ogImage = rawHero
+    ? rawHero.startsWith("http")
+      ? rawHero
+      : absoluteUrl(rawHero)
+    : absoluteUrl("/images/deities/home-tirthprabha-banner.jpg");
   return {
     title,
     description,
-    keywords: temple.seo?.keywords,
+    keywords,
     alternates: { canonical: canonicalPath },
     openGraph: {
       title,
@@ -46,11 +54,20 @@ export async function generateMetadata({
       type: "article",
       locale: "hi_IN",
       siteName: SITE_NAME_FULL,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 675,
+          alt: getLocalizedText(temple.name, "hi"),
+        },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
   };
 }
@@ -67,6 +84,8 @@ export default async function TempleDetailPage({
   const name = getLocalizedText(temple.name, "hi");
   const canonicalPath = `/temples/${temple.slug}`;
   const heroPhotoUrl = temple.heroImage?.externalUrl || temple.heroImage?.publicPath;
+  const templeFaqs = buildTempleFaqs(temple);
+  const relatedTexts = selectRelatedContentsForTemple(temple, await getPublishedContents(), 4);
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -90,6 +109,7 @@ export default async function TempleDetailPage({
       { name: "तीर्थप्रभा", path: "/temples" },
       { name, path: canonicalPath },
     ]),
+    ...(templeFaqs.length > 0 ? [buildFaqJsonLd(templeFaqs)] : []),
   ];
 
   return (
@@ -263,6 +283,64 @@ export default async function TempleDetailPage({
                 <span>Google Maps पर देखें</span>
               </a>
             )}
+          </div>
+        </section>
+      )}
+
+      {/* Temple FAQs (Powers FAQPage Rich Results) */}
+      {templeFaqs.length > 0 && (
+        <section className="space-y-3" aria-label="मंदिर संबंधी सामान्य प्रश्न">
+          <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+            दर्शन एवं यात्रा संबंधी सामान्य प्रश्न (FAQ)
+          </h2>
+          <div className="space-y-2.5">
+            {templeFaqs.map((faq, i) => (
+              <details key={i} open={i === 0} className="rounded-2xl px-4 py-3 pothi-card">
+                <summary
+                  className="font-semibold text-sm cursor-pointer list-none flex items-center justify-between gap-2"
+                  style={{ color: "var(--ink-primary)" }}
+                >
+                  <span>{faq.question}</span>
+                  <span className="text-xs shrink-0" style={{ color: "var(--accent-brass)" }}>
+                    ▾
+                  </span>
+                </summary>
+                <p
+                  className="text-xs sm:text-sm leading-relaxed mt-2 pt-2 border-t"
+                  style={{ color: "var(--ink-secondary)", borderColor: "var(--border-subtle)" }}
+                >
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Hub & Spoke: Related Aartis / Chalisas / Stotras for this Temple's Deity */}
+      {relatedTexts.length > 0 && (
+        <section className="space-y-3" aria-label="संबंधित आरती व स्तोत्र पाठ">
+          <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+            संबंधित आरती, चालीसा एवं स्तोत्र पाठ
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {relatedTexts.map((rel) => (
+              <Link
+                key={rel.id}
+                href={`/${rel.moduleId}/${rel.slug}`}
+                className="rounded-2xl p-4 pothi-card hover:shadow-sm transition-shadow space-y-1"
+              >
+                <p className="text-[11px]" style={{ color: "var(--accent-brass)" }}>
+                  {rel.deity || rel.moduleId}
+                </p>
+                <h3 className="font-pothi text-lg" style={{ color: "var(--ink-primary)" }}>
+                  {getLocalizedText(rel.title, "hi")}
+                </h3>
+                <p className="text-xs line-clamp-2" style={{ color: "var(--ink-secondary)" }}>
+                  {getLocalizedText(rel.summary, "hi")}
+                </p>
+              </Link>
+            ))}
           </div>
         </section>
       )}

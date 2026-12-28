@@ -1,4 +1,5 @@
 import type { ContentItem } from "@/lib/schemas/spiritual";
+import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 
 const NOW = "2026-12-10T17:00:00.000Z";
 
@@ -26,6 +27,7 @@ export const SUNDARKAND_FULL: ContentItem = {
   summary: {
     hi: "भक्ति, धैर्य, बुद्धि और निर्भय संकल्प का पावन ग्रंथ — श्री हनुमान जी के समुद्र-लांघने, माता सीता के दर्शन, लंका दहन, विभीषण शरणागति और सेतु-निर्माण प्रसंग तक संपूर्ण ६० दोहा-चौपाई पाठ।",
   },
+  heroImage: DEITY_ARTWORKS.hanumanSundarkand,
   readingTimeMin: 35,
   hasSubsections: false,
   blocks: [

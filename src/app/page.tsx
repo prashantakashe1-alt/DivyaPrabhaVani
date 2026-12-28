@@ -17,6 +17,8 @@ import {
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { DailyShlokaHero } from "@/components/spiritual/DailyShlokaHero";
 import { HomeBannerCarousel } from "@/components/spiritual/HomeBannerCarousel";
+import { FestivalSpotlightBanner } from "@/components/spiritual/FestivalSpotlightBanner";
+import { DayOfWeekSpotlight } from "@/components/spiritual/DayOfWeekSpotlight";
 import { safeJsonLd } from "@/lib/security/sanitize";
 import { buildFaqJsonLd, buildItemListJsonLd } from "@/lib/seo/site-config";
 
@@ -181,8 +183,14 @@ export default async function HomePage() {
       {/* Serene Top Five-Scene Devotional Banner Carousel (Above आज का मंत्र) */}
       <HomeBannerCarousel />
 
+      {/* आज का पावन पर्व — Auto-shows ONLY on active festival IST dates from FESTIVAL_SPOTLIGHT_ARCHIVE */}
+      <FestivalSpotlightBanner />
+
       {/* Daily Shloka / Sacred Hero — Auto-rotates daily across 31 authentic shlokas (IST) */}
       <DailyShlokaHero />
+
+      {/* आज का वार — Day-of-Week Recommended Spiritual Paths (IST) */}
+      <DayOfWeekSpotlight />
 
       {/* Clickable Deity Darshan Strip (पावन दर्शन) */}
       <section className="space-y-3" aria-label="पावन दर्शन">

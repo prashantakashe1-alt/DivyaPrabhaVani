@@ -14,6 +14,7 @@ import { SUNDARKAND_FULL } from "@/lib/seed/sundarkand-data";
 import { NEW_ARUNODAYA_CONTENTS } from "@/lib/seed/new-arunodaya-data";
 import { NEW_SANDHYA_CONTENTS } from "@/lib/seed/new-sandhya-data";
 import { NEW_STOTRA_AND_MANTRA_CONTENTS } from "@/lib/seed/new-stotras-data";
+import { KAVACH_CONTENTS } from "@/lib/seed/kavach-data";
 import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 import { EXTRA_PAN_INDIA_TEMPLES } from "@/lib/seed/extra-temples-data";
 import { MORE_PAN_INDIA_TEMPLES } from "@/lib/seed/more-temples-data";
@@ -1130,6 +1131,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     summary: {
       hi: "संपूर्ण भारत में अत्यंत श्रद्धा से गाई जाने वाली श्री गणेश की पावन आरती — 'सुखकर्ता दुःखहर्ता' शुद्ध मूल पाठ एवं सरल हिंदी भावार्थ सहित।",
     },
+    heroImage: DEITY_ARTWORKS.ganeshAarti,
     readingTimeMin: 4,
     hasSubsections: false,
     blocks: [
@@ -1463,6 +1465,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
     summary: {
       hi: "महर्षि वशिष्ठ द्वारा दृष्ट ऋग्वेद का पावन महामृत्युंजय मंत्र — शुद्ध संस्कृत पाठ, सरल हिंदी भावार्थ, जप विधि एवं स्रोत संदर्भ सहित।",
     },
+    heroImage: DEITY_ARTWORKS.shivMahamrityunjaya,
     readingTimeMin: 4,
     hasSubsections: false,
     blocks: [
@@ -2082,6 +2085,7 @@ export const STARTER_CONTENTS: ContentItem[] = [
   ...NEW_ARUNODAYA_CONTENTS,
   ...NEW_SANDHYA_CONTENTS,
   ...NEW_STOTRA_AND_MANTRA_CONTENTS,
+  ...KAVACH_CONTENTS,
   ...EXTRA_DEVOTIONAL_CONTENTS,
   ...EXTRA_SANDHYA_CONTENTS,
   ...EXTRA_MANOHAR_PRASANG,

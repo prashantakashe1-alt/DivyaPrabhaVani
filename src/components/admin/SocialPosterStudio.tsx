@@ -11,6 +11,7 @@ import { httpsCallable } from "firebase/functions";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Calendar,
   Check,
   CheckCircle2,
@@ -69,6 +70,11 @@ import {
   type SocialPosterStatus,
 } from "@/lib/admin/social-poster-store";
 import { FacebookIcon, InstagramIcon } from "@/components/spiritual/SpiritualIcons";
+import { SocialMultiPageStudio } from "@/components/admin/SocialMultiPageStudio";
+import {
+  FESTIVAL_POSTER_PRESETS,
+  type FestivalPosterPreset,
+} from "@/lib/seed/festival-spotlight";
 
 const STATUS_LABELS: Record<SocialPosterStatus, { label: string; bg: string; color: string }> = {
   draft: { label: "ड्राफ्ट", bg: "#F3F4F6", color: "#4B5563" },
@@ -124,6 +130,8 @@ export function SocialPosterStudio() {
   const [history, setHistory] = useState<SocialPosterRecord[]>([]);
 
   // Simplified Guided Step States
+  const [studioMode, setStudioMode] = useState<"single" | "festival" | "multipage">("single");
+  const [selectedFestivalId, setSelectedFestivalId] = useState<string>(FESTIVAL_POSTER_PRESETS[0].id);
   const [weekMode, setWeekMode] = useState<"next-7-days" | "monday-sunday">("monday-sunday");
   const [startingSeriesPath, setStartingSeriesPath] = useState<string>(MORNING_SERIES_PLAYLIST[0].path);
   const [activeSlotKey, setActiveSlotKey] = useState<string>("");
@@ -350,6 +358,7 @@ export function SocialPosterStudio() {
         verseText,
         meaningText,
         themeId,
+        layoutMode: studioMode === "festival" ? ("festival-hero" as const) : ("standard" as const),
         showDayBadge,
         dayBadgeText,
         showQr,
@@ -386,6 +395,7 @@ export function SocialPosterStudio() {
     verseText,
     meaningText,
     themeId,
+    studioMode,
     showDayBadge,
     dayBadgeText,
     showQr,
@@ -845,35 +855,115 @@ export function SocialPosterStudio() {
           <AdminProfileMenu user={user} role={userRole === "editor" ? "editor" : "admin"} />
         </div>
 
-        {/* 4-Step Flow Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          {[
-            { num: "1", label: "चयन / साप्ताहिक कतार" },
-            { num: "2", label: "IG + FB + कैप्शन प्रीव्यू" },
-            { num: "3", label: "Approve → अगला ड्राफ्ट" },
-            { num: "4", label: "Meta ऑटो-अपलोड / डाउनलोड" },
-          ].map((step) => (
-            <div
-              key={step.num}
-              className="rounded-xl px-3 py-2 flex items-center gap-2 border"
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                borderColor: "var(--border-subtle)",
-              }}
-            >
-              <span
-                className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0"
-                style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
-              >
-                {step.num}
-              </span>
-              <span className="font-medium truncate" style={{ color: "var(--ink-primary)" }}>
-                {step.label}
-              </span>
-            </div>
-          ))}
+        {/* Studio Mode Switcher: Daily 2-3 Line Poster vs Multi-Page Full Pothi / Carousel */}
+        <div
+          className="flex flex-wrap items-center gap-2 pt-2 border-t"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
+          <button
+            type="button"
+            onClick={() => setStudioMode("single")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors"
+            style={{
+              backgroundColor: studioMode === "single" ? "var(--accent-kumkum)" : "var(--bg-surface)",
+              borderColor: studioMode === "single" ? "var(--accent-kumkum)" : "var(--border-subtle)",
+              color: studioMode === "single" ? "#FAF6EE" : "var(--ink-primary)",
+            }}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>दैनिक पोस्टर (२–३ पंक्तियाँ • IG + FB)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStudioMode("festival");
+              const preset =
+                FESTIVAL_POSTER_PRESETS.find((p) => p.id === selectedFestivalId) ??
+                FESTIVAL_POSTER_PRESETS[0];
+              setUrlInput(preset.canonicalUrl);
+              setCanonicalUrl(preset.canonicalUrl);
+              setSectionKind(preset.sectionKind);
+              setSectionLabel(preset.sectionLabel);
+              setTitle(preset.title);
+              setPartLabel("");
+              setSubtitle(preset.subtitle);
+              setVerseText(preset.verseText);
+              setMeaningText(preset.meaningText);
+              setDayBadgeText(preset.dayBadgeText);
+              setShowDayBadge(true);
+              setShowQr(true);
+              setShowPhoto(true);
+              setOptionalPhotoUrl(preset.photoUrl);
+              setOptionalPhotoCredit(undefined);
+              setThemeId(preset.recommendedTheme);
+              setCaptionHi(preset.captionHi);
+              setCaptionMr(preset.captionMr);
+              setShowCustomControls(true);
+              setStudioNotice(`पर्व एवं जयंती मोड: '${preset.label}' लोड हो गया — IG + FB तुरंत डाउनलोड करें!`);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors"
+            style={{
+              backgroundColor: studioMode === "festival" ? "var(--accent-kumkum)" : "var(--bg-surface)",
+              borderColor: studioMode === "festival" ? "var(--accent-kumkum)" : "var(--accent-brass)",
+              color: studioMode === "festival" ? "#FAF6EE" : "var(--accent-kumkum)",
+            }}
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>पर्व एवं जयंती मोड (Datta Jayanti / उत्सव • IG + FB)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStudioMode("multipage")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors"
+            style={{
+              backgroundColor: studioMode === "multipage" ? "var(--accent-kumkum)" : "var(--bg-surface)",
+              borderColor: studioMode === "multipage" ? "var(--accent-kumkum)" : "var(--accent-brass)",
+              color: studioMode === "multipage" ? "#FAF6EE" : "var(--accent-kumkum)",
+            }}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>संपूर्ण पाठ — बहु-पृष्ठ पोथी / कैरोसेल (२–३+ पृष्ठ, जैसे श्री शिव चालीसा)</span>
+          </button>
         </div>
+
+        {/* 4-Step Flow Strip (for Single Daily Poster mode) */}
+        {studioMode === "single" && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            {[
+              { num: "1", label: "चयन / साप्ताहिक कतार" },
+              { num: "2", label: "IG + FB + कैप्शन प्रीव्यू" },
+              { num: "3", label: "Approve → अगला ड्राफ्ट" },
+              { num: "4", label: "Meta ऑटो-अपलोड / डाउनलोड" },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="rounded-xl px-3 py-2 flex items-center gap-2 border"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-subtle)",
+                }}
+              >
+                <span
+                  className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0"
+                  style={{ backgroundColor: "var(--accent-kumkum)", color: "#FAF6EE" }}
+                >
+                  {step.num}
+                </span>
+                <span className="font-medium truncate" style={{ color: "var(--ink-primary)" }}>
+                  {step.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </header>
+
+      {studioMode === "multipage" ? (
+        <SocialMultiPageStudio liveContents={liveContents} />
+      ) : (
+        <>
 
       {studioNotice && (
         <div
@@ -894,6 +984,90 @@ export function SocialPosterStudio() {
             बंद करें
           </button>
         </div>
+      )}
+
+      {/* FESTIVAL / JAYANTI MODE QUICK PANEL */}
+      {studioMode === "festival" && (
+        <section
+          className="rounded-2xl p-5 pothi-card space-y-4 border-2"
+          style={{ borderColor: "var(--accent-brass)" }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-pothi text-xl" style={{ color: "var(--accent-kumkum)" }}>
+                पर्व एवं जयंती शुभकामना स्टूडियो (Festival / Jayanti Mode)
+              </h2>
+              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                एक क्लिक में जयंती/पर्व चुनें, अपनी कलाकृति अपलोड करें या ६ थीम में से कोई भी चुनकर तुरंत Instagram व Facebook पोस्टर डाउनलोड करें।
+              </p>
+            </div>
+            <label
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--accent-brass)",
+                color: "var(--accent-kumkum)",
+              }}
+            >
+              <span>कंप्यूटर से चित्र चुनें</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const blobUrl = URL.createObjectURL(file);
+                  setOptionalPhotoUrl(blobUrl);
+                  setShowPhoto(true);
+                  setStudioNotice(`चित्र '${file.name}' पोस्टर में जोड़ दिया गया!`);
+                }}
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {FESTIVAL_POSTER_PRESETS.map((preset: FestivalPosterPreset) => {
+              const active = selectedFestivalId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedFestivalId(preset.id);
+                    setUrlInput(preset.canonicalUrl);
+                    setCanonicalUrl(preset.canonicalUrl);
+                    setSectionKind(preset.sectionKind);
+                    setSectionLabel(preset.sectionLabel);
+                    setTitle(preset.title);
+                    setPartLabel("");
+                    setSubtitle(preset.subtitle);
+                    setVerseText(preset.verseText);
+                    setMeaningText(preset.meaningText);
+                    setDayBadgeText(preset.dayBadgeText);
+                    setShowDayBadge(true);
+                    setShowQr(true);
+                    setShowPhoto(true);
+                    setOptionalPhotoUrl(preset.photoUrl);
+                    setOptionalPhotoCredit(undefined);
+                    setThemeId(preset.recommendedTheme);
+                    setCaptionHi(preset.captionHi);
+                    setCaptionMr(preset.captionMr);
+                    setStudioNotice(`'${preset.label}' प्रीसेट लोड हो गया — नीचे प्रीव्यू देखकर डाउनलोड करें।`);
+                  }}
+                  className="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors"
+                  style={{
+                    backgroundColor: active ? "var(--accent-kumkum)" : "var(--bg-surface)",
+                    borderColor: active ? "var(--accent-kumkum)" : "var(--border-subtle)",
+                    color: active ? "#FAF6EE" : "var(--ink-primary)",
+                  }}
+                >
+                  ✦ {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {/* STEP 1: Simple Selection + Weekly Mon–Sun Morning/Evening Auto-Planner */}
@@ -1652,6 +1826,8 @@ export function SocialPosterStudio() {
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

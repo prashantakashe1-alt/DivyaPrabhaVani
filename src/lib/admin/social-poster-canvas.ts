@@ -2,7 +2,11 @@ import QRCode from "qrcode";
 import type { PosterSectionKind } from "@/lib/admin/social-poster-resolver";
 
 export type PosterFormat = "instagram" | "facebook";
-export type PosterThemeId = "pothi-cream" | "chandan-gold" | "sandhya-kumkum";
+export type PosterThemeId =
+  | "pothi-cream"
+  | "chandan-gold"
+  | "sandhya-kumkum"
+  | "temple-jharokha";
 
 export interface PosterThemeMeta {
   id: PosterThemeId;
@@ -38,7 +42,17 @@ export const POSTER_THEMES: PosterThemeMeta[] = [
     swatchBg: "#6D1B11",
     swatchAccent: "#F2D18A",
   },
+  {
+    id: "temple-jharokha",
+    label: "थीम ४: मंदिर झरोखा",
+    shortLabel: "मंदिर झरोखा",
+    description: "जयंती, उत्सव व दर्शन के लिए मंदिर-कमान (आर्च) शास्त्रीय रूप",
+    swatchBg: "#F7EFE2",
+    swatchAccent: "#9E3B1C",
+  },
 ];
+
+export type PosterLayoutMode = "standard" | "festival-hero";
 
 export interface PosterRenderConfig {
   canonicalUrl: string;
@@ -50,6 +64,7 @@ export interface PosterRenderConfig {
   verseText: string;
   meaningText: string;
   themeId?: PosterThemeId;
+  layoutMode?: PosterLayoutMode;
   showDayBadge: boolean;
   dayBadgeText: string;
   showQr: boolean;
@@ -183,6 +198,37 @@ export const THEME_PALETTES: Record<PosterThemeId, ThemePalette> = {
     ctaUrlText: "#FFF8EC",
     ctaTagText: "#F2D18A",
     qrInk: "#241B15",
+  },
+  "temple-jharokha": {
+    bgCenter: "#FDF8F0",
+    bgMid: "#F5EAD8",
+    bgEdge: "#E9D5B7",
+    outerBorder: "#9E3B1C",
+    innerBorder: "#C9963B",
+    divider: "rgba(158, 59, 28, 0.25)",
+    headerTitle: "#3D180E",
+    headerSubtitle: "#7A4B2E",
+    adFreeBg: "#FBECE5",
+    adFreeBorder: "#D9A86C",
+    adFreeText: "#9E3B1C",
+    sectionText: "#9E3B1C",
+    sectionIcon: "#C9963B",
+    dayBadgeBg: "#9E3B1C",
+    dayBadgeBorder: "#E8C47A",
+    dayBadgeText: "#FFF8EE",
+    mainTitle: "#2F130B",
+    mainSubtitle: "#6E4730",
+    cardBg: "#FFFDF9",
+    cardBorder: "#D9B67E",
+    cardAccentBar: "#9E3B1C",
+    verseText: "#7F2413",
+    meaningText: "#4A3628",
+    creditText: "#7A4B2E",
+    ctaBg: "#3D180E",
+    ctaBorder: "#D9A86C",
+    ctaUrlText: "#FFF6E8",
+    ctaTagText: "#E8C47A",
+    qrInk: "#2F130B",
   },
 };
 
@@ -413,7 +459,8 @@ export async function renderSocialPosterToCanvas(
     }
   }
 
-  const theme = THEME_PALETTES[config.themeId ?? "pothi-cream"] ?? THEME_PALETTES["pothi-cream"];
+  const themeId = config.themeId ?? "pothi-cream";
+  const theme = THEME_PALETTES[themeId] ?? THEME_PALETTES["pothi-cream"];
   const isIg = format === "instagram";
   const W = isIg ? 1080 : 1200;
   const H = isIg ? 1350 : 630;
@@ -431,23 +478,60 @@ export async function renderSocialPosterToCanvas(
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Ornate Antique Brass / Gold Double Frame (36px safe margin on IG keeps 3:4 profile grid intact)
-  const pad = isIg ? 36 : 18;
-  ctx.strokeStyle = theme.outerBorder;
-  ctx.lineWidth = 3;
-  drawRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 22);
-  ctx.stroke();
+  // 2. Theme-Specific Signature Frame
+  // IG 1080x1350 (4:5) is displayed as 3:4 (1012x1350) on Instagram's profile grid,
+  // which crops ~34px on left & right. Using padX=76 keeps the ENTIRE border, badges,
+  // verse text, deity image, and QR code 100% visible & unclipped on the IG grid!
+  const padX = isIg ? 76 : 22;
+  const padY = isIg ? 42 : 18;
+  const frameW = W - padX * 2;
+  const frameH = H - padY * 2;
 
-  ctx.strokeStyle = theme.innerBorder;
-  ctx.lineWidth = 1.5;
-  drawRoundedRect(ctx, pad + 8, pad + 8, W - (pad + 8) * 2, H - (pad + 8) * 2, 16);
-  ctx.stroke();
+  if (themeId === "temple-jharokha") {
+    // Carved temple arch crown accent + clean double-lined refined frame
+    ctx.strokeStyle = theme.outerBorder;
+    ctx.lineWidth = 2.5;
+    drawRoundedRect(ctx, padX, padY, frameW, frameH, 22);
+    ctx.stroke();
+
+    ctx.strokeStyle = theme.innerBorder;
+    ctx.lineWidth = 1.2;
+    drawRoundedRect(ctx, padX + 7, padY + 7, frameW - 14, frameH - 14, 17);
+    ctx.stroke();
+
+    // Subtle scalloped temple arch motif at top center
+    ctx.save();
+    const archW = isIg ? 240 : 210;
+    const archCx = W / 2;
+    ctx.beginPath();
+    ctx.moveTo(archCx - archW / 2, padY);
+    ctx.quadraticCurveTo(archCx - archW * 0.22, padY + 16, archCx, padY + 24);
+    ctx.quadraticCurveTo(archCx + archW * 0.22, padY + 16, archCx + archW / 2, padY);
+    ctx.fillStyle = theme.outerBorder;
+    ctx.fill();
+    ctx.fillStyle = "#FFF6E8";
+    ctx.beginPath();
+    ctx.arc(archCx, padY + 11, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else {
+    // Classic Ornate Antique Brass / Gold Double Frame (pothi-cream, chandan-gold, sandhya-kumkum)
+    ctx.strokeStyle = theme.outerBorder;
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, padX, padY, frameW, frameH, 20);
+    ctx.stroke();
+
+    ctx.strokeStyle = theme.innerBorder;
+    ctx.lineWidth = 1.5;
+    drawRoundedRect(ctx, padX + 8, padY + 8, frameW - 16, frameH - 16, 15);
+    ctx.stroke();
+  }
 
   // 3. Bottom CTA Bar
-  const ctaH = isIg ? 82 : 60;
-  const innerX = pad + 16;
+  const ctaH = isIg ? 76 : 60;
+  const innerX = padX + (isIg ? 18 : 16);
   const innerW = W - innerX * 2;
-  const ctaY = H - pad - 10 - ctaH;
+  const ctaY = H - padY - 14 - ctaH;
 
   ctx.save();
   drawRoundedRect(ctx, innerX, ctaY, innerW, ctaH, 12);
@@ -458,38 +542,38 @@ export async function renderSocialPosterToCanvas(
   ctx.stroke();
 
   ctx.fillStyle = theme.ctaUrlText;
-  ctx.font = `700 ${isIg ? 28 : 23}px ${FONT_SANS}`;
+  ctx.font = `700 ${isIg ? 25 : 23}px ${FONT_SANS}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText("🌐  divyaprabhavani.com", innerX + 24, ctaY + ctaH / 2);
+  ctx.fillText("🌐  divyaprabhavani.com", innerX + 20, ctaY + ctaH / 2);
 
   ctx.fillStyle = theme.ctaTagText;
-  ctx.font = `500 ${isIg ? 20 : 18}px ${FONT_SANS}`;
+  ctx.font = `500 ${isIg ? 18 : 18}px ${FONT_SANS}`;
   ctx.textAlign = "right";
-  ctx.fillText("निःशुल्क • बिना लॉगिन • हिंदी | मराठी | English", innerX + innerW - 24, ctaY + ctaH / 2);
+  ctx.fillText("निःशुल्क • बिना लॉगिन • हिंदी | मराठी | English", innerX + innerW - 20, ctaY + ctaH / 2);
   ctx.restore();
 
   // 4. Top Brand Header Strip
-  const topY = pad + (isIg ? 26 : 16);
-  const medR = isIg ? 38 : 26;
-  drawBrandMedallion(ctx, innerX + medR + 8, topY + medR, medR);
+  const topY = padY + (isIg ? 28 : 16);
+  const medR = isIg ? 34 : 26;
+  drawBrandMedallion(ctx, innerX + medR + 6, topY + medR, medR);
 
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = theme.headerTitle;
-  ctx.font = `700 ${isIg ? 40 : 28}px ${FONT_SERIF}`;
-  ctx.fillText("दिव्य प्रभा वाणी", innerX + medR * 2 + 22, topY + (isIg ? 36 : 25));
+  ctx.font = `700 ${isIg ? 36 : 28}px ${FONT_SERIF}`;
+  ctx.fillText("दिव्य प्रभा वाणी", innerX + medR * 2 + 18, topY + (isIg ? 32 : 25));
 
   ctx.fillStyle = theme.headerSubtitle;
-  ctx.font = `600 ${isIg ? 21 : 15}px ${FONT_SANS}`;
-  ctx.fillText("DivyaPrabhaVani", innerX + medR * 2 + 22, topY + (isIg ? 64 : 46));
+  ctx.font = `600 ${isIg ? 19 : 15}px ${FONT_SANS}`;
+  ctx.fillText("DivyaPrabhaVani", innerX + medR * 2 + 18, topY + (isIg ? 57 : 46));
 
   // Right Ad-Free Clean Badge
   const adFreeText = "निर्मल व विज्ञापन-मुक्त मंच";
-  ctx.font = `600 ${isIg ? 19 : 15}px ${FONT_SANS}`;
-  const pillW = ctx.measureText(adFreeText).width + 28;
-  const pillH = isIg ? 40 : 32;
-  const pillX = innerX + innerW - pillW - 6;
+  ctx.font = `600 ${isIg ? 17 : 15}px ${FONT_SANS}`;
+  const pillW = ctx.measureText(adFreeText).width + 24;
+  const pillH = isIg ? 36 : 32;
+  const pillX = innerX + innerW - pillW - 4;
   const pillY = topY + (medR - pillH / 2);
   drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
   ctx.fillStyle = theme.adFreeBg;
@@ -523,7 +607,308 @@ export async function renderSocialPosterToCanvas(
   const qrSize = isIg ? 104 : 108;
   const qrCanvas = config.showQr ? await buildQrCanvas(config.canonicalUrl, qrSize, theme.qrInk) : null;
 
-  // 5. Layout Calculation (Content-First with High-Readability Elder Typography!)
+  // 5. Layout Calculation (Festival Hero Layout vs Content-First Daily Layout)
+  const isFestivalHero = config.layoutMode === "festival-hero" && config.showPhoto && Boolean(photoImg);
+
+  if (isIg && isFestivalHero && photoImg) {
+    // --- INSTAGRAM FESTIVAL HERO 1080x1350: Shubhkamnayein -> BIG Deity Hero Image -> Compact Mantra/Pad below ---
+    const metaRowY = headerBottomY + 26;
+    drawSectionSymbol(ctx, config.sectionKind, innerX + 26, metaRowY, 14, theme.sectionIcon);
+    ctx.fillStyle = theme.sectionText;
+    ctx.font = `700 24px ${FONT_SANS}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(config.sectionLabel, innerX + 50, metaRowY);
+
+    if (config.showDayBadge && config.dayBadgeText.trim()) {
+      ctx.font = `600 20px ${FONT_SANS}`;
+      const badgeTxt = `✦ ${config.dayBadgeText.trim()}`;
+      const bW = ctx.measureText(badgeTxt).width + 26;
+      const bX = innerX + innerW - bW - 8;
+      drawRoundedRect(ctx, bX, metaRowY - 18, bW, 36, 18);
+      ctx.fillStyle = theme.dayBadgeBg;
+      ctx.fill();
+      ctx.strokeStyle = theme.dayBadgeBorder;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = theme.dayBadgeText;
+      ctx.textAlign = "center";
+      ctx.fillText(badgeTxt, bX + bW / 2, metaRowY + 1);
+    }
+
+    // Shubhkamnayein Heading (clean breathing room below badge row)
+    let titleFontSize = 52;
+    ctx.font = `700 ${titleFontSize}px ${FONT_SERIF}`;
+    let titleLines = wrapTextLines(ctx, config.title, innerW - 32, 2);
+    if (titleLines.length > 1) {
+      titleFontSize = 44;
+      ctx.font = `700 ${titleFontSize}px ${FONT_SERIF}`;
+      titleLines = wrapTextLines(ctx, config.title, innerW - 32, 2);
+    }
+
+    let cursorY = metaRowY + 72;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = theme.mainTitle;
+    for (const line of titleLines) {
+      ctx.fillText(line, W / 2, cursorY);
+      cursorY += titleFontSize * 1.18;
+    }
+
+    if (config.subtitle.trim()) {
+      ctx.fillStyle = theme.mainSubtitle;
+      ctx.font = `500 23px ${FONT_SANS}`;
+      const subLines = wrapTextLines(ctx, config.subtitle, innerW - 44, 1);
+      if (subLines[0]) {
+        ctx.fillText(subLines[0], W / 2, cursorY - 6);
+        cursorY += 22;
+      }
+    }
+
+    // BIG PROMINENT DEITY HERO IMAGE (100% uncropped, natural aspect ratio)
+    const cardX = innerX + 12;
+    const cardW = innerW - 24;
+    const imgTop = cursorY + 8;
+    const imgAspect = photoImg.width / Math.max(1, photoImg.height);
+    const maxImgH = 540;
+    let drawW = cardW;
+    let drawH = Math.round(drawW / imgAspect);
+    if (drawH > maxImgH) {
+      drawH = maxImgH;
+      drawW = Math.round(drawH * imgAspect);
+    }
+    const drawX = Math.round(cardX + (cardW - drawW) / 2);
+
+    ctx.save();
+    drawRoundedRect(ctx, drawX, imgTop, drawW, drawH, 20);
+    ctx.clip();
+    ctx.drawImage(photoImg, drawX, imgTop, drawW, drawH);
+    ctx.restore();
+
+    drawRoundedRect(ctx, drawX, imgTop, drawW, drawH, 20);
+    ctx.strokeStyle = theme.outerBorder;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // COMPACT MANTRA / PAD CARD BELOW THE BIG DEITY IMAGE
+    const mantraTop = imgTop + drawH + 18;
+    const mantraBottom = ctaY - 16;
+    const mantraH = Math.max(190, mantraBottom - mantraTop);
+
+    drawRoundedRect(ctx, cardX, mantraTop, cardW, mantraH, 18);
+    ctx.fillStyle = theme.cardBg;
+    ctx.fill();
+    ctx.strokeStyle = theme.cardBorder;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Subtle top accent bar
+    drawRoundedRect(ctx, cardX + 24, mantraTop + 10, cardW - 48, 4, 2);
+    ctx.fillStyle = theme.cardAccentBar;
+    ctx.fill();
+
+    // Reserve right slot for compact QR inside the lower card if enabled
+    const hasQr = Boolean(qrCanvas);
+    const qrBoxW = hasQr ? 116 : 0;
+    const textAreaX = cardX + 24;
+    const textAreaW = cardW - 48 - (hasQr ? qrBoxW + 18 : 0);
+    const textCenterX = hasQr ? textAreaX + textAreaW / 2 : W / 2;
+
+    let vFont = 30;
+    let vLines: string[] = [];
+    for (const sz of [32, 28, 25, 22]) {
+      ctx.font = `700 ${sz}px ${FONT_SERIF}`;
+      const cand = wrapTextLines(ctx, config.verseText, textAreaW, 5);
+      const needed = cand.length * (sz * 1.38);
+      vFont = sz;
+      vLines = cand;
+      if (needed <= mantraH - 56 || sz === 22) break;
+    }
+
+    const vLineH = vFont * 1.38;
+    const mLines = config.meaningText.trim()
+      ? (() => {
+          ctx.font = `500 18px ${FONT_SANS}`;
+          return wrapTextLines(ctx, config.meaningText, textAreaW, 2);
+        })()
+      : [];
+    const totalBlockH = vLines.length * vLineH + (mLines.length > 0 ? 12 + mLines.length * 24 : 0);
+    let ty = mantraTop + Math.max(30, (mantraH - totalBlockH) / 2) + vFont * 0.72;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = theme.verseText;
+    ctx.font = `700 ${vFont}px ${FONT_SERIF}`;
+    for (const vl of vLines) {
+      if (vl === "") {
+        ty += vLineH * 0.35;
+      } else {
+        ctx.fillText(vl, textCenterX, ty);
+        ty += vLineH;
+      }
+    }
+
+    if (mLines.length > 0) {
+      ty += 6;
+      ctx.fillStyle = theme.meaningText;
+      ctx.font = `500 18px ${FONT_SANS}`;
+      for (const ml of mLines) {
+        if (ty > mantraBottom - 10) break;
+        ctx.fillText(ml, textCenterX, ty);
+        ty += 24;
+      }
+    }
+
+    if (qrCanvas) {
+      const qS = 96;
+      const qX = cardX + cardW - qS - 24;
+      const qY = mantraTop + Math.round((mantraH - (qS + 20)) / 2);
+      drawRoundedRect(ctx, qX - 6, qY - 4, qS + 12, qS + 24, 10);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.drawImage(qrCanvas, qX, qY, qS, qS);
+      ctx.fillStyle = "#5C4B3C";
+      ctx.font = `600 12px ${FONT_SANS}`;
+      ctx.textAlign = "center";
+      ctx.fillText("स्कैन कर पढ़ें", qX + qS / 2, qY + qS + 14);
+    }
+
+    return { photoApplied: true, photoCorsBlocked };
+  }
+
+  if (!isIg && isFestivalHero && photoImg) {
+    // --- FACEBOOK FESTIVAL HERO 1200x630: Left BIG Deity Image + Right Shubhkamnayein & Compact Mantra/Pad ---
+    const contentTop = headerBottomY + 14;
+    const contentBottom = ctaY - 14;
+    const availH = contentBottom - contentTop;
+
+    // Left Big Deity Hero Image (uncropped, centered vertically)
+    const maxImgW = Math.round(innerW * 0.54);
+    const imgAspect = photoImg.width / Math.max(1, photoImg.height);
+    let drawW = maxImgW;
+    let drawH = Math.round(drawW / imgAspect);
+    if (drawH > availH - 8) {
+      drawH = availH - 8;
+      drawW = Math.round(drawH * imgAspect);
+    }
+    const imgX = innerX + 8;
+    const imgY = contentTop + Math.round((availH - drawH) / 2);
+
+    ctx.save();
+    drawRoundedRect(ctx, imgX, imgY, drawW, drawH, 16);
+    ctx.clip();
+    ctx.drawImage(photoImg, imgX, imgY, drawW, drawH);
+    ctx.restore();
+    drawRoundedRect(ctx, imgX, imgY, drawW, drawH, 16);
+    ctx.strokeStyle = theme.outerBorder;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Right Column: Badge -> Shubhkamnayein -> Compact Mantra Card + QR
+    const rX = imgX + drawW + 20;
+    const rW = innerX + innerW - rX - 6;
+    let rCursorY = contentTop + 8;
+
+    if (config.showDayBadge && config.dayBadgeText.trim()) {
+      ctx.font = `600 16px ${FONT_SANS}`;
+      const badgeTxt = `✦ ${config.dayBadgeText.trim()}`;
+      const bW = Math.min(rW, ctx.measureText(badgeTxt).width + 24);
+      drawRoundedRect(ctx, rX, rCursorY, bW, 30, 15);
+      ctx.fillStyle = theme.dayBadgeBg;
+      ctx.fill();
+      ctx.strokeStyle = theme.dayBadgeBorder;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = theme.dayBadgeText;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badgeTxt, rX + bW / 2, rCursorY + 16);
+      rCursorY += 42;
+    }
+
+    // Shubhkamnayein Heading
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = theme.mainTitle;
+    let fbTitleSize = 34;
+    ctx.font = `700 ${fbTitleSize}px ${FONT_SERIF}`;
+    let fbTitleLines = wrapTextLines(ctx, config.title, rW, 2);
+    if (fbTitleLines.length > 1) {
+      fbTitleSize = 29;
+      ctx.font = `700 ${fbTitleSize}px ${FONT_SERIF}`;
+      fbTitleLines = wrapTextLines(ctx, config.title, rW, 2);
+    }
+    rCursorY += fbTitleSize * 0.85;
+    for (const line of fbTitleLines) {
+      ctx.fillText(line, rX, rCursorY);
+      rCursorY += fbTitleSize * 1.18;
+    }
+
+    if (config.subtitle.trim()) {
+      ctx.fillStyle = theme.mainSubtitle;
+      ctx.font = `500 17px ${FONT_SANS}`;
+      const sLines = wrapTextLines(ctx, config.subtitle, rW, 2);
+      for (const sl of sLines) {
+        ctx.fillText(sl, rX, rCursorY - 4);
+        rCursorY += 22;
+      }
+    }
+
+    // Compact Mantra Card below heading
+    const fbCardTop = rCursorY + 6;
+    const fbCardH = Math.max(120, contentBottom - fbCardTop);
+    drawRoundedRect(ctx, rX, fbCardTop, rW, fbCardH, 14);
+    ctx.fillStyle = theme.cardBg;
+    ctx.fill();
+    ctx.strokeStyle = theme.cardBorder;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const hasQr = Boolean(qrCanvas);
+    const qS = 84;
+    const fbTextW = rW - 28 - (hasQr ? qS + 18 : 0);
+    let vFont = 22;
+    let vLines: string[] = [];
+    for (const sz of [24, 21, 19, 17]) {
+      ctx.font = `700 ${sz}px ${FONT_SERIF}`;
+      const cand = wrapTextLines(ctx, config.verseText, fbTextW, 5);
+      if (cand.length * (sz * 1.38) <= fbCardH - 24 || sz === 17) {
+        vFont = sz;
+        vLines = cand;
+        break;
+      }
+    }
+    const vLineH = vFont * 1.38;
+    let vy = fbCardTop + Math.max(24, (fbCardH - vLines.length * vLineH) / 2) + vFont * 0.72;
+    ctx.fillStyle = theme.verseText;
+    ctx.font = `700 ${vFont}px ${FONT_SERIF}`;
+    for (const vl of vLines) {
+      ctx.fillText(vl, rX + 14, vy);
+      vy += vLineH;
+    }
+
+    if (qrCanvas) {
+      const qX = rX + rW - qS - 12;
+      const qY = fbCardTop + Math.round((fbCardH - (qS + 18)) / 2);
+      drawRoundedRect(ctx, qX - 4, qY - 4, qS + 8, qS + 22, 8);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.drawImage(qrCanvas, qX, qY, qS, qS);
+      ctx.fillStyle = "#5C4B3C";
+      ctx.font = `600 10px ${FONT_SANS}`;
+      ctx.textAlign = "center";
+      ctx.fillText("स्कैन करें", qX + qS / 2, qY + qS + 12);
+    }
+
+    return { photoApplied: true, photoCorsBlocked };
+  }
+
   if (isIg) {
     // --- INSTAGRAM PORTRAIT 1080x1350 (4:5 + 3:4 Grid-Safe) ---
     const metaRowY = headerBottomY + 28;
@@ -620,26 +1005,26 @@ export async function renderSocialPosterToCanvas(
     ctx.fillStyle = theme.cardAccentBar;
     ctx.fill();
 
-    // Dynamic Auto-Fit for Large Readable Typography (62px -> 36px)
-    const textMaxW = cardW - 56;
-    const meaningFontSize = 30;
-    const meaningLineH = 42;
+    // Dynamic Auto-Fit for Large Readable Typography (52px -> 32px) with generous inner padding
+    const textMaxW = cardW - 68;
+    const meaningFontSize = 27;
+    const meaningLineH = 38;
     ctx.font = `500 ${meaningFontSize}px ${FONT_SANS}`;
     const meaningLines = config.meaningText.trim()
       ? wrapTextLines(ctx, `❖ भावार्थ / सार: ${config.meaningText}`, textMaxW, 5)
       : [];
-    const totalMeaningH = meaningLines.length > 0 ? 46 + meaningLines.length * meaningLineH : 0;
+    const totalMeaningH = meaningLines.length > 0 ? 44 + meaningLines.length * meaningLineH : 0;
     const maxBodyH = cardH - 56;
 
-    let verseFont = 48;
+    let verseFont = 44;
     let verseLines: string[] = [];
-    for (const sz of [60, 54, 48, 43, 38, 34]) {
+    for (const sz of [52, 46, 42, 38, 34, 30]) {
       ctx.font = `700 ${sz}px ${FONT_SERIF}`;
       const candidateLines = wrapTextLines(ctx, config.verseText, textMaxW, 10);
       const neededH = candidateLines.length * (sz * 1.46) + totalMeaningH;
       verseFont = sz;
       verseLines = candidateLines;
-      if (neededH <= maxBodyH || sz === 34) {
+      if (neededH <= maxBodyH || sz === 30) {
         break;
       }
     }

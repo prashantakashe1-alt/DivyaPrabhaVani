@@ -1,4 +1,5 @@
 import type { ContentItem } from "@/lib/schemas/spiritual";
+import { DEITY_ARTWORKS } from "@/lib/seed/deity-artworks";
 
 const NOW = "2026-12-10T17:00:00.000Z";
 
@@ -305,6 +306,7 @@ export const NEW_ARUNODAYA_CONTENTS: ContentItem[] = [
     summary: {
       hi: "संसार-वृक्ष का रूपक, जीवात्मा का स्वरूप, सूर्य-चंद्र-अग्नि व पाचन-ऊर्जा वैश्वानर रूप में ईश्वर की उपस्थिति तथा क्षर-अक्षर से परे 'पुरुषोत्तम' का ज्ञान देने वाला पंद्रहवाँ अध्याय।",
     },
+    heroImage: DEITY_ARTWORKS.bhagavadGitaAdhyay15,
     readingTimeMin: 9,
     hasSubsections: false,
     blocks: [

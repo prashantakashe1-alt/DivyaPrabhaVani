@@ -395,7 +395,7 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     moduleId: "stotra",
     categoryIds: ["ganesh"],
     deity: "प्रभु श्री राम",
-    ritualSlot: ["arunodaya"],
+    ritualSlot: ["arunodaya", "sandhya"],
     order: 3,
     status: "published",
     availableLocales: ["hi"],
@@ -404,6 +404,7 @@ export const EXTRA_DEVOTIONAL_CONTENTS: ContentItem[] = [
     summary: {
       hi: "बुधकौशिक ऋषि द्वारा रचित श्री राम रक्षा स्तोत्र के प्रमुख पावन श्लोक — ध्यान, राम-नाम वंदना और सरल हिंदी भावार्थ सहित।",
     },
+    heroImage: DEITY_ARTWORKS.ramRakshaKavach,
     readingTimeMin: 6,
     hasSubsections: false,
     blocks: [

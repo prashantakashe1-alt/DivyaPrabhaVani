@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContentBySlug, getPublishedContents } from "@/lib/data/repository";
+import { getContentBySlug, getPublishedContents, getPublishedTemples } from "@/lib/data/repository";
 import { getLocalizedText } from "@/lib/schemas/spiritual";
 import { ReadingExperience } from "@/components/spiritual/ReadingExperience";
 import { safeJsonLd } from "@/lib/security/sanitize";
@@ -10,7 +10,14 @@ import {
   SITE_NAME_FULL,
   absoluteUrl,
   buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
 } from "@/lib/seo/site-config";
+import {
+  buildBilingualContentMetadata,
+  buildContentFaqs,
+  findRelatedTempleForContent,
+  selectRelatedContents,
+} from "@/lib/seo/content-seo-helpers";
 
 import { STARTER_CONTENTS } from "@/lib/seed/starter-data";
 
@@ -28,6 +35,7 @@ const RESERVED_TOP_ROUTES = new Set([
   "contact",
   "dhyan",
   "disclaimer",
+  "kavach",
   "library",
   "manohar",
   "saints",
@@ -46,11 +54,7 @@ export async function generateMetadata({
   const item = await getContentBySlug(moduleId, slug);
   if (!item) return {};
 
-  const title =
-    getLocalizedText(item.seo?.metaTitle, "hi") || getLocalizedText(item.title, "hi");
-  const description =
-    getLocalizedText(item.seo?.metaDescription, "hi") ||
-    getLocalizedText(item.summary, "hi");
+  const { title, description, keywords } = buildBilingualContentMetadata(item);
   const canonicalPath = `/${moduleId}/${slug}`;
   const heroUrl = resolveMediaUrl(item.heroImage);
   const ogImage = heroUrl ? absoluteUrl(heroUrl) : absoluteUrl("/images/deities/shri-ganesh.jpg");
@@ -58,7 +62,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    keywords: item.seo?.keywords,
+    keywords,
     alternates: {
       canonical: canonicalPath,
     },
@@ -98,9 +102,13 @@ export default async function SpiritualContentPage({
   const item = await getContentBySlug(moduleId, slug);
   if (!item) notFound();
 
-  const related = (await getPublishedContents()).filter(
-    (c) => !(c.moduleId === item.moduleId && c.slug === item.slug)
-  );
+  const [allContents, allTemples] = await Promise.all([
+    getPublishedContents(),
+    getPublishedTemples(),
+  ]);
+  const related = selectRelatedContents(item, allContents, 4);
+  const relatedTemple = findRelatedTempleForContent(item, allTemples);
+  const contentFaqs = buildContentFaqs(item, relatedTemple);
 
   const canonicalPath = `/${item.moduleId}/${item.slug}`;
   const heroUrl = resolveMediaUrl(item.heroImage);
@@ -142,6 +150,7 @@ export default async function SpiritualContentPage({
       parentSection,
       { name: getLocalizedText(item.title, "hi"), path: canonicalPath },
     ]),
+    ...(contentFaqs.length > 0 ? [buildFaqJsonLd(contentFaqs)] : []),
   ];
 
   return (
@@ -153,14 +162,74 @@ export default async function SpiritualContentPage({
 
       <ReadingExperience item={item} />
 
-      {/* Continue Reading / Related Spiritual Texts for Direct Google Visitors */}
+      {/* Long-Tail Reading Guide & FAQ Section (Powers FAQPage Rich Results) */}
+      {contentFaqs.length > 0 && (
+        <section
+          className="max-w-3xl mx-auto px-4 mt-8 space-y-3"
+          aria-label="पाठ विधि एवं सामान्य प्रश्न"
+        >
+          <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+            पाठ विधि, स्रोत एवं सामान्य प्रश्न (FAQ)
+          </h2>
+          <div className="space-y-2.5">
+            {contentFaqs.map((faq, idx) => (
+              <details
+                key={idx}
+                open={idx === 0}
+                className="rounded-2xl px-4 py-3 pothi-card"
+              >
+                <summary
+                  className="font-semibold text-sm cursor-pointer list-none flex items-center justify-between gap-2"
+                  style={{ color: "var(--ink-primary)" }}
+                >
+                  <span>{faq.question}</span>
+                  <span className="text-xs shrink-0" style={{ color: "var(--accent-brass)" }}>
+                    ▾
+                  </span>
+                </summary>
+                <p
+                  className="text-xs sm:text-sm leading-relaxed mt-2 pt-2 border-t"
+                  style={{ color: "var(--ink-secondary)", borderColor: "var(--border-subtle)" }}
+                >
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Hub & Spoke: Connected Sacred Temple Card */}
+      {relatedTemple && (
+        <section className="max-w-3xl mx-auto px-4 mt-8 space-y-3" aria-label="संबंधित पावन तीर्थ">
+          <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
+            संबंधित पावन तीर्थ (Related Temple)
+          </h2>
+          <Link
+            href={`/temples/${relatedTemple.slug}`}
+            className="block rounded-2xl p-4 sm:p-5 pothi-card hover:shadow-sm transition-shadow space-y-1.5"
+          >
+            <p className="text-[11px] font-medium" style={{ color: "var(--accent-brass)" }}>
+              तीर्थप्रभा • {relatedTemple.location.city}, {relatedTemple.location.state}
+            </p>
+            <h3 className="font-pothi text-lg sm:text-xl" style={{ color: "var(--accent-kumkum)" }}>
+              {getLocalizedText(relatedTemple.name, "hi")} →
+            </h3>
+            <p className="text-xs sm:text-sm line-clamp-2" style={{ color: "var(--ink-secondary)" }}>
+              {getLocalizedText(relatedTemple.summary, "hi")}
+            </p>
+          </Link>
+        </section>
+      )}
+
+      {/* Continue Reading / Smart Deity-Matched Related Spiritual Texts */}
       {related.length > 0 && (
         <section className="max-w-3xl mx-auto px-4 mt-8 space-y-4">
           <h2 className="font-pothi text-xl" style={{ color: "var(--ink-primary)" }}>
-            आगे पढ़ें (Related Path)
+            संबंधित भक्ति पाठ (Related Path)
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {related.slice(0, 4).map((rel) => (
+            {related.map((rel) => (
               <Link
                 key={rel.id}
                 href={`/${rel.moduleId}/${rel.slug}`}

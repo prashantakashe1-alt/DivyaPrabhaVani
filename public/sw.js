@@ -1,6 +1,6 @@
-// DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v63)
-const STATIC_CACHE = "divyaprabhavani-static-v101";
-const PAGE_CACHE = "divyaprabhavani-pages-v101";
+// DivyaPrabhaVani (दिव्य प्रभा वाणी) — Fresh-Content Offline Service Worker (v64)
+const STATIC_CACHE = "divyaprabhavani-static-v102";
+const PAGE_CACHE = "divyaprabhavani-pages-v102";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -36,8 +36,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept Admin CMS, API, or external Firebase calls
+  // Never intercept localhost dev, Admin CMS, API, or external Firebase calls
   if (
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
     url.origin !== self.location.origin ||
     url.pathname.startsWith("/admin") ||
     url.pathname.startsWith("/api")
