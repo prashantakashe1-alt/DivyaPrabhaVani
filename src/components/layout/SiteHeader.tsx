@@ -32,7 +32,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className="sticky top-0 z-40 w-full max-w-full border-b"
+      className="site-header-bar sticky top-0 z-40 w-full max-w-full border-b transition-transform duration-200 ease-out"
       style={{
         backgroundColor: "var(--bg-parchment)",
         borderColor: "var(--border-subtle)",

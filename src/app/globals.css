@@ -77,3 +77,17 @@ body {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
 }
+
+/* Smart Reading Mode: smoothly reclaim mobile viewport space when scrolling down or in Focus Mode */
+@media (max-width: 1023px) {
+  html[data-reading-immersive="true"] .mobile-bottom-nav,
+  html[data-reading-focus="true"] .mobile-bottom-nav {
+    transform: translateY(115%);
+    pointer-events: none;
+  }
+
+  html[data-reading-focus="true"] .site-header-bar {
+    transform: translateY(-110%);
+    pointer-events: none;
+  }
+}

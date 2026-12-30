@@ -260,7 +260,7 @@ export function MobileBottomNav() {
       {/* Fixed 6-Column Bottom Bar */}
       <nav
         aria-label="मोबाइल व टैबलेट नेविगेशन"
-        className="lg:hidden fixed bottom-0 left-0 right-0 w-full max-w-[100vw] overflow-hidden z-40 rounded-t-2xl border-t"
+        className="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 w-full max-w-[100vw] overflow-hidden z-40 rounded-t-2xl border-t transition-transform duration-200 ease-out"
         style={{
           backgroundColor: "var(--bg-elevated)",
           borderColor: "rgba(198, 156, 77, 0.5)",

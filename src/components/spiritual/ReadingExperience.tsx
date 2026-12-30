@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   BookmarkCheck,
@@ -14,6 +14,9 @@ import {
   BookOpen,
   Sparkles,
   Link2,
+  SlidersHorizontal,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import {
   getLocalizedText,
@@ -24,7 +27,16 @@ import { resolveMediaUrl } from "@/lib/firebase/media";
 import { isSafeHttpUrl } from "@/lib/security/sanitize";
 import { OrnamentDivider } from "@/components/spiritual/OrnamentDivider";
 import { KavachMandalaOverlay } from "@/components/spiritual/KavachMandalaOverlay";
+import { YouTubeIcon } from "@/components/spiritual/SpiritualIcons";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+
+/** Official DivyaPrabhaVani YouTube video links mapped to matching reading pages */
+const CONTENT_YOUTUBE_LINKS: Record<string, { url: string; label: string }> = {
+  "gayatri-mantra": {
+    url: "https://www.youtube.com/shorts/3-1GlHJFHPo",
+    label: "YouTube पर गायत्री मंत्र सुनें",
+  },
+};
 
 export interface SavedBookmark {
   slug: string;
@@ -44,13 +56,75 @@ export function ReadingExperience({
   isPreview?: boolean;
 }) {
   const { locale, t } = useLanguage();
-  const [fontSize, setFontSize] = useState<number>(30);
+  const [fontSize, setFontSize] = useState<number>(25);
   const [showMeaning, setShowMeaning] = useState<boolean>(false);
   const [pdfProgress, setPdfProgress] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [autoScroll, setAutoScroll] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [copiedNotice, setCopiedNotice] = useState<boolean>(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState<boolean>(false);
+  const [scrollHidden, setScrollHidden] = useState<boolean>(false);
+  const [focusMode, setFocusMode] = useState<boolean>(false);
+  const lastScrollY = useRef<number>(0);
+
+  // Use 30px default on desktop/tablet (>=640px) and 25px on mobile for generous reading space
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 640) {
+      setFontSize(30);
+    }
+  }, []);
+
+  // Smart Auto-Hide on Scroll (Reading Mode) for mobile
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    lastScrollY.current = window.scrollY;
+    let ticking = false;
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+        const delta = currentY - lastScrollY.current;
+
+        if (currentY < 80) {
+          setScrollHidden(false);
+        } else if (delta > 14 && currentY > 120) {
+          setScrollHidden(true);
+          setMobileToolsOpen(false);
+        } else if (delta < -14) {
+          setScrollHidden(false);
+        }
+
+        lastScrollY.current = currentY;
+        ticking = false;
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Sync immersive/focus reading attributes to <html> so MobileBottomNav & SiteHeader smoothly hide
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const html = document.documentElement;
+    if (scrollHidden && !mobileToolsOpen) {
+      html.setAttribute("data-reading-immersive", "true");
+    } else {
+      html.removeAttribute("data-reading-immersive");
+    }
+    if (focusMode) {
+      html.setAttribute("data-reading-focus", "true");
+    } else {
+      html.removeAttribute("data-reading-focus");
+    }
+    return () => {
+      html.removeAttribute("data-reading-immersive");
+      html.removeAttribute("data-reading-focus");
+    };
+  }, [scrollHidden, focusMode, mobileToolsOpen]);
 
   const title = getLocalizedText(item.title, locale);
   const subtitle = getLocalizedText(item.subtitle, locale);
@@ -181,7 +255,7 @@ export function ReadingExperience({
   };
 
   return (
-    <article className="max-w-3xl mx-auto px-4 py-6">
+    <article className="max-w-3xl mx-auto px-2.5 sm:px-4 py-3 sm:py-6">
       {isPreview && (
         <div
           className="mb-5 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between border"
@@ -272,147 +346,371 @@ export function ReadingExperience({
         </figure>
       )}
 
-      {/* Reading Controls Bar */}
+      {/* Reading Controls Bar — Guaranteed single slim row on mobile, auto-hides on scroll-down */}
       <div
-        className="sticky top-[56px] sm:top-16 z-30 mb-6 rounded-2xl px-3 sm:px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 pothi-card shadow-xs"
+        className={`sticky top-[56px] sm:top-16 z-30 mb-4 sm:mb-6 rounded-2xl px-2 sm:px-3.5 py-1.5 sm:py-2.5 pothi-card shadow-xs transition-all duration-200 ease-out ${
+          focusMode
+            ? "-translate-y-[160%] opacity-0 pointer-events-none"
+            : scrollHidden && !mobileToolsOpen
+              ? "-translate-y-[140%] opacity-0 pointer-events-none lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto"
+              : "translate-y-0 opacity-100"
+        }`}
       >
-        {/* View toggle: Pure Path (Default) vs With Meaning */}
-        <div
-          className="inline-flex rounded-full p-0.5 border text-xs"
-          style={{
-            backgroundColor: "var(--bg-surface)",
-            borderColor: "var(--border-subtle)",
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setShowMeaning(false)}
-            className="px-3 py-1 rounded-full transition-colors cursor-pointer"
+        <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1 sm:gap-2">
+          {/* View toggle: Pure Path (Default) vs With Meaning — compact on mobile so row never wraps */}
+          <div
+            className="inline-flex rounded-full p-0.5 border text-[10.5px] sm:text-xs shrink-0 whitespace-nowrap"
             style={{
-              backgroundColor: !showMeaning ? "var(--accent-kumkum)" : "transparent",
-              color: !showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
-            }}
-          >
-            {t("readingPure")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowMeaning(true)}
-            className="px-3 py-1 rounded-full transition-colors cursor-pointer"
-            style={{
-              backgroundColor: showMeaning ? "var(--accent-kumkum)" : "transparent",
-              color: showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
-            }}
-          >
-            {t("readingWithMeaning")}
-          </button>
-        </div>
-
-        {/* Font size + Auto-scroll + Bookmark + Share */}
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setFontSize((s) => Math.max(22, s - 2))}
-            className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
-            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
-            aria-label="अक्षर छोटे करें"
-          >
-            A-
-          </button>
-          <span className="text-[11px] px-1 flex items-center gap-0.5" style={{ color: "var(--ink-muted)" }}>
-            <Type className="w-3 h-3" />
-            {fontSize}
-          </span>
-          <button
-            type="button"
-            onClick={() => setFontSize((s) => Math.min(42, s + 2))}
-            className="px-2.5 py-1 rounded-full text-xs border cursor-pointer"
-            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
-            aria-label="अक्षर बड़े करें"
-          >
-            A+
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setAutoScroll((v) => !v)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border cursor-pointer"
-            style={{
-              borderColor: autoScroll ? "var(--accent-kumkum)" : "var(--border-subtle)",
-              backgroundColor: autoScroll ? "var(--accent-kumkum-soft)" : "transparent",
-              color: autoScroll ? "var(--accent-kumkum)" : "var(--ink-secondary)",
-            }}
-            title="स्वतः स्क्रॉल (Auto Scroll)"
-          >
-            {autoScroll ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{autoScroll ? t("autoScrollPause") : t("autoScrollStart")}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleSave}
-            className="p-1.5 rounded-full border cursor-pointer"
-            style={{
-              borderColor: isSaved ? "var(--accent-brass)" : "var(--border-subtle)",
-              color: isSaved ? "var(--accent-kumkum)" : "var(--ink-secondary)",
-            }}
-            title={isSaved ? t("saveTooltipRemove") : t("saveTooltipAdd")}
-            aria-label="बुकमार्क करें"
-          >
-            {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleWhatsAppShare}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer"
-            style={{
-              borderColor: "#16A34A",
               backgroundColor: "var(--bg-surface)",
-              color: "#15803D",
+              borderColor: "var(--border-subtle)",
             }}
-            title="WhatsApp पर साझा करें"
-            aria-label="WhatsApp पर साझा करें"
           >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">WhatsApp</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShare}
-            className="p-1.5 rounded-full border cursor-pointer"
-            style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
-            title="शेयर करें (WhatsApp / Link)"
-            aria-label="शेयर करें"
-          >
-            <Share2 className="w-4 h-4" />
-          </button>
-
-          {canDownloadPdf && (
             <button
               type="button"
-              onClick={handleDownloadPdf}
-              disabled={Boolean(pdfProgress)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer disabled:opacity-60"
+              onClick={() => setShowMeaning(false)}
+              className="px-2 sm:px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap"
               style={{
-                borderColor: "var(--accent-brass)",
-                backgroundColor: "var(--bg-surface)",
-                color: "var(--accent-kumkum)",
+                backgroundColor: !showMeaning ? "var(--accent-kumkum)" : "transparent",
+                color: !showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
               }}
-              title={
-                showMeaning
-                  ? "A4 पोथी PDF डाउनलोड करें (भावार्थ सहित)"
-                  : "A4 पोथी PDF डाउनलोड करें (शुद्ध पाठ)"
-              }
-              aria-label="A4 पोथी PDF डाउनलोड करें"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>{pdfProgress ? `PDF ${pdfProgress}` : "PDF"}</span>
+              <span className="sm:hidden">{locale === "en" ? "Text" : "पाठ"}</span>
+              <span className="hidden sm:inline">{t("readingPure")}</span>
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => setShowMeaning(true)}
+              className="px-2 sm:px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap"
+              style={{
+                backgroundColor: showMeaning ? "var(--accent-kumkum)" : "transparent",
+                color: showMeaning ? "#FAF6EE" : "var(--ink-secondary)",
+              }}
+            >
+              <span className="sm:hidden">{locale === "en" ? "+ Meaning" : "+ भावार्थ"}</span>
+              <span className="hidden sm:inline">{t("readingWithMeaning")}</span>
+            </button>
+          </div>
+
+          {/* Mobile Quick Strip: always-visible PDF + Tools Drawer Toggle + Focus Mode (single row) */}
+          <div className="flex sm:hidden items-center gap-1 shrink-0">
+            {canDownloadPdf && (
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={Boolean(pdfProgress)}
+                className="inline-flex items-center gap-0.5 px-2 py-1 rounded-full text-[10.5px] font-medium border cursor-pointer disabled:opacity-60 shrink-0 whitespace-nowrap"
+                style={{
+                  borderColor: "var(--accent-brass)",
+                  backgroundColor: "var(--bg-surface)",
+                  color: "var(--accent-kumkum)",
+                }}
+                aria-label="A4 पोथी PDF डाउनलोड करें"
+              >
+                <Download className="w-3 h-3 shrink-0" />
+                <span>{pdfProgress ? pdfProgress : "PDF"}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileToolsOpen((v) => !v)}
+              aria-expanded={mobileToolsOpen}
+              aria-label="पठन विकल्प (अक्षर आकार, शेयर, स्क्रॉल)"
+              className="p-1.5 rounded-full border cursor-pointer shrink-0"
+              style={{
+                borderColor: mobileToolsOpen ? "var(--accent-kumkum)" : "var(--border-subtle)",
+                backgroundColor: mobileToolsOpen ? "var(--accent-kumkum-soft)" : "transparent",
+                color: mobileToolsOpen ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+              }}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileToolsOpen(false);
+                setFocusMode(true);
+              }}
+              aria-label="पूर्ण स्क्रीन पठन (Focus Mode)"
+              title="पूर्ण स्क्रीन पठन"
+              className="p-1.5 rounded-full border cursor-pointer shrink-0"
+              style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Desktop Tools Row (sm+): stays inline on the same row */}
+          <div className="hidden sm:flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setFontSize((s) => Math.max(20, s - 2))}
+                className="px-2.5 py-1 rounded-full text-xs border cursor-pointer shrink-0"
+                style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+                aria-label="अक्षर छोटे करें"
+              >
+                A-
+              </button>
+              <span className="text-[11px] px-1 flex items-center gap-0.5 shrink-0" style={{ color: "var(--ink-muted)" }}>
+                <Type className="w-3 h-3" />
+                {fontSize}
+              </span>
+              <button
+                type="button"
+                onClick={() => setFontSize((s) => Math.min(42, s + 2))}
+                className="px-2.5 py-1 rounded-full text-xs border cursor-pointer shrink-0"
+                style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+                aria-label="अक्षर बड़े करें"
+              >
+                A+
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setAutoScroll((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border cursor-pointer shrink-0"
+                style={{
+                  borderColor: autoScroll ? "var(--accent-kumkum)" : "var(--border-subtle)",
+                  backgroundColor: autoScroll ? "var(--accent-kumkum-soft)" : "transparent",
+                  color: autoScroll ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+                }}
+                title="स्वतः स्क्रॉल (Auto Scroll)"
+              >
+                {autoScroll ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{autoScroll ? t("autoScrollPause") : t("autoScrollStart")}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleSave}
+                className="p-1.5 rounded-full border cursor-pointer shrink-0"
+                style={{
+                  borderColor: isSaved ? "var(--accent-brass)" : "var(--border-subtle)",
+                  color: isSaved ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+                }}
+                title={isSaved ? t("saveTooltipRemove") : t("saveTooltipAdd")}
+                aria-label="बुकमार्क करें"
+              >
+                {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWhatsAppShare}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer shrink-0"
+                style={{
+                  borderColor: "#16A34A",
+                  backgroundColor: "var(--bg-surface)",
+                  color: "#15803D",
+                }}
+                title="WhatsApp पर साझा करें"
+                aria-label="WhatsApp पर साझा करें"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="p-1.5 rounded-full border cursor-pointer shrink-0"
+                style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+                title="शेयर करें (WhatsApp / Link)"
+                aria-label="शेयर करें"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+
+              {canDownloadPdf && (
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  disabled={Boolean(pdfProgress)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer disabled:opacity-60 shrink-0"
+                  style={{
+                    borderColor: "var(--accent-brass)",
+                    backgroundColor: "var(--bg-surface)",
+                    color: "var(--accent-kumkum)",
+                  }}
+                  title={
+                    showMeaning
+                      ? "A4 पोथी PDF डाउनलोड करें (भावार्थ सहित)"
+                      : "A4 पोथी PDF डाउनलोड करें (शुद्ध पाठ)"
+                  }
+                  aria-label="A4 पोथी PDF डाउनलोड करें"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{pdfProgress ? `PDF ${pdfProgress}` : "PDF"}</span>
+                </button>
+              )}
+
+              {CONTENT_YOUTUBE_LINKS[item.slug] && (
+                <a
+                  href={CONTENT_YOUTUBE_LINKS[item.slug].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+                      w.gtag?.("event", "youtube_content_click", {
+                        content_slug: item.slug,
+                        video_url: CONTENT_YOUTUBE_LINKS[item.slug].url,
+                      });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer shrink-0 transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: "var(--accent-kumkum)",
+                    backgroundColor: "var(--bg-surface)",
+                    color: "var(--accent-kumkum)",
+                  }}
+                  title={CONTENT_YOUTUBE_LINKS[item.slug].label}
+                  aria-label={CONTENT_YOUTUBE_LINKS[item.slug].label}
+                >
+                  <YouTubeIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>YouTube</span>
+                </a>
+              )}
+            </div>
+          </div>
         </div>
+
+        {/* Mobile Expandable Tools Drawer (only appears when user taps Tools icon) */}
+        {mobileToolsOpen && (
+          <div
+            className="flex sm:hidden flex-wrap items-center justify-between gap-1.5 pt-1.5 mt-1.5 border-t"
+            style={{ borderColor: "var(--border-subtle)" }}
+          >
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setFontSize((s) => Math.max(20, s - 2))}
+                className="px-2 py-1 rounded-full text-xs border cursor-pointer shrink-0"
+                style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+                aria-label="अक्षर छोटे करें"
+              >
+                A-
+              </button>
+              <span className="text-[11px] px-0.5 flex items-center gap-0.5 shrink-0" style={{ color: "var(--ink-muted)" }}>
+                <Type className="w-3 h-3" />
+                {fontSize}
+              </span>
+              <button
+                type="button"
+                onClick={() => setFontSize((s) => Math.min(42, s + 2))}
+                className="px-2 py-1 rounded-full text-xs border cursor-pointer shrink-0"
+                style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+                aria-label="अक्षर बड़े करें"
+              >
+                A+
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setAutoScroll((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs border cursor-pointer shrink-0"
+                style={{
+                  borderColor: autoScroll ? "var(--accent-kumkum)" : "var(--border-subtle)",
+                  backgroundColor: autoScroll ? "var(--accent-kumkum-soft)" : "transparent",
+                  color: autoScroll ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+                }}
+                title="स्वतः स्क्रॉल (Auto Scroll)"
+              >
+                {autoScroll ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleSave}
+                className="p-1.5 rounded-full border cursor-pointer shrink-0"
+                style={{
+                  borderColor: isSaved ? "var(--accent-brass)" : "var(--border-subtle)",
+                  color: isSaved ? "var(--accent-kumkum)" : "var(--ink-secondary)",
+                }}
+                title={isSaved ? t("saveTooltipRemove") : t("saveTooltipAdd")}
+                aria-label="बुकमार्क करें"
+              >
+                {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWhatsAppShare}
+                className="p-1.5 rounded-full border cursor-pointer shrink-0"
+                style={{
+                  borderColor: "#16A34A",
+                  backgroundColor: "var(--bg-surface)",
+                  color: "#15803D",
+                }}
+                title="WhatsApp पर साझा करें"
+                aria-label="WhatsApp पर साझा करें"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="p-1.5 rounded-full border cursor-pointer shrink-0"
+                style={{ borderColor: "var(--border-subtle)", color: "var(--ink-secondary)" }}
+                title="शेयर करें (WhatsApp / Link)"
+                aria-label="शेयर करें"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+
+              {CONTENT_YOUTUBE_LINKS[item.slug] && (
+                <a
+                  href={CONTENT_YOUTUBE_LINKS[item.slug].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+                      w.gtag?.("event", "youtube_content_click", {
+                        content_slug: item.slug,
+                        video_url: CONTENT_YOUTUBE_LINKS[item.slug].url,
+                      });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border cursor-pointer shrink-0"
+                  style={{
+                    borderColor: "var(--accent-kumkum)",
+                    backgroundColor: "var(--bg-surface)",
+                    color: "var(--accent-kumkum)",
+                  }}
+                  title={CONTENT_YOUTUBE_LINKS[item.slug].label}
+                  aria-label={CONTENT_YOUTUBE_LINKS[item.slug].label}
+                >
+                  <YouTubeIcon className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Floating Exit Pill when Full-Screen Focus Reading Mode is Active */}
+      {focusMode && (
+        <button
+          type="button"
+          onClick={() => setFocusMode(false)}
+          className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border shadow-lg cursor-pointer"
+          style={{
+            backgroundColor: "var(--accent-kumkum)",
+            borderColor: "var(--accent-brass)",
+            color: "#FAF6EE",
+          }}
+          aria-label="पूर्ण स्क्रीन पठन बंद करें"
+        >
+          <Minimize2 className="w-3.5 h-3.5" />
+          <span>नियंत्रण दिखाएँ</span>
+        </button>
+      )}
 
       {pdfError && (
         <p className="text-center text-xs mb-4" style={{ color: "var(--accent-kumkum)" }}>
@@ -427,7 +725,7 @@ export function ReadingExperience({
       )}
 
       {/* Dynamic Content Blocks */}
-      <div className="space-y-6">
+      <div className="space-y-3.5 sm:space-y-6">
         {item.blocks.map((block) => (
           <BlockRenderer
             key={block.id}
@@ -476,7 +774,7 @@ function BlockRenderer({
       return (
         <section
           id={block.id}
-          className="rounded-2xl p-5 sm:p-7 pothi-card space-y-4 scroll-mt-28"
+          className="rounded-2xl px-3.5 py-4 sm:p-7 pothi-card space-y-3 sm:space-y-4 scroll-mt-24 sm:scroll-mt-28"
         >
           {block.label && (
             <div className="flex items-center justify-center gap-2">
@@ -551,7 +849,7 @@ function BlockRenderer({
       const heading = getLocalizedText(block.heading, "hi");
       const body = getLocalizedText(block.body, "hi");
       return (
-        <section id={block.id} className="rounded-2xl p-5 sm:p-6 pothi-card space-y-2 scroll-mt-28">
+        <section id={block.id} className="rounded-2xl px-3.5 py-4 sm:p-6 pothi-card space-y-2 scroll-mt-24 sm:scroll-mt-28">
           {heading && (
             <h2
               className="font-pothi text-xl flex items-center gap-2"

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, Volume2, VolumeX, Wind, Timer, CircleDot } from "lucide-react";
+import { YouTubeIcon } from "@/components/spiritual/SpiritualIcons";
 
 type TabId = "breathing" | "timer" | "jaap";
 
@@ -13,12 +14,31 @@ const BREATH_PHASES = [
 
 const TIMER_DURATIONS = [5, 10, 15, 20] as const;
 
-const JAAP_MANTRAS = [
-  "ॐ नमः शिवाय",
-  "ॐ गं गणपतये नमः",
-  "श्री राम जय राम जय जय राम",
-  "ॐ नमो भगवते वासुदेवाय",
-  "ॐ भूर्भुवः स्वः (गायत्री)",
+interface JaapMantraItem {
+  label: string;
+  youtubeUrl?: string;
+  youtubeCta?: string;
+}
+
+const JAAP_MANTRAS: JaapMantraItem[] = [
+  {
+    label: "ॐ नमः शिवाय",
+    youtubeUrl: "https://youtu.be/egSTI6LGfkc",
+    youtubeCta: "YouTube पर १०८ जप सुनें",
+  },
+  { label: "ॐ गं गणपतये नमः" },
+  { label: "श्री राम जय राम जय जय राम" },
+  { label: "ॐ नमो भगवते वासुदेवाय" },
+  {
+    label: "ॐ भूर्भुवः स्वः (गायत्री)",
+    youtubeUrl: "https://www.youtube.com/shorts/3-1GlHJFHPo",
+    youtubeCta: "YouTube पर गायत्री मंत्र सुनें",
+  },
+  {
+    label: "ॐ असतो मा सद्गमय",
+    youtubeUrl: "https://www.youtube.com/shorts/RPje285eUA4",
+    youtubeCta: "YouTube पर ११ जप सुनें",
+  },
 ];
 
 const JAAP_STORAGE_KEY = "divyaprabhavani-jaap-state";
@@ -89,9 +109,12 @@ export function DhyanExperience() {
   const [timerCompleted, setTimerCompleted] = useState(false);
 
   // 3. 108 Jaap Mala state
-  const [selectedMantra, setSelectedMantra] = useState<string>(JAAP_MANTRAS[0]);
+  const [selectedMantra, setSelectedMantra] = useState<string>(JAAP_MANTRAS[0].label);
   const [jaapCount, setJaapCount] = useState<number>(0);
   const [malaCount, setMalaCount] = useState<number>(0);
+
+  const activeMantraObj =
+    JAAP_MANTRAS.find((m) => m.label === selectedMantra) ?? JAAP_MANTRAS[0];
 
   const bellRef = useRef(bellEnabled);
   bellRef.current = bellEnabled;
@@ -182,6 +205,13 @@ export function DhyanExperience() {
       setMalaCount(nextMalas);
       persistJaap(0, nextMalas, selectedMantra);
       if (bellEnabled) playSoftBell();
+      if (typeof window !== "undefined") {
+        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+        w.gtag?.("event", "jaap_mala_completed", {
+          mantra: selectedMantra,
+          total_malas: nextMalas,
+        });
+      }
     } else {
       setJaapCount(nextRaw);
       persistJaap(nextRaw, malaCount, selectedMantra);
@@ -393,16 +423,16 @@ export function DhyanExperience() {
           {/* Mantra selector */}
           <div className="flex flex-wrap justify-center gap-2">
             {JAAP_MANTRAS.map((m) => {
-              const active = selectedMantra === m;
+              const active = selectedMantra === m.label;
               return (
                 <button
-                  key={m}
+                  key={m.label}
                   type="button"
                   onClick={() => {
-                    setSelectedMantra(m);
-                    persistJaap(jaapCount, malaCount, m);
+                    setSelectedMantra(m.label);
+                    persistJaap(jaapCount, malaCount, m.label);
                   }}
-                  className="px-3 py-1.5 rounded-full text-xs border cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border cursor-pointer"
                   style={{
                     backgroundColor: active ? "var(--bg-surface)" : "transparent",
                     borderColor: active ? "var(--accent-kumkum)" : "var(--border-subtle)",
@@ -410,15 +440,50 @@ export function DhyanExperience() {
                     fontWeight: active ? 600 : 400,
                   }}
                 >
-                  {m}
+                  <span>{m.label}</span>
+                  {m.youtubeUrl && (
+                    <YouTubeIcon
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: "var(--accent-kumkum)" }}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
 
-          <p className="font-pothi text-2xl sm:text-3xl" style={{ color: "var(--accent-kumkum)" }}>
-            {selectedMantra}
-          </p>
+          <div className="space-y-2.5">
+            <p className="font-pothi text-2xl sm:text-3xl" style={{ color: "var(--accent-kumkum)" }}>
+              {selectedMantra}
+            </p>
+            {activeMantraObj.youtubeUrl && (
+              <div>
+                <a
+                  href={activeMantraObj.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+                      w.gtag?.("event", "youtube_japmal_click", {
+                        mantra: activeMantraObj.label,
+                        video_url: activeMantraObj.youtubeUrl,
+                      });
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium border transition-opacity hover:opacity-90"
+                  style={{
+                    backgroundColor: "var(--bg-surface)",
+                    borderColor: "var(--accent-brass)",
+                    color: "var(--accent-kumkum)",
+                  }}
+                >
+                  <YouTubeIcon className="w-4 h-4 shrink-0" />
+                  <span>{activeMantraObj.youtubeCta || "YouTube पर सुनें"}</span>
+                </a>
+              </div>
+            )}
+          </div>
 
           {/* Big Thumb-Friendly Tap Bead */}
           <div className="flex flex-col items-center gap-3">

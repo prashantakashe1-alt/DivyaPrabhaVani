@@ -19,6 +19,10 @@ const googleVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
   "U_K_S27P5NGwut0vsT9FDpQcX5gqmk1RdL_tcIPKu8c";
 
+const bingVerification = (
+  process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || ""
+).trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -69,7 +73,13 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: googleVerification ? { google: googleVerification } : undefined,
+  verification:
+    googleVerification || bingVerification
+      ? {
+          ...(googleVerification ? { google: googleVerification } : {}),
+          ...(bingVerification ? { other: { "msvalidate.01": bingVerification } } : {}),
+        }
+      : undefined,
   manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
