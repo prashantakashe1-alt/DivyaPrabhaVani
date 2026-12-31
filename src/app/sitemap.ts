@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: todayIso, changeFrequency: "daily", priority: 1.0 },
+    { url: `${baseUrl}/mantra-card`, lastModified: todayIso, changeFrequency: "daily", priority: 0.95 },
     { url: `${baseUrl}/arunodaya`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/sandhya-deep`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/kavach`, lastModified: todayIso, changeFrequency: "weekly", priority: 0.95 },

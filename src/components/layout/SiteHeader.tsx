@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Search, Bookmark, Globe } from "lucide-react";
+import { ArrowLeft, Search, Bookmark, Globe, Sparkles } from "lucide-react";
 import { useSmartBack } from "@/components/layout/BackNavBar";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { UI_LOCALE_OPTIONS, type UiKey, type UiLocale } from "@/lib/i18n/ui-dictionary";
@@ -22,6 +22,7 @@ const DESKTOP_NAV: { href: string; key: UiKey; icon: typeof HomeTempleIcon | typ
   { href: "/temples", key: "navTemples", icon: IndianTempleIcon },
   { href: "/manohar", key: "navManohar", icon: ManoharLotusIcon },
   { href: "/bal-sanskar", key: "navBalSanskar", icon: BalSanskarIcon },
+  { href: "/mantra-card", key: "navMantraCard", icon: Sparkles },
   { href: "/saved", key: "navSaved", icon: Bookmark },
 ];
 
@@ -103,6 +104,8 @@ export function SiteHeader() {
               >
                 {item.href === "/saved" ? (
                   <Bookmark className="w-3.5 h-3.5 shrink-0" />
+                ) : item.href === "/mantra-card" ? (
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 ) : (
                   <Icon className="w-3.5 h-3.5 shrink-0" active={active} />
                 )}

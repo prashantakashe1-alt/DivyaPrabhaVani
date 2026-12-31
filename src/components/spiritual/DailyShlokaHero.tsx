@@ -87,7 +87,17 @@ export function DailyShlokaHero() {
         — {entry.source}
       </p>
 
-      <div className="mt-5 flex items-center justify-center">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <Link
+          href="/mantra-card"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-opacity hover:opacity-95 shadow-xs"
+          style={{
+            backgroundColor: "#16803C",
+            color: "#FFFFFF",
+          }}
+        >
+          <span>📲 अपने नाम से WhatsApp कार्ड बनाएँ</span>
+        </Link>
         <Link
           href="/arunodaya#shloka-sangrah"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-opacity hover:opacity-90"

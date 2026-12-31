@@ -120,6 +120,20 @@ rules_version = '2';
 //      - jaap_logs/{logId}
 //      - meditation_logs/{logId}
 //
+// 10. mantra_card_schedules/{monthId} (Document ID: YYYY-MM)
+//    - month: string (required, immutable, matches monthId & ^\d{4}-\d{2}$)
+//    - status: enum ['staging','published'] (required; 'published' requires isAdmin() && qaPassed == true)
+//    - days: list (required, 28..31)
+//    - totalDays: int (required, 28..31)
+//    - qaPassed: bool (required)
+//    - updatedAt: timestamp|ISO string (required)
+//    - Optional: version, fileSlug, fileName, generatedAt, automationRule,
+//      approvedDaysCount, pendingDaysCount, festivalDaysCount, deityDaysCount,
+//      mantraOnlyDaysCount, updatedBy, publishedAt, publishedBy
+//    - Subcollection:
+//      - history/{backupId}: Immutable pre-publish backup snapshots
+//        (id, backedUpAt, backedUpBy?, publishedAt?, totalDays, month, snapshot)
+//
 // =============================================================================
 
 service cloud.firestore {
@@ -207,6 +221,10 @@ service cloud.firestore {
 
     function isValidDateId(val) {
       return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMonthId(val) {
+      return val is string && val.matches('^\\d{4}-\\d{2}$');
     }
 
     function isValidTimestampOrIso(val) {
@@ -605,6 +623,58 @@ service cloud.firestore {
         ));
     }
 
+    function isValidMantraCardSchedule(data, monthId) {
+      return isValidMonthId(monthId) &&
+        hasOnlyAllowedFields([
+          'month', 'status', 'days', 'totalDays', 'qaPassed', 'updatedAt',
+          'version', 'fileSlug', 'fileName', 'generatedAt', 'automationRule',
+          'approvedDaysCount', 'pendingDaysCount', 'festivalDaysCount',
+          'deityDaysCount', 'mantraOnlyDaysCount',
+          'updatedBy', 'publishedAt', 'publishedBy'
+        ]) &&
+        hasRequiredFields([
+          'month', 'status', 'days', 'totalDays', 'qaPassed', 'updatedAt'
+        ]) &&
+        data.month == monthId &&
+        data.status in ['staging', 'published'] &&
+        data.days is list && data.days.size() >= 28 && data.days.size() <= 31 &&
+        data.totalDays is int && data.totalDays >= 28 && data.totalDays <= 31 &&
+        data.qaPassed is bool &&
+        isValidTimestampOrIso(data.updatedAt) &&
+        (!('version' in data) || (data.version is int && data.version >= 1 && data.version <= 1000) || isNonEmptyString(data.version, 50)) &&
+        isOptionalString(data, 'fileSlug', 150) &&
+        isOptionalString(data, 'fileName', 200) &&
+        (!('generatedAt' in data) || data.generatedAt == '' || isValidTimestampOrIso(data.generatedAt)) &&
+        (!('automationRule' in data) || (data.automationRule is string && data.automationRule.size() <= 2000) || (data.automationRule is map && data.automationRule.keys().size() <= 30)) &&
+        (!('approvedDaysCount' in data) || (data.approvedDaysCount is int && data.approvedDaysCount >= 0 && data.approvedDaysCount <= 31)) &&
+        (!('pendingDaysCount' in data) || (data.pendingDaysCount is int && data.pendingDaysCount >= 0 && data.pendingDaysCount <= 31)) &&
+        (!('festivalDaysCount' in data) || (data.festivalDaysCount is int && data.festivalDaysCount >= 0 && data.festivalDaysCount <= 31)) &&
+        (!('deityDaysCount' in data) || (data.deityDaysCount is int && data.deityDaysCount >= 0 && data.deityDaysCount <= 31)) &&
+        (!('mantraOnlyDaysCount' in data) || (data.mantraOnlyDaysCount is int && data.mantraOnlyDaysCount >= 0 && data.mantraOnlyDaysCount <= 31)) &&
+        isOptionalString(data, 'updatedBy', 200) &&
+        (!('publishedAt' in data) || data.publishedAt == '' || isValidTimestampOrIso(data.publishedAt)) &&
+        isOptionalString(data, 'publishedBy', 200);
+    }
+
+    function isValidMantraCardScheduleBackup(data, monthId, backupId) {
+      return isValidMonthId(monthId) &&
+        hasOnlyAllowedFields([
+          'id', 'backedUpAt', 'backedUpBy', 'publishedAt',
+          'totalDays', 'month', 'snapshot'
+        ]) &&
+        hasRequiredFields([
+          'id', 'backedUpAt', 'month', 'totalDays', 'snapshot'
+        ]) &&
+        isNonEmptyString(data.id, 120) &&
+        data.id == backupId &&
+        isValidTimestampOrIso(data.backedUpAt) &&
+        isOptionalString(data, 'backedUpBy', 200) &&
+        (!('publishedAt' in data) || data.publishedAt == '' || isValidTimestampOrIso(data.publishedAt)) &&
+        data.month == monthId &&
+        data.totalDays is int && data.totalDays >= 0 && data.totalDays <= 31 &&
+        data.snapshot is map && data.snapshot.keys().size() <= 30;
+    }
+
     // User Personal Data Validators (Zero Privilege Escalation Surface)
 
     function isValidUserProfile(data, uid) {
@@ -801,6 +871,33 @@ service cloud.firestore {
         (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt)) &&
         (!('createdBy' in resource.data) || ('createdBy' in request.resource.data && request.resource.data.createdBy == resource.data.createdBy));
       allow delete: if isEditorOrAdmin();
+    }
+
+    // 9. Mantra Card Monthly Schedules (Public reads published; Admin publishes QA-passed; Editor manages staging)
+    match /mantra_card_schedules/{monthId} {
+      allow read: if resource.data.status == 'published' || isEditorOrAdmin();
+      allow create: if isValidMantraCardSchedule(request.resource.data, monthId) &&
+        (
+          (isAdmin() && (request.resource.data.status != 'published' || request.resource.data.qaPassed == true)) ||
+          (isEditor() && request.resource.data.status == 'staging')
+        );
+      allow update: if isValidMantraCardSchedule(request.resource.data, monthId) &&
+        areImmutableFieldsUnchanged(['month']) &&
+        (
+          (isAdmin() && (request.resource.data.status != 'published' || request.resource.data.qaPassed == true)) ||
+          (isEditor() && resource.data.status == 'staging' && request.resource.data.status == 'staging')
+        );
+      allow delete: if isAdmin();
+
+      // 9a. Pre-publish Backup Snapshots (Strictly Admin/Editor read; Admin create/delete; Immutable)
+      match /history/{backupId} {
+        allow read: if isEditorOrAdmin();
+        allow create: if isAdmin() &&
+          exists(/databases/$(database)/documents/mantra_card_schedules/$(monthId)) &&
+          isValidMantraCardScheduleBackup(request.resource.data, monthId, backupId);
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
     }
 
     // =========================================================================

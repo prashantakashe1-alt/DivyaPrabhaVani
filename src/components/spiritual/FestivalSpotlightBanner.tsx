@@ -62,7 +62,7 @@ export function FestivalSpotlightBanner() {
           <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
             {festival.subtitle}
           </p>
-          <div className="pt-1">
+          <div className="pt-1 flex flex-wrap items-center gap-2">
             <Link
               href={festival.href}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-opacity hover:opacity-90"
@@ -73,6 +73,16 @@ export function FestivalSpotlightBanner() {
             >
               <span>{festival.ctaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              href="/mantra-card"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-opacity hover:opacity-95"
+              style={{
+                backgroundColor: "#16803C",
+                color: "#FFFFFF",
+              }}
+            >
+              <span>🎉 अपने नाम से उत्सव कार्ड भेजें</span>
             </Link>
           </div>
         </div>

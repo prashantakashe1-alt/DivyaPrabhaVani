@@ -11,6 +11,7 @@ import {
   Mail,
   Users,
   ChevronRight,
+  Sparkles,
 } from "lucide-react";
 import {
   HomeTempleIcon,
@@ -33,6 +34,7 @@ const NAV_ITEMS: { href: string; key: UiKey; icon: typeof HomeTempleIcon }[] = [
 ];
 
 const MORE_ROUTES = [
+  "/mantra-card",
   "/bal-sanskar",
   "/dhyan",
   "/saved",
@@ -187,6 +189,12 @@ export function MobileBottomNav() {
               }}
             >
               {[
+                {
+                  href: "/mantra-card",
+                  label: t("navMantraCard"),
+                  sub: "अपने नाम से आज का मंत्र व उत्सव WhatsApp कार्ड बनाएँ",
+                  icon: Sparkles,
+                },
                 {
                   href: "/saved",
                   label: t("navSaved"),

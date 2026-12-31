@@ -36,6 +36,7 @@ import type {
   SpiritualModule,
 } from "@/lib/schemas/spiritual";
 import { ReadingExperience } from "@/components/spiritual/ReadingExperience";
+import { MantraCardsCmsPanel } from "@/components/admin/MantraCardsCmsPanel";
 
 function createBlankContent(): ContentItem {
   const now = new Date().toISOString();
@@ -107,6 +108,7 @@ export function AdminCmsWorkspace({
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const [cmsSection, setCmsSection] = useState<"content" | "mantra_cards">("content");
   const [items, setItems] = useState<ContentItem[]>([]);
   const [active, setActive] = useState<ContentItem>(createBlankContent());
   const [viewMode, setViewMode] = useState<
@@ -478,6 +480,35 @@ export function AdminCmsWorkspace({
         <div className="flex flex-wrap items-center gap-2">
           <div
             className="inline-flex rounded-full p-0.5 border text-xs"
+            style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--accent-gold)" }}
+          >
+            <button
+              type="button"
+              onClick={() => setCmsSection("content")}
+              className="px-3 py-1 rounded-full cursor-pointer font-semibold"
+              style={{
+                backgroundColor: cmsSection === "content" ? "var(--accent-kumkum)" : "transparent",
+                color: cmsSection === "content" ? "#FAF6EE" : "var(--ink-secondary)",
+              }}
+            >
+              📄 पाठ CMS
+            </button>
+            <button
+              type="button"
+              onClick={() => setCmsSection("mantra_cards")}
+              className="px-3 py-1 rounded-full cursor-pointer font-semibold"
+              style={{
+                backgroundColor: cmsSection === "mantra_cards" ? "var(--accent-kumkum)" : "transparent",
+                color: cmsSection === "mantra_cards" ? "#FAF6EE" : "var(--ink-secondary)",
+              }}
+            >
+              🪔 आज का मंत्र कार्ड्स
+            </button>
+          </div>
+
+          {cmsSection === "content" && (
+          <div
+            className="inline-flex rounded-full p-0.5 border text-xs"
             style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
           >
             <button
@@ -531,6 +562,7 @@ export function AdminCmsWorkspace({
               डेस्कटॉप
             </button>
           </div>
+          )}
 
           <Link
             href="/admin/social-studio"
@@ -578,7 +610,13 @@ export function AdminCmsWorkspace({
         </div>
       )}
 
-      {/* Main Split Workspace */}
+      {cmsSection === "mantra_cards" ? (
+        <MantraCardsCmsPanel
+          userEmail={user.email || "admin"}
+          userRole={userRole === "editor" ? "editor" : "admin"}
+        />
+      ) : (
+      /* Main Split Workspace */
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         {/* Left Sidebar: Content List */}
         <aside className="rounded-2xl p-4 pothi-card space-y-3 h-fit">
@@ -1214,6 +1252,7 @@ export function AdminCmsWorkspace({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
