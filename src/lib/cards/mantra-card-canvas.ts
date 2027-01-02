@@ -579,7 +579,10 @@ export async function renderMantraCard(
   const lang: CardLang = options.lang === "mr" ? "mr" : "hi";
   const card = options.card;
   const tithi = options.tithi || "";
-  const rawName = (options.userName || "").trim();
+  const rawName = (options.userName || "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, 48);
   const theme = CARD_THEMES[card.theme || "saffron"] || CARD_THEMES.saffron;
   const cardType = card.type || "mantra";
 

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "cards:validate": "npx tsx scripts/validate-card-schedule.ts",
+    "studio:export-catalog": "npx tsx scripts/export-content-catalog.ts",
     "prebuild": "npx tsx scripts/validate-card-schedule.ts",
     "build": "next build",
     "start": "next start",

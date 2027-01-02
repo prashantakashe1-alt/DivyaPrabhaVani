@@ -29,7 +29,9 @@ export const DEITY_ARTWORKS: Record<
   | "shaniKavach"
   | "dattaKavach"
   | "lakshmiKavach"
-  | "saraswatiKavach",
+  | "saraswatiKavach"
+  | "navagrahaMandala"
+  | "shivalingaLingashtakam",
   MediaAsset
 > = {
   ganesh: {
@@ -204,6 +206,20 @@ export const DEITY_ARTWORKS: Record<
     publicPath: "/images/deities/maa-saraswati-kavach.jpg",
     alt: { hi: "माँ सरस्वती — वीणा एवं श्वेत कमल सहित श्री सरस्वती कवचम् चित्रण" },
     caption: { hi: "विद्यादात्री माँ सरस्वती — श्री सरस्वती कवचम्" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+  navagrahaMandala: {
+    publicPath: "/images/deities/navagraha-mandala.jpg",
+    alt: { hi: "श्री नवग्रह मंडल — मध्य में भगवान सूर्य नारायण एवं चारों ओर आठ ग्रह देवताओं का पारंपरिक भारतीय कलात्मक चित्रण" },
+    caption: { hi: "श्री नवग्रह मंडल (सूर्य नारायण केंद्रित) — पारंपरिक भारतीय कला-शैली" },
+    isAiGenerated: true,
+    isRealPhoto: false,
+  },
+  shivalingaLingashtakam: {
+    publicPath: "/images/deities/shivalinga-lingashtakam.jpg",
+    alt: { hi: "पावन श्री शिवलिंग — त्रिपुंड्र भस्म, बेलपत्र, पुष्प एवं स्वर्ण कलश से अभिषेक का पारंपरिक भारतीय कलात्मक चित्रण" },
+    caption: { hi: "पावन श्री सदाशिव लिंग अभिषेक — पारंपरिक भारतीय कला-शैली" },
     isAiGenerated: true,
     isRealPhoto: false,
   },

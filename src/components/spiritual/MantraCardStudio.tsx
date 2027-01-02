@@ -13,6 +13,40 @@ import {
   type MantraCardItem,
 } from "@/lib/cards/mantra-card-canvas";
 import { getPublishedDayFromFirestore } from "@/lib/cards/mantra-schedule-store";
+import { DAILY_SHLOKAS } from "@/lib/seed/daily-shlokas";
+
+function buildEmergencySchedule(): CardScheduleFile {
+  const themes = ["saffron", "sunrise", "lotus"];
+  const mantras: MantraCardItem[] = DAILY_SHLOKAS.map((s, idx) => ({
+    id: s.id,
+    type: "mantra",
+    theme: themes[idx % themes.length],
+    original: s.original,
+    meaning_hi: s.meaning,
+    meaning_mr: s.meaning,
+    reflection_hi: s.reflection,
+    reflection_mr: s.reflection,
+    source_hi: s.source,
+    source_mr: s.source,
+    publicImageUrl: "",
+  }));
+  const fallbackDeity = mantras[0];
+  return {
+    version: 3,
+    generatedAt: new Date().toISOString(),
+    timezone: "Asia/Kolkata",
+    readyMonths: [],
+    byDate: {},
+    evergreenFallback: {
+      mantras,
+      weekdayDeities: {
+        mon: fallbackDeity,
+        tue_sat: fallbackDeity,
+        wed: fallbackDeity,
+      },
+    },
+  };
+}
 
 const STORAGE_LANG_KEY = "dpv_card_lang";
 const STORAGE_NAME_KEY = "dpv_card_family_name";
@@ -90,7 +124,10 @@ export function MantraCardStudio() {
         if (active) setSchedule(data);
       })
       .catch(() => {
-        if (active) setLoadError(true);
+        if (active) {
+          setSchedule(buildEmergencySchedule());
+          trackEvent("card_emergency_fallback", { date: todayKey });
+        }
       });
     return () => {
       active = false;
@@ -330,7 +367,7 @@ export function MantraCardStudio() {
             value={userName}
             onChange={(e) => handleNameChange(e.target.value)}
             maxLength={48}
-            placeholder={isMr ? "उदा. देशमुख परिवार" : "उदा. देशमुख परिवार"}
+            placeholder={isMr ? "उदा. AAA परिवार" : "उदा. AAA परिवार"}
             aria-label={isMr ? "तुमचे किंवा परिवाराचे नाव" : "अपना या परिवार का नाम"}
             className="w-full rounded-xl px-3.5 py-2.5 text-sm border focus:outline-none"
             style={{

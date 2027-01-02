@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.divyaprabhavani.app",
+      "sha256_cert_fingerprints": [
+        "D8:E5:20:38:E9:3C:4A:4B:7D:E4:73:18:52:70:F9:26:1F:6E:EB:7D:F2:B5:0E:E8:56:5B:7B:2C:CA:2B:5B:25"
+      ]
+    }
+  }
+]

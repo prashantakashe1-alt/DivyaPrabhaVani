@@ -8,6 +8,7 @@ import {
   Eye,
   History,
   ImagePlus,
+  RefreshCw,
   RotateCcw,
   Save,
   Send,
@@ -52,9 +53,11 @@ export function MantraCardsCmsPanel({ userEmail, userRole }: MantraCardsCmsPanel
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0);
   const [previewLang, setPreviewLang] = useState<CardLang>("mr");
   const [mobileCardIdx, setMobileCardIdx] = useState<number>(0);
-  const [sampleName, setSampleName] = useState<string>("देशमुख परिवार");
+  const [sampleName, setSampleName] = useState<string>("AAA परिवार");
 
   const [busy, setBusy] = useState<boolean>(false);
+  const [studioMonthInput, setStudioMonthInput] = useState<string>("2027-01");
+  const [studioReadyMonths, setStudioReadyMonths] = useState<string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
 
   const dayCanvasRefs = useRef<Array<HTMLCanvasElement | null>>([null, null, null]);
@@ -114,6 +117,51 @@ export function MantraCardsCmsPanel({ userEmail, userRole }: MantraCardsCmsPanel
     }, 50);
     return () => window.clearTimeout(timer);
   }, [viewMode, activeDay, mobileCardIdx, previewLang, sampleName]);
+
+  const handleAutoImportFromStudio = async (requestedYm?: string) => {
+    setBusy(true);
+    setNotice(null);
+    const studioBase = "http://127.0.0.1:4179";
+    try {
+      const stateRes = await fetch(`${studioBase}/api/aaj-ka-mantra/state`, { cache: "no-store" });
+      if (!stateRes.ok) throw new Error("DPV Festival Studio से संपर्क नहीं हो सका।");
+      const st = (await stateRes.json()) as { readyMonths?: string[]; monthlyDir?: string };
+      const ready = Array.isArray(st.readyMonths) ? st.readyMonths : [];
+      setStudioReadyMonths(ready);
+
+      const targetYm = requestedYm || (ready.includes(studioMonthInput) ? studioMonthInput : ready[ready.length - 1] || studioMonthInput);
+      setStudioMonthInput(targetYm);
+
+      const monthRes = await fetch(
+        `${studioBase}/api/aaj-ka-mantra/month?ym=${encodeURIComponent(targetYm)}`,
+        { cache: "no-store" }
+      );
+      if (!monthRes.ok) throw new Error(`${targetYm} की फ़ाइल Studio फ़ोल्डर में नहीं मिली।`);
+      const rawJson = await monthRes.json();
+      const parsed = parseMonthlyJsonInput(rawJson);
+      if (!parsed.days.length) {
+        throw new Error(`${targetYm} के लिए Studio फ़ोल्डर में कोई दिन नहीं मिले — पहले Studio में महीना Auto तयार करें।`);
+      }
+
+      setWorkingMonth(parsed);
+      setWorkingStatus("imported");
+      setSelectedDayIdx(0);
+      setMobileCardIdx(0);
+      setViewMode("calendar");
+      const bks = await listMonthBackups(parsed.month);
+      setBackups(bks);
+      setNotice(
+        `✓ Studio फ़ोल्डर (${st.monthlyDir || "10_Aaj Ka Mantra/data/monthly"}) से ${parsed.fileName || parsed.month} ऑटो-आयात हो गई (${parsed.days.length} दिन)! नीचे QA व प्रीव्यू जाँचें।`
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Studio से संपर्क विफल";
+      setNotice(
+        `⚠ Auto-Import के लिए स्थानीय DPV Festival Studio (http://127.0.0.1:4179) चालू होना आवश्यक है (${msg})। आप नीचे "फ़ाइल चुनें" से भी आयात कर सकते हैं।`
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleJsonImport = async (file: File | null) => {
     if (!file) return;
@@ -305,16 +353,45 @@ export function MantraCardsCmsPanel({ userEmail, userRole }: MantraCardsCmsPanel
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label
-              className="px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            <input
+              type="month"
+              value={studioMonthInput}
+              onChange={(e) => setStudioMonthInput(e.target.value)}
+              aria-label="माह चुनें"
+              className="px-2.5 py-1.5 rounded-xl border text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                borderColor: "var(--accent-brass)",
+                color: "var(--ink-primary)",
+              }}
+            />
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => handleAutoImportFromStudio(studioMonthInput)}
+              className="px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               style={{
                 backgroundColor: "var(--accent-kumkum)",
                 borderColor: "var(--accent-kumkum)",
                 color: "#FAF6EE",
               }}
             >
+              <RefreshCw className={`w-3.5 h-3.5 ${busy ? "animate-spin" : ""}`} />
+              <span>🔄 Studio फ़ोल्डर से Auto-Import करें</span>
+            </button>
+
+            <label
+              className="px-3 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--ink-secondary)",
+              }}
+              title="वैकल्पिक: मैन्युअल JSON फ़ाइल चुनें"
+            >
               <Upload className="w-3.5 h-3.5" />
-              <span>Monthly JSON आयात करें</span>
+              <span>फ़ाइल चुनें</span>
               <input
                 type="file"
                 accept="application/json,.json"
@@ -324,7 +401,7 @@ export function MantraCardsCmsPanel({ userEmail, userRole }: MantraCardsCmsPanel
             </label>
 
             <label
-              className="px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--accent-brass)",
@@ -334,7 +411,7 @@ export function MantraCardsCmsPanel({ userEmail, userRole }: MantraCardsCmsPanel
               title="अधिकतम 500 KB प्रति चित्र (Storage Audit)"
             >
               <ImagePlus className="w-3.5 h-3.5" />
-              <span>कार्ड चित्र अपलोड (≤500 KB)</span>
+              <span>चित्र अपलोड (≤500 KB)</span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -346,6 +423,27 @@ export function MantraCardsCmsPanel({ userEmail, userRole }: MantraCardsCmsPanel
             </label>
           </div>
         </div>
+
+        {studioReadyMonths.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]" style={{ color: "var(--ink-muted)" }}>
+            <span>Studio फ़ोल्डर में उपलब्ध महीने:</span>
+            {studioReadyMonths.map((ym) => (
+              <button
+                key={ym}
+                type="button"
+                onClick={() => handleAutoImportFromStudio(ym)}
+                className="px-2.5 py-0.5 rounded-full border font-semibold cursor-pointer"
+                style={{
+                  backgroundColor: studioMonthInput === ym ? "var(--accent-kumkum-soft)" : "var(--bg-elevated)",
+                  borderColor: "var(--accent-brass)",
+                  color: "var(--accent-kumkum)",
+                }}
+              >
+                {ym}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Saved Months in Firestore */}
         {storedMonths.length > 0 && (
